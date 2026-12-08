@@ -62,4 +62,5 @@ ACCEPTANCE.md            逐项验收表
 
 ## 多模型验证
 
-见 `evidence/cross_model.md`（基于同一 v1.0 与同一组测试样例，记录每家厂商的通过情况）。
+见 `evidence/cross_model.md`。规则：同一 tag v1.0、同一组测试样例；只统计实测通过厂商，每家计一次。
+当前状态：7 个离线案例在 Claude(WorkBuddy) 宿主下全部通过；DeepSeek / 通义千问-Kimi 待用户按账号额度实测填入。
