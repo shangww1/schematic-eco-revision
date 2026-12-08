@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ECO 变更记录 schema/1",
+  "description": "Mode B 受控电气变更的完整工程变更记录。逐项核验规则：net_changes 与 diff_nets 实测输出一一对应；pin_map 与官方引脚表逐引脚核对；bom_delta 与元件变更一致。",
+  "type": "object",
+  "required": ["schema", "case", "mode", "reason", "component_changes", "pin_map", "net_changes", "bom_delta", "verification", "verdict"],
+  "properties": {
+    "schema": { "const": "eco/1" },
+    "case": { "type": "string", "description": "案例标识，如 ads1115_to_internal_adc" },
+    "mode": { "const": "B" },
+    "reason": { "type": "string", "description": "变更原因（降本/换型/断供替代）" },
+    "source_refs": { "type": "array", "items": { "type": "string" }, "description": "涉及改动的元件位号" },
+    "component_changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["action", "ref"],
+        "properties": {
+          "action": { "enum": ["remove", "add", "replace"] },
+          "ref": { "type": "string" },
+          "part": { "type": "string" },
+          "lcsc": { "type": "string" },
+          "new_part": { "type": "string" },
+          "new_lcsc": { "type": "string" }
+        }
+      }
+    },
+    "pin_map": {
+      "type": "array",
+      "description": "引脚重映射表，每条含网络、源引脚（位号.引脚号(名称,电气属性)）、目标引脚",
+      "items": {
+        "type": "object",
+        "required": ["net", "from", "to"],
+        "properties": {
+          "net": { "type": "string" },
+          "from": { "type": "string" },
+          "to": { "type": "string" },
+          "electrical_match": { "type": "boolean", "description": "电气方向/类型匹配校验结果" }
+        }
+      }
+    },
+    "net_changes": {
+      "type": "object",
+      "required": ["removed", "member_changed"],
+      "properties": {
+        "removed": { "type": "array", "items": { "type": "string" }, "description": "整网移除清单" },
+        "added": { "type": "array", "items": { "type": "string" } },
+        "member_changed": { "type": "array", "items": { "type": "string" }, "description": "成员发生变化的网络，须与 diff_nets 实测输出一一对应" }
+      }
+    },
+    "bom_delta": {
+      "type": "object",
+      "required": ["removed", "added"],
+      "properties": {
+        "removed": { "type": "integer" },
+        "added": { "type": "integer" },
+        "cost_delta_note": { "type": "string" }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "required": ["guard_pin", "diff_match", "sch_drc"],
+      "properties": {
+        "guard_pin": { "enum": ["PASS", "FAIL"], "description": "引脚属性/短路/悬空确定性校验" },
+        "diff_match": { "type": "boolean", "description": "实测 diff == 计划 ECO diff" },
+        "sch_drc": { "enum": ["PASS", "FAIL"] },
+        "netcheck": { "enum": ["PASS", "FAIL", "SKIP"] },
+        "format_validate": { "enum": ["PASS", "FAIL", "SKIP"] }
+      }
+    },
+    "verdict": { "enum": ["COMMIT", "ROLLBACK"] }
+  }
+}

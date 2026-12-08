@@ -13,6 +13,10 @@
 | G7 | 端到端可编辑 | 生成 .eprj3 通过 `format validate`，ERC/DRC 通过 | `evidence/logs/validate.log` | 待验证 |
 | G8 | 可复现 | 7 案例一键全绿，README 含安装/命令/预期 | CI 日志 / `pytest -q` 输出 | 待验证 |
 | G9 | 多模型 | ≥2 家模型驱动同一流程，全部通过案例 1–6 | `evidence/cross_model.md` | 待验证 |
+| G10 | 受控电气变更（ECO） | 器件重选+引脚重映射，引脚电气属性匹配 100%，保留网成员不变 | `evidence/eco/*.json` 的 guard_pin 结果 | 待验证 |
+| G11 | ECO 记录逐项核验 | 实测网表 diff 与 ECO 计划变更一一对应（net_changes/pin_map/bom_delta） | `evidence/eco/*.json` 的 diff_match | 待验证 |
+| G12 | BOM 联动 | bom_delta 与元件变更一致，BOM 导出验证 | `evidence/eco/*.json` + BOM 导出文件 | 待验证 |
+| G13 | 真实 CLI 接入 | 真实工程 doctor/invoke/读写/format validate/DRC 全流程 | `evidence/logs/cli_*.log` | 待验证 |
 
 ## 验收方法
 
