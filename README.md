@@ -1,0 +1,65 @@
+# 原理图工程改版 Agent：电气等价的可核验改版
+
+> 参赛话题：`#嘉立创EDA AI生态热身赛`
+
+## 一句话
+
+用自然语言提出原理图改版意图（例如"把 I²C 相关器件聚拢，其它别动"），Agent 在不改变任何电气连接的前提下完成改版，并输出可逐项核验的电气等价证据。
+
+## 目标用户与场景
+
+硬件工程师在送板打样前常需要调整原理图布局（模块聚拢、缩短长连线、增强可读性）。人工核对"改完布局后电气连接有没有变"既费时又易错。本工具把这一步自动化并可核验。
+
+## 真实工程
+
+以「台阶2 无线采集板」为案例：ESP32-C3FH4 主控、双 MPU-6050（I²C 0x68/0x69 冗余）、ADS1115 压力采集、TMI4054 充电、RT9080-33 LDO，共 **38 元件 / 23 个非空网络 / 123 个绑定端**。所有数据来自真实工程的基线快照。
+
+## 核心能力
+
+1. **意图编译**：自然语言改版意图 → 机器可执行的锁定约束（哪些元件/网络/区域不可动）+ 自动生成的验证断言。
+2. **电气等价改版**：只改布局/走线/标注，`pinInfoMap` 网络映射 100% 不变。
+3. **全程留证**：快照 → 计划 → 护栏 → 执行 → 读回 → 网表 diff → 通过/回滚，每步有日志与断言。
+
+## 安装
+
+```bash
+# Python 3.10+，无第三方硬性依赖（测试用 pytest）
+pip install pytest
+# 可选：需要真实 EDA 联调时安装嘉立创 EDA 专业版 v4.1.118+
+```
+
+## 测试案例（7 个）
+
+| 案例 | 命令 | 预期 |
+|---|---|---|
+| 1 基线一致性 | `pytest cases/test_baseline_integrity.py -q` | 38 元件/23 网，`integrity.json` |
+| 2 正交与端点 | `pytest cases/test_orthogonal_guard.py -q` | 拒绝斜线、孤立网络=0，`reject.log` |
+| 3 写后读回+回滚 | `pytest cases/test_readback_diff.py -q` | diff≠0 阻断、回滚哈希一致 |
+| 4 意图编译 | `pytest cases/test_intent_compiler.py -q` | 锁定约束 + 拦截日志 |
+| 5 端到端改版 | `pytest cases/test_end_to_end.py -q` | 生成工程 + format validate + DRC |
+| 6 电气等价证明 | `pytest cases/test_equivalence.py -q` | `equivalence_report.json`，diff=0 |
+| 7 多模型 | `pytest cases/test_cross_model.py -q` | `cross_model.md` |
+
+一键全跑：`pytest cases/ -q`
+
+## 目录结构
+
+```
+skills/SKILL.md          Agent Skill 定义
+src/                     核心实现（netlist_diff / orthogonal_check / intent_compiler / agent）
+fixtures/baseline/       脱敏后的基线网表与图元快照
+fixtures/intents/        自然语言意图样例
+cases/                   7 个 pytest 测试案例
+evidence/                运行证据（日志、diff、等价报告、视频脚本）
+ACCEPTANCE.md            逐项验收表
+```
+
+## 已知限制
+
+- 仅支持电气等价改版（不改电气连接），不支持受控电气变更。
+- 真实 EDA 联调需要嘉立创 EDA 专业版 v4.1.118+；无 EDA 环境下测试案例 1/2/4/6 仍可离线运行。
+- 意图编译覆盖本项目声明的意图模板，非任意自由文本。
+
+## 多模型验证
+
+见 `evidence/cross_model.md`（基于同一 v1.0 与同一组测试样例，记录每家厂商的通过情况）。

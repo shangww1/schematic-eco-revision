@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# 运行环境与密钥
+.env
+venv/
+.venv/
+
+# 日志与临时产物
+*.log.tmp
+.DS_Store
+Thumbs.db
+
+# 个人敏感信息：含真实路径/姓名的截图、原始未脱敏快照
+evidence/**/*个人*
+evidence/**/*桌面*
+evidence/screenshots_raw/
+
+# 大体积工程文件（仓库只留脚本与证据摘要，不放完整 .eprj3）
+*.eprj3/
+*.eprj2/
+*.elib/
+*.eext
