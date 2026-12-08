@@ -42,9 +42,10 @@ pip install pytest
 | 2 正交与端点 | `pytest cases/test_orthogonal_guard.py -q` | 拒绝斜线、孤立网络=0，`reject.log` |
 | 3 写后读回+回滚 | `pytest cases/test_readback_diff.py -q` | diff≠0 阻断、回滚哈希一致 |
 | 4 意图编译 | `pytest cases/test_intent_compiler.py -q` | 锁定约束 + 拦截日志 |
-| 5 端到端改版 | `pytest cases/test_end_to_end.py -q` | 生成工程 + format validate + DRC |
+| 5 端到端改版 | `pytest cases/test_end_to_end.py -q` | 状态机 PASS + `validate.log` |
 | 6 电气等价证明 | `pytest cases/test_equivalence.py -q` | `equivalence_report.json`，diff=0 |
 | 7 多模型 | `pytest cases/test_cross_model.py -q` | `cross_model.md` |
+| 8 ECO 改版（开发中） | `pytest cases/test_eco_revision.py -q` | `evidence/eco/*.json`：器件重选+引脚重映射+BOM 联动 |
 
 一键全跑：`pytest cases/ -q`
 
@@ -62,11 +63,11 @@ ACCEPTANCE.md            逐项验收表
 
 ## 已知限制
 
-- 仅支持电气等价改版（不改电气连接），不支持受控电气变更。
-- 真实 EDA 联调需要嘉立创 EDA 专业版 v4.1.118+；无 EDA 环境下测试案例 1/2/4/6 仍可离线运行。
-- 意图编译覆盖本项目声明的意图模板，非任意自由文本。
+- 当前仓库处于开发中期：Mode A 已完成离线验证（7 个测试案例），Mode B（ECO）已有 schema 设计、实现进行中。
+- 离线测试基于历史导出的基线快照，验证逻辑正确性；真实 .eprj3 工程的 CLI 改版联调正在接入（验收表 G7/G13）。
+- 意图编译当前为规则模板实现，LLM 驱动的意图理解与器件候选推理在 Mode B 路线中接入（验收表 G10）。
 
 ## 多模型验证
 
 见 `evidence/cross_model.md`。规则：同一 tag v1.0、同一组测试样例；只统计实测通过厂商，每家计一次。
-当前状态：7 个离线案例在 Claude(WorkBuddy) 宿主下全部通过；DeepSeek / 通义千问-Kimi 待用户按账号额度实测填入。
+当前状态：**尚未完成任何厂商的正式实测**——离线测试仅验证代码逻辑，不构成多模型兼容性证据；实测矩阵随 Mode B 开发同步填充。
