@@ -1,0 +1,20 @@
+[
+  {
+    "id": "intent_i2c_cluster",
+    "text": "把 I2C 相关器件聚拢，其它别动",
+    "expected_locked": ["3V3", "GND", "VBAT", "RF"],
+    "expected_scope": ["U2", "U3", "U7", "R_NCS", "C_REGOUT"]
+  },
+  {
+    "id": "intent_power_tidy",
+    "text": "整理电源链布局，VBUS 到 3V3 那条不要改连接",
+    "expected_locked": ["VBUS", "VBAT", "3V3"],
+    "expected_scope": ["U4", "U5", "C1", "C18"]
+  },
+  {
+    "id": "intent_fsr_group",
+    "text": "把 FSR 分压那几个元件贴着 ADS1115 放",
+    "expected_locked": ["3V3", "GND"],
+    "expected_scope": ["U7", "R_FSR", "C_FSR"]
+  }
+]

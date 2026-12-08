@@ -1,0 +1,10 @@
+{
+  "verdict": "PASS",
+  "equivalent": true,
+  "baseline_hash": "9e050e095a8ba50ef32ed786ebe0d951f17028d23025f4647a77c98594b53dbc",
+  "revised_hash": "9e050e095a8ba50ef32ed786ebe0d951f17028d23025f4647a77c98594b53dbc",
+  "hash_identical": true,
+  "net_count": 23,
+  "endpoint_count": 123,
+  "conclusion": "布局已改，电气连接未变（成员级 diff=0，哈希一致）"
+}

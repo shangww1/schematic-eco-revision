@@ -1,0 +1,239 @@
+[
+  {
+    "id": "intent_i2c_cluster",
+    "text": "把 I2C 相关器件聚拢，其它别动",
+    "locked_nets": [
+      "3V3",
+      "BOOT",
+      "CHG_STAT",
+      "EN",
+      "FSR1",
+      "FSR2",
+      "GND",
+      "NCS1",
+      "NCS2",
+      "PROG",
+      "PROG_MID",
+      "REG1",
+      "REG2",
+      "RF",
+      "SCL",
+      "SDA",
+      "UART_RX",
+      "UART_TX",
+      "VBAT",
+      "VBAT_ADC",
+      "VBUS",
+      "XIN_N",
+      "XIN_P"
+    ],
+    "scope_refs": [
+      "U2",
+      "U3",
+      "U7"
+    ],
+    "assertions": [
+      {
+        "type": "net_unchanged",
+        "nets": [
+          "3V3",
+          "BOOT",
+          "CHG_STAT",
+          "EN",
+          "FSR1",
+          "FSR2",
+          "GND",
+          "NCS1",
+          "NCS2",
+          "PROG",
+          "PROG_MID",
+          "REG1",
+          "REG2",
+          "RF",
+          "SCL",
+          "SDA",
+          "UART_RX",
+          "UART_TX",
+          "VBAT",
+          "VBAT_ADC",
+          "VBUS",
+          "XIN_N",
+          "XIN_P"
+        ],
+        "rule": "改版前后这些网络的成员集合必须完全一致"
+      },
+      {
+        "type": "scope_only",
+        "refs": [
+          "U2",
+          "U3",
+          "U7"
+        ],
+        "rule": "允许移动的元件仅限 scope_refs"
+      },
+      {
+        "type": "netlist_equivalent",
+        "rule": "整张网表成员级 diff 必须为 0（电气等价改版）"
+      }
+    ],
+    "boundary_intercepted": true
+  },
+  {
+    "id": "intent_power_tidy",
+    "text": "整理电源链布局，VBUS 到 3V3 那条不要改连接",
+    "locked_nets": [
+      "3V3",
+      "BOOT",
+      "CHG_STAT",
+      "EN",
+      "FSR1",
+      "FSR2",
+      "GND",
+      "NCS1",
+      "NCS2",
+      "PROG",
+      "PROG_MID",
+      "REG1",
+      "REG2",
+      "RF",
+      "SCL",
+      "SDA",
+      "UART_RX",
+      "UART_TX",
+      "VBAT",
+      "VBAT_ADC",
+      "VBUS",
+      "XIN_N",
+      "XIN_P"
+    ],
+    "scope_refs": [
+      "C1",
+      "C18",
+      "U4",
+      "U5",
+      "U7"
+    ],
+    "assertions": [
+      {
+        "type": "net_unchanged",
+        "nets": [
+          "3V3",
+          "BOOT",
+          "CHG_STAT",
+          "EN",
+          "FSR1",
+          "FSR2",
+          "GND",
+          "NCS1",
+          "NCS2",
+          "PROG",
+          "PROG_MID",
+          "REG1",
+          "REG2",
+          "RF",
+          "SCL",
+          "SDA",
+          "UART_RX",
+          "UART_TX",
+          "VBAT",
+          "VBAT_ADC",
+          "VBUS",
+          "XIN_N",
+          "XIN_P"
+        ],
+        "rule": "改版前后这些网络的成员集合必须完全一致"
+      },
+      {
+        "type": "scope_only",
+        "refs": [
+          "C1",
+          "C18",
+          "U4",
+          "U5",
+          "U7"
+        ],
+        "rule": "允许移动的元件仅限 scope_refs"
+      },
+      {
+        "type": "netlist_equivalent",
+        "rule": "整张网表成员级 diff 必须为 0（电气等价改版）"
+      }
+    ],
+    "boundary_intercepted": true
+  },
+  {
+    "id": "intent_fsr_group",
+    "text": "把 FSR 分压那几个元件贴着 ADS1115 放",
+    "locked_nets": [
+      "3V3",
+      "BOOT",
+      "CHG_STAT",
+      "EN",
+      "FSR1",
+      "FSR2",
+      "GND",
+      "NCS1",
+      "NCS2",
+      "PROG",
+      "PROG_MID",
+      "REG1",
+      "REG2",
+      "RF",
+      "SCL",
+      "SDA",
+      "UART_RX",
+      "UART_TX",
+      "VBAT",
+      "VBAT_ADC",
+      "VBUS",
+      "XIN_N",
+      "XIN_P"
+    ],
+    "scope_refs": [
+      "U7"
+    ],
+    "assertions": [
+      {
+        "type": "net_unchanged",
+        "nets": [
+          "3V3",
+          "BOOT",
+          "CHG_STAT",
+          "EN",
+          "FSR1",
+          "FSR2",
+          "GND",
+          "NCS1",
+          "NCS2",
+          "PROG",
+          "PROG_MID",
+          "REG1",
+          "REG2",
+          "RF",
+          "SCL",
+          "SDA",
+          "UART_RX",
+          "UART_TX",
+          "VBAT",
+          "VBAT_ADC",
+          "VBUS",
+          "XIN_N",
+          "XIN_P"
+        ],
+        "rule": "改版前后这些网络的成员集合必须完全一致"
+      },
+      {
+        "type": "scope_only",
+        "refs": [
+          "U7"
+        ],
+        "rule": "允许移动的元件仅限 scope_refs"
+      },
+      {
+        "type": "netlist_equivalent",
+        "rule": "整张网表成员级 diff 必须为 0（电气等价改版）"
+      }
+    ],
+    "boundary_intercepted": true
+  }
+]

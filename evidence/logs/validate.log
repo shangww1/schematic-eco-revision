@@ -1,0 +1,124 @@
+{
+  "intent": {
+    "intent": "把 I2C 相关器件聚拢，其它别动",
+    "is_layout_only": true,
+    "modules": [
+      "i2c"
+    ],
+    "scope_nets": [
+      "SCL",
+      "SDA"
+    ],
+    "scope_refs": [
+      "U2",
+      "U3",
+      "U7"
+    ],
+    "locked_nets": [
+      "3V3",
+      "BOOT",
+      "CHG_STAT",
+      "EN",
+      "FSR1",
+      "FSR2",
+      "GND",
+      "NCS1",
+      "NCS2",
+      "PROG",
+      "PROG_MID",
+      "REG1",
+      "REG2",
+      "RF",
+      "SCL",
+      "SDA",
+      "UART_RX",
+      "UART_TX",
+      "VBAT",
+      "VBAT_ADC",
+      "VBUS",
+      "XIN_N",
+      "XIN_P"
+    ],
+    "assertions": [
+      {
+        "type": "net_unchanged",
+        "nets": [
+          "3V3",
+          "BOOT",
+          "CHG_STAT",
+          "EN",
+          "FSR1",
+          "FSR2",
+          "GND",
+          "NCS1",
+          "NCS2",
+          "PROG",
+          "PROG_MID",
+          "REG1",
+          "REG2",
+          "RF",
+          "SCL",
+          "SDA",
+          "UART_RX",
+          "UART_TX",
+          "VBAT",
+          "VBAT_ADC",
+          "VBUS",
+          "XIN_N",
+          "XIN_P"
+        ],
+        "rule": "改版前后这些网络的成员集合必须完全一致"
+      },
+      {
+        "type": "scope_only",
+        "refs": [
+          "U2",
+          "U3",
+          "U7"
+        ],
+        "rule": "允许移动的元件仅限 scope_refs"
+      },
+      {
+        "type": "netlist_equivalent",
+        "rule": "整张网表成员级 diff 必须为 0（电气等价改版）"
+      }
+    ]
+  },
+  "layout": {
+    "new_positions": {
+      "gge2": [
+        1120,
+        400
+      ],
+      "gge3": [
+        1240,
+        400
+      ],
+      "gge40": [
+        1120,
+        1100
+      ]
+    },
+    "scope_refs": [
+      "U2",
+      "U3",
+      "U7"
+    ]
+  },
+  "wire_guard": {
+    "diagonal_count": 0,
+    "passed_after_repair": true
+  },
+  "baseline_hash": "9e050e095a8ba50ef32ed786ebe0d951f17028d23025f4647a77c98594b53dbc",
+  "revised_hash": "9e050e095a8ba50ef32ed786ebe0d951f17028d23025f4647a77c98594b53dbc",
+  "diff": {
+    "equivalent": true,
+    "changes": [],
+    "net_count_before": 23,
+    "net_count_after": 23,
+    "endpoint_count_before": 123,
+    "endpoint_count_after": 123
+  },
+  "can_save": true,
+  "verdict": "PASS"
+}
