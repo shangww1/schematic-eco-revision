@@ -1,0 +1,54 @@
+{
+  "baseline_wires": 123,
+  "injected_diagonal": [
+    {
+      "id": "INJECT_DIAG",
+      "line": [
+        10,
+        20,
+        30,
+        40
+      ]
+    }
+  ],
+  "repaired": [
+    {
+      "line": [
+        10,
+        20,
+        30,
+        20
+      ],
+      "id": "INJECT_DIAG_h"
+    },
+    {
+      "line": [
+        30,
+        20,
+        30,
+        40
+      ],
+      "id": "INJECT_DIAG_v"
+    }
+  ],
+  "stub_normal": {
+    "isolated_networks": {},
+    "passed": true
+  },
+  "stub_broken": {
+    "isolated_networks": {
+      "3V3": {
+        "lost": [
+          [
+            "C9",
+            "1",
+            "1"
+          ]
+        ],
+        "before_count": 32,
+        "after_count": 31
+      }
+    },
+    "passed": false
+  }
+}

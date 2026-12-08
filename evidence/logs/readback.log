@@ -1,0 +1,231 @@
+{
+  "base_hash": "9e050e095a8ba50ef32ed786ebe0d951f17028d23025f4647a77c98594b53dbc",
+  "cleared_diff": {
+    "equivalent": false,
+    "changes": [
+      {
+        "type": "removed_net",
+        "nets": [
+          "SDA"
+        ]
+      }
+    ],
+    "net_count_before": 23,
+    "net_count_after": 22,
+    "endpoint_count_before": 123,
+    "endpoint_count_after": 118
+  },
+  "polluted_diff": {
+    "equivalent": false,
+    "changes": [
+      {
+        "type": "removed_net",
+        "nets": [
+          "GND"
+        ]
+      },
+      {
+        "type": "member_change",
+        "details": [
+          {
+            "net": "3V3",
+            "lost": [],
+            "gained": [
+              [
+                "C1",
+                "2",
+                "2"
+              ],
+              [
+                "C10",
+                "2",
+                "2"
+              ],
+              [
+                "C11",
+                "2",
+                "2"
+              ],
+              [
+                "C12",
+                "2",
+                "2"
+              ],
+              [
+                "C13",
+                "2",
+                "2"
+              ],
+              [
+                "C14",
+                "2",
+                "2"
+              ],
+              [
+                "C15",
+                "2",
+                "2"
+              ],
+              [
+                "C16",
+                "2",
+                "2"
+              ],
+              [
+                "C17",
+                "2",
+                "2"
+              ],
+              [
+                "C18",
+                "2",
+                "2"
+              ],
+              [
+                "C2",
+                "2",
+                "2"
+              ],
+              [
+                "C3",
+                "2",
+                "2"
+              ],
+              [
+                "C4",
+                "2",
+                "2"
+              ],
+              [
+                "C5",
+                "2",
+                "2"
+              ],
+              [
+                "C6",
+                "2",
+                "2"
+              ],
+              [
+                "C7",
+                "2",
+                "2"
+              ],
+              [
+                "C8",
+                "2",
+                "2"
+              ],
+              [
+                "C9",
+                "2",
+                "2"
+              ],
+              [
+                "F1",
+                "2",
+                "2"
+              ],
+              [
+                "R10",
+                "2",
+                "2"
+              ],
+              [
+                "R6",
+                "2",
+                "2"
+              ],
+              [
+                "U1",
+                "33",
+                "EP"
+              ],
+              [
+                "U2",
+                "1",
+                "NC"
+              ],
+              [
+                "U2",
+                "11",
+                "FSYNC"
+              ],
+              [
+                "U2",
+                "18",
+                "GND"
+              ],
+              [
+                "U2",
+                "25",
+                "GND"
+              ],
+              [
+                "U3",
+                "1",
+                "NC"
+              ],
+              [
+                "U3",
+                "11",
+                "FSYNC"
+              ],
+              [
+                "U3",
+                "18",
+                "GND"
+              ],
+              [
+                "U3",
+                "25",
+                "GND"
+              ],
+              [
+                "U3",
+                "9",
+                "SDO/AD0"
+              ],
+              [
+                "U4",
+                "2",
+                "GND"
+              ],
+              [
+                "U5",
+                "2",
+                "GND"
+              ],
+              [
+                "U6",
+                "2",
+                "GND"
+              ],
+              [
+                "U6",
+                "4",
+                "GND"
+              ],
+              [
+                "U7",
+                "1",
+                "ADDR"
+              ],
+              [
+                "U7",
+                "3",
+                "GND"
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "net_count_before": 23,
+    "net_count_after": 22,
+    "endpoint_count_before": 123,
+    "endpoint_count_after": 123
+  },
+  "save_blocked": true,
+  "rollback_restored": true
+}
