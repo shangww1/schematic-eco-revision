@@ -4,16 +4,26 @@
     "passed": true
   },
   "readback": {
-    "before_hash": "c12ad533cb9ddf526f80bfa7f80cc7047d34eb2a43ab98353320dcf353d92e68",
-    "after_write_hash": "c12ad533cb9ddf526f80bfa7f80cc7047d34eb2a43ab98353320dcf353d92e68",
-    "readback_hash": "c12ad533cb9ddf526f80bfa7f80cc7047d34eb2a43ab98353320dcf353d92e68",
+    "before_hash": "08b41d9360e9d3cb2f36f4ac995e2aad8a68c62c59c3f336d3e6dd4b5081322f",
+    "after_write_hash": "08b41d9360e9d3cb2f36f4ac995e2aad8a68c62c59c3f336d3e6dd4b5081322f",
+    "readback_hash": "08b41d9360e9d3cb2f36f4ac995e2aad8a68c62c59c3f336d3e6dd4b5081322f",
     "passed": true
   },
   "assertions": [
     {
       "type": "netlist_equivalent",
       "ok": true,
-      "rule": "聚拢仅调整 I2C 相关器件位置，所有网络成员集合保持不变"
+      "rule": "仅调整元件摆放位置，网表连接关系与各网络成员集合完全不变"
+    },
+    {
+      "type": "scope_only",
+      "ok": null,
+      "rule": "只允许移动 scope_refs 中的 I2C 相关器件，其余位号位置保持不变"
+    },
+    {
+      "type": "net_unchanged",
+      "ok": true,
+      "rule": "SCL/SDA 等全部网络在改版前后成员集合保持一致，不新增或删除端点"
     }
   ],
   "assertions_ok": true,

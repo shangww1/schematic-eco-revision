@@ -117,10 +117,10 @@
         ]
       }
     ],
-    "net_count_before": 173,
-    "net_count_after": 173,
-    "endpoint_count_before": 684,
-    "endpoint_count_after": 684
+    "net_count_before": 176,
+    "net_count_after": 176,
+    "endpoint_count_before": 759,
+    "endpoint_count_after": 759
   },
   "can_save": false,
   "stub": {
@@ -143,8 +143,8 @@
             "7"
           ]
         ],
-        "before_count": 164,
-        "after_count": 164
+        "before_count": 165,
+        "after_count": 165
       },
       "GPIO42": {
         "lost": [
@@ -154,8 +154,8 @@
             "1"
           ]
         ],
-        "before_count": 2,
-        "after_count": 2
+        "before_count": 3,
+        "after_count": 3
       },
       "GPIO43": {
         "lost": [
@@ -165,8 +165,8 @@
             "2"
           ]
         ],
-        "before_count": 2,
-        "after_count": 2
+        "before_count": 3,
+        "after_count": 3
       },
       "$4N231": {
         "lost": [

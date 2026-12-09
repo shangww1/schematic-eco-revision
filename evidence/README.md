@@ -17,14 +17,37 @@
 | `negative_control.json` | 循环论证破除证明 |
 | `layout_hazard_probe.json` | 危险布局被护栏 ROLLBACK 的安全测试 |
 | `guard_real_path.json` | 真实路径护栏汇总 |
-| `real_loop_report.json` | 真实闭环总报告（含 DRC/结构相对基线判定） |
-| `llm_call.json` | DeepSeek 真实调用契约与响应（密钥白名单脱敏） |
+| `real_loop_report.json` | 真实闭环总报告（含 DRC/结构相对基线判定、网表规模、落盘判定） |
+| `disk_persistence.json` | 落盘证据：preSave / postSave 指纹差异 + 与母本的差异（替代无效的 `diskChangedFiles`） |
+| `layout_decision.json` | 布局载波选择依据：LLM scope 中有引脚元件被拒绝，改用 0 引脚真实图元 |
+
+## 1.1 工作区卫生（本轮新增的真实教训）
+
+真实闭环与危险探针都要求 `pristine_dir`，运行前先从只读母本重置工作副本。
+
+不加这一步会出真问题：上一轮移动 U2 后的状态被保存进 `ESP32-S31.esch2`，
+下一轮导出的 "before" 就变成 **173 网 / 680 端**（母本为 **176 网 / 759 端**），
+于是危险探针"再移 200 单位"检测不到新破坏，误报 `MISSED_HAZARD`。
+
+这也解释了评审看到的数字矛盾（176/759 与 173/684 并存）：根因是工作副本被污染，
+不只是文档口径问题。现在 `real_loop_report.json` 的 `netlistStats` 会同时给出
+before / afterLayout / readback 三组数字，并附 `workspaceReset` 溯源。
 
 ## 2. 真实 LLM 证据
 
-`llm_call.json` 由 `compile_intent()` 在真实调用时写入；字段白名单为
-`provider/model/api_version/endpoint/timestamp/success/mode/fallback_reason/latency_ms/usage/prompt/response_raw/compiled`。
+`llm_call.json` 是 **canonical 证据**：只记录真正驱动已验收改版的那一通 DeepSeek 调用，
+`mode=llm`、`success=true`。字段白名单为
+`provider/model/api_version/endpoint/timestamp/success/mode/fallback_reason/latency_ms/usage/prompt/response_raw/compiled/context_summary`。
 **不含 `apiKey` / `Authorization`**。`cases/test_llm_client.py::test_no_secret_leak` 扫描全目录。
+
+`llm_call_fallback.json` 是 **sidecar 诊断证据**：离线测试、无 key 调用或真实调用失败时的
+fallback 记录。它不会覆盖 canonical 证据，以免把成功留证冲成 `mode=fallback`。
+
+`context_summary` 记录本次调用实际看到的网表窗口：`focus_tokens` / `focus_nets` 证明
+SDA/SCL 等意图点名网络被强制前置，不受字母序截断影响。模型统一为 `deepseek-flash`
+（WorkBuddy `models.json` 中的 DeepSeek-V4.1-Flash id）。
+因为该模型是推理模型，`max_tokens` 默认 8000：预算过小时 `reasoning_content` 会吃满额度、
+`content` 为空，契约无法解析，属于已知失败模式（见 sidecar）。
 
 ## 3. 离线单元测试产物（不构成真实 EDA 联调证据）
 

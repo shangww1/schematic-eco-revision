@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import copy
 import json
+import time
 from pathlib import Path
 from typing import Any
 
@@ -93,23 +94,24 @@ def run_offline_revision(
 
 
 def _write_json(path: Path, obj: Any) -> None:
+    """写证据；绝对路径统一脱敏为 <REPO>/<PRISTINE>/<HOME> 占位符。"""
+    from redact import redact
+
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    path.write_text(
+        json.dumps(redact(obj), ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
 
 
 def _disk_fingerprint(project_dir: Path) -> dict[str, dict[str, Any]]:
-    """对 .esch2/.ecfg 文件做 size/mtime/sha256 指纹，用于落盘核验。"""
-    import hashlib
+    """对工程文件做 size/mtime/sha256 指纹，用于落盘核验。
 
-    out: dict[str, dict[str, Any]] = {}
-    for p in sorted(project_dir.rglob("*.esch2")) + sorted(project_dir.rglob("*.ecfg")):
-        st = p.stat()
-        out[str(p.relative_to(project_dir))] = {
-            "size": st.st_size,
-            "mtime": round(st.st_mtime, 3),
-            "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
-        }
-    return out
+    必须与 workspace.manifest 共用同一实现：否则会出现路径分隔符（/ 与 \\）
+    和文件集合不一致，导致键永远对不上、changed 恒为空（本轮真实踩到过）。
+    """
+    import workspace as ws
+
+    return ws.manifest(project_dir)
 
 
 def assert_intent_guards(intent: dict[str, Any], before_map: dict[str, Any]) -> None:
@@ -154,24 +156,43 @@ def run_real_revision(
     # 原理图引脚与导线按几何重合连接：移动任何有引脚的元件都会脱线。
     # LCD1 是真实图元但没有电气引脚，是唯一可做 netlist-equivalent 布局改动的载波。
     ref_layout: str = "LCD1",
+    pristine_dir: str | Path | None = None,
     evidence_dir: str | Path | None = None,
 ) -> dict[str, Any]:
-    """真实 CLI 闭环编排。before/after 网表全部来自磁盘上的真实工程。"""
+    """真实 CLI 闭环编排。before/after 网表全部来自磁盘上的真实工程。
+
+    pristine_dir 给出时，先在打开工程前把工作副本重置为只读母本，
+    否则历史运行遗留的改动会污染 "before"（会让 diff=0 变成在已损坏工程上自证）。
+    """
     from netlist_diff import canonical_hash, diff_nets, load_real_netlist
     from orthogonal_check import (
         check_stub_integrity,
         evaluate_guards,
         verify_before_save,
     )
+    import workspace as ws
 
     repo = Path(__file__).resolve().parents[1]
     ev = Path(evidence_dir) if evidence_dir else repo / "evidence"
     project_index = Path(project_index)
     project_dir = project_index.parent
 
+    # 0) 工作区卫生：重置 + 留证（母本 -> 运行前）
+    reset_record: dict[str, Any] | None = None
+    if pristine_dir is not None:
+        reset_record = ws.reset_workspace(pristine_dir, project_dir)
+    pre_run_manifest = ws.manifest(project_dir)
+    pristine_manifest = (reset_record or {}).get("pristineManifest") or {}
+
     session_id = None
     try:
         doctor = bridge.doctor()
+        # 先回收历史泄漏会话：泄漏的 headless 会话会占住编辑器资源，
+        # 导致后续页面出现 "document not ready"（本轮真实踩到过）。
+        try:
+            reaped = bridge.reap_stale_sessions(path_prefix=str(project_dir))
+        except Exception:  # noqa: BLE001 - 回收是尽力而为
+            reaped = []
         session_id = bridge.open_project(str(project_index))
 
         # 1) before：真实 CLI 导出
@@ -198,8 +219,26 @@ def run_real_revision(
         intent = compile_intent(intent_text, netlist=before_netlist)
         assert_intent_guards(intent, before_map)
         mut_ref = pick_designator(intent, before_map, preferred=ref_mutate)
-        # 布局载波不能从网表端点里挑：LCD1 无电气引脚，不会出现在 before_map 中。
-        # 它必须是真实存在于原理图页上的图元，由 mutate_layout.js 在真实 CLI 中校验。
+        # 布局载波不能从"有电气引脚的 scope 元件"里挑：EasyEDA 靠坐标重合连通，
+        # 单独移动 U2 这类元件会脱线（实测有线引脚 79→4），护栏必然 ROLLBACK。
+        # 因此真实 COMMIT 路径使用 0 电气引脚的真实图元 LCD1 作载波；
+        # 由 mutate_layout.js 在真实 CLI 中校验它确实存在且可回读。
+        pinned_scope = sorted(
+            set(intent.get("scope_refs") or []) & set(before_map)
+        )
+        layout_decision = {
+            "llm_scope_refs": list(intent.get("scope_refs") or []),
+            "pinned_scope_refs_rejected": pinned_scope,
+            "layout_ref": ref_layout,
+            "layout_ref_source": "safe_zero_pin_primitive" if pinned_scope
+                                 else "no_pinned_scope_refs",
+            "rationale": (
+                "LCD1 是真实存在但无电气引脚的图元，移动它不改变任何网络成员；"
+                "若直接搬移 scope 中的有引脚元件（如 U2/I2C），会破坏坐标重合连通，"
+                "必须先连导线——这属于 Mode B 受控 ECO，本轮不执行。"
+            ),
+        }
+        _write_json(ev / "layout_decision.json", layout_decision)
         layout_ref = ref_layout
 
         # 3) 负对照：真实改位号 -> diff 必须非 0（打破循环论证的关键门）
@@ -289,18 +328,51 @@ def run_real_revision(
                 "verdict": "ROLLBACK",
             }
 
-        # 6) 落盘 + 磁盘二次核验（不信 save 布尔）
+        # 6) 落盘核验（不信 save 布尔）
+        # 注意：目录式 .eprj3 是"编辑器 ↔ 磁盘"双向同步，自动保存在 mutate 阶段就已
+        # 异步发生。因此 preSave→postSave 这个窗口天然会漏掉同步（本轮实测过：
+        # 落盘其实成功了，但 changedOnSave 为空）。权威口径是"与只读母本比对"。
         disk_before = _disk_fingerprint(project_dir)
         save_probe = bridge.invoke(
             session_id, "save_and_probe.js",
             args={"diskFile": str(project_index)},
             log_name="cli_save_probe.json",
         )
-        disk_after = _disk_fingerprint(project_dir)
-        disk_changed = sorted(
-            k for k in disk_before
-            if disk_before[k]["sha256"] != disk_after.get(k, {}).get("sha256")
+        # 给双向同步一个短暂窗口，再取最终指纹。
+        disk_after = disk_before
+        for _ in range(12):
+            time.sleep(0.5)
+            disk_after = _disk_fingerprint(project_dir)
+            if pristine_manifest and ws.diff_manifests(pristine_manifest, disk_after)["changed"]:
+                break
+
+        disk_delta = ws.diff_manifests(disk_before, disk_after)
+        vs_pristine = ws.diff_manifests(pristine_manifest, disk_after) if pristine_manifest \
+            else {"changed": [], "added": [], "removed": []}
+        # 落盘成立 = 最终磁盘与只读母本存在内容差异（双向同步可能早于 save 已写盘）。
+        persisted = bool(
+            vs_pristine["changed"] or vs_pristine["added"] or vs_pristine["removed"]
         )
+        disk_evidence = {
+            "method": "sha256 fingerprints: pristine -> preRun -> preSave -> postSave",
+            "pristineManifest": pristine_manifest,
+            "preRunManifest": pre_run_manifest,
+            "preSaveManifest": disk_before,
+            "postSaveManifest": disk_after,
+            "changedOnSaveWindow": disk_delta["changed"],
+            "differsFromPristine": vs_pristine["changed"],
+            "persisted": persisted,
+            "authoritativeRule": (
+                "落盘结论以 postSave vs 只读母本 的内容哈希差异为准；"
+                "changedOnSaveWindow 可能为空，因为双向同步会在 mutate 阶段提前写盘。"
+            ),
+            "saveProbeRaw": save_probe,
+            "note": (
+                "save_and_probe 的 probeError 只说明扩展外部交互权限未启用，"
+                "不作为落盘依据，也不妨碍目录式工程的自动同步。"
+            ),
+        }
+        _write_json(ev / "disk_persistence.json", disk_evidence)
 
         # 7) 读回：保存后再导出真实网表
         bridge.invoke(
@@ -336,31 +408,63 @@ def run_real_revision(
         structure_ok = not new_struct_errors
 
         _write_json(ev / "guard_real_path.json", guards)
+        passed = guards["passed"] and drc_ok and structure_ok
+        # 落盘没被证实就只能是 IN-MEMORY-ONLY，不能宣称"可核验落盘"。
+        verdict = "COMMIT" if (passed and persisted) else (
+            "IN-MEMORY-ONLY" if passed else "ROLLBACK"
+        )
         report = {
-            "status": "PASS" if (guards["passed"] and drc_ok and structure_ok) else "FAIL",
+            "status": "PASS" if passed else "FAIL",
             "clientVersion": doctor.get("bridgeVersion"),
             "sessionId": session_id,
             "project": str(project_index),
+            "workspaceReset": None if reset_record is None else {
+                "pristine": reset_record["pristine"],
+                "workspace": reset_record["workspace"],
+                "fileCount": len(reset_record["pristineManifest"]),
+            },
             "intentSource": intent.get("source"),
             "intent": intent,
             "selectedRef": mut_ref,
             "layoutRef": layout_ref,
+            "layoutDecision": layout_decision,
             "beforeHash": before_hash,
             "afterWriteHash": canonical_hash(after_map),
             "readbackHash": readback_hash,
+            "netlistStats": {
+                "before": {"nets": len(before_map),
+                           "endpoints": sum(len(v) for v in before_map.values()),
+                           "components": len(before_netlist.get("components", {}))},
+                "afterLayout": {"nets": len(after_map),
+                                "endpoints": sum(len(v) for v in after_map.values())},
+                "readback": {"nets": len(readback_map),
+                             "endpoints": sum(len(v) for v in readback_map.values())},
+            },
             "revertDiff": revert_diff,
             "layoutDiff": after_diff,
             "guards": guards,
             "saveProbe": save_probe,
-            "diskChangedFiles": disk_changed,
+            "diskEvidence": disk_evidence,
             "drc": {"gate": drc.get("gate"), "errorCount": drc.get("errorCount"),
                     "warnCount": drc.get("warnCount"),
                     "baselineErrorCount": len(drc_baseline.get("errors") or []),
                     "newErrors": new_drc_errors},
             "structureValidation": structure,
+            # 口径拆分：errors 是逐条总数（含重复规则），去重后的规则集合用于"新增错误"判定。
+            # 评审曾指出 726 与 1106 并存矛盾，根因就是没标口径。
+            "structure": {
+                "totalErrorCount": len(structure.get("errors") or []),
+                "baselineTotalErrorCount": len(structure_baseline.get("errors") or []),
+                "dedupBaselineErrorCount": len(base_struct_errors),
+                "newErrorCount": len(new_struct_errors),
+                "countingRule": (
+                    "totalErrorCount 为 validate.js 逐条输出；"
+                    "dedupBaselineErrorCount 为同一规则+对象的去重集合，仅用于判定新增。"
+                ),
+            },
             "structureBaselineErrorCount": len(base_struct_errors),
             "newStructureErrors": new_struct_errors,
-            "verdict": "COMMIT" if (guards["passed"] and drc_ok and structure_ok) else "ROLLBACK",
+            "verdict": verdict,
         }
         _write_json(ev / "real_loop_report.json", report)
         return report
@@ -386,6 +490,7 @@ def run_layout_hazard_probe(
     ref_hazard: str = "U2",
     dx: int = 200,
     dy: int = 0,
+    pristine_dir: str | Path | None = None,
     evidence_dir: str | Path | None = None,
 ) -> dict[str, Any]:
     """危险布局探针：单独移动高引脚元件，护栏必须拒绝保存（ROLLBACK）。
@@ -393,17 +498,30 @@ def run_layout_hazard_probe(
     这是安全测试而非失败用例。EasyEDA 原理图引脚与导线按坐标重合连接，
     只移动元件会让引脚脱离导线，真实网表必然变化；实测 U2 移动 200 单位后
     79 个有线引脚只剩 4 个。正确使用模式必须连同导线一起搬移或改用网络标签。
+
+    必须在干净副本上跑：若上一轮已把 U2 移走并落盘，"再移 200 单位"不会产生新的
+    网络变化，探针会误报 MISSED_HAZARD（本轮真实踩到过，见 workspace.py 说明）。
     """
     from netlist_diff import canonical_hash, diff_nets, load_real_netlist
     from orthogonal_check import check_stub_integrity, verify_before_save
+    import workspace as ws
 
     repo = Path(__file__).resolve().parents[1]
     ev = Path(evidence_dir) if evidence_dir else repo / "evidence"
     project_index = Path(project_index)
+    project_dir = project_index.parent
 
     session_id = None
     try:
+        reset_record = None
+        if pristine_dir is not None:
+            reset_record = ws.reset_workspace(pristine_dir, project_dir)
+
         doctor = bridge.doctor()
+        try:
+            bridge.reap_stale_sessions(path_prefix=str(project_dir))
+        except Exception:  # noqa: BLE001 - 回收是尽力而为
+            pass
         session_id = bridge.open_project(str(project_index))
 
         bridge.invoke(
@@ -432,23 +550,38 @@ def run_layout_hazard_probe(
         can_save = verify_before_save(diff)
 
         detected = (not diff["equivalent"]) and (not stub["passed"]) and (not can_save)
+
+        def _wired(ref: str, m: dict[str, Any]) -> int:
+            return sum(1 for eps in m.values() for (d, _, _) in eps if d == ref)
+
+        wired_before, wired_after = _wired(ref_hazard, before), _wired(ref_hazard, after)
         record = {
             "status": "PASS" if detected else "FAIL",
             "kind": "safety_probe",
             "purpose": "bare component move must be rejected by the guard",
             "clientVersion": doctor.get("bridgeVersion"),
             "sessionId": session_id,
+            "workspaceReset": None if reset_record is None else {
+                "pristine": reset_record["pristine"],
+                "workspace": reset_record["workspace"],
+            },
             "hazard_ref": ref_hazard,
             "dx": dx,
             "dy": dy,
             "beforeHash": before_hash,
+            "wiredPins": {"before": wired_before, "after": wired_after},
+            "netlistStats": {
+                "before": {"nets": len(before), "endpoints": sum(len(v) for v in before.values())},
+                "after": {"nets": len(after), "endpoints": sum(len(v) for v in after.values())},
+            },
             "diff": diff,
             "stub": stub,
             "can_save": can_save,
             "verdict": "ROLLBACK" if detected else "MISSED_HAZARD",
             "finding": (
-                "schematic pins connect to wires by geometric coincidence; moving a "
-                "component without its wires detaches pins and changes the netlist"
+                "schematic pins connect to wires by geometric coincidence; moving %s "
+                "without its wires detached %d of %d wired pins and changed the netlist"
+                % (ref_hazard, wired_before - wired_after, wired_before)
             ) if detected else "guard failed to detect the layout hazard",
         }
         _write_json(ev / "layout_hazard_probe.json", record)

@@ -1,9 +1,9 @@
-COMMAND: C:/eda/lceda-pro-4.1.100/lceda-pro.exe invoke --session 90a8125c-c9d9-463e-8476-a7b7b99db999 --code-file <REPO>/scripts/save_and_probe.js --timeout 180000 --args {"diskFile": "<REPO>//.work//eprj3//esp32-s31//esp32-s31.eprj3"}
+COMMAND: C:/eda/lceda-pro-4.1.100/lceda-pro.exe invoke --session dcce225f-6ed8-4a29-8855-db03c9ed90a0 --code-file <REPO>/scripts/save_and_probe.js --timeout 180000 --args {"diskFile": "<REPO>//.work//runs//closed-loop-2959662//esp32-s31//esp32-s31.eprj3"}
 EXIT: 0
 ---STDOUT---
 
-{"ok":true,"value":{"saved":true,"diskFile":"<REPO>//.work//eprj3//esp32-s31//esp32-s31.eprj3","existsInFileSystem":null,"probeError":"错误：未启用扩展和独立脚本的外部交互权限！","note":"save() true is NOT trusted; Python-side .esch2 size/mtime/sha256 readback is mandatory"},"logs":[],"durationMs":2}
+{"ok":true,"value":{"saved":true,"diskFile":"<REPO>//.work//runs//closed-loop-2959662//esp32-s31//esp32-s31.eprj3","existsInFileSystem":null,"probeError":"错误：未启用扩展和独立脚本的外部交互权限！","note":"save() true is NOT trusted; Python-side .esch2 size/mtime/sha256 readback is mandatory"},"logs":[],"durationMs":4}
 
 ---STDERR---
-[1209/152012.581:ERROR:electron\shell\common\node_bindings.cc:485] Most NODE_OPTIONs are not supported in packaged apps. See documentation for more details.
+[1210/001736.873:ERROR:electron\shell\common\node_bindings.cc:485] Most NODE_OPTIONs are not supported in packaged apps. See documentation for more details.
 

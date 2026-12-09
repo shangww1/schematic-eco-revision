@@ -3,16 +3,13 @@
     "intent": "把 I2C 相关器件聚拢，其它别动",
     "is_layout_only": true,
     "modules": [
-      "I2C"
+      "i2c"
     ],
     "scope_nets": [
       "SCL",
       "SDA"
     ],
     "scope_refs": [
-      "R1",
-      "R2",
-      "U1",
       "U2",
       "U3",
       "U7"
@@ -44,24 +41,53 @@
     ],
     "assertions": [
       {
-        "type": "netlist_equivalent",
-        "rule": "仅调整 I2C 相关器件位置，所有网络成员集合保持不变"
+        "type": "net_unchanged",
+        "nets": [
+          "3V3",
+          "BOOT",
+          "CHG_STAT",
+          "EN",
+          "FSR1",
+          "FSR2",
+          "GND",
+          "NCS1",
+          "NCS2",
+          "PROG",
+          "PROG_MID",
+          "REG1",
+          "REG2",
+          "RF",
+          "SCL",
+          "SDA",
+          "UART_RX",
+          "UART_TX",
+          "VBAT",
+          "VBAT_ADC",
+          "VBUS",
+          "XIN_N",
+          "XIN_P"
+        ],
+        "rule": "改版前后这些网络的成员集合必须完全一致"
       },
       {
         "type": "scope_only",
-        "rule": "仅允许移动 R1、R2、U1、U2、U3、U7，其它位号不得移动"
+        "refs": [
+          "U2",
+          "U3",
+          "U7"
+        ],
+        "rule": "允许移动的元件仅限 scope_refs"
+      },
+      {
+        "type": "netlist_equivalent",
+        "rule": "整张网表成员级 diff 必须为 0（电气等价改版）"
       }
     ],
-    "rationale": "意图为布局优化：将 SCL/SDA 网络上的器件聚拢，不改电气连接。锁定全部网络以保证网表等价，移动范围限定为 I2C 相关位号。",
-    "source": "llm",
-    "fallback_reason": null
+    "source": "fallback",
+    "fallback_reason": "LLM_ENABLED=0"
   },
   "layout": {
     "new_positions": {
-      "gge1": [
-        1000,
-        400
-      ],
       "gge2": [
         1120,
         400
@@ -70,23 +96,12 @@
         1240,
         400
       ],
-      "gge8": [
-        1120,
-        500
-      ],
-      "gge9": [
-        1240,
-        500
-      ],
       "gge40": [
         1120,
         1100
       ]
     },
     "scope_refs": [
-      "R1",
-      "R2",
-      "U1",
       "U2",
       "U3",
       "U7"

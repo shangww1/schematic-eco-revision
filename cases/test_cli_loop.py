@@ -3,10 +3,16 @@
 
 本测试执行 run_real_revision()，所有 before/after 网表来自真实 CLI 导出，
 负对照必须使 diff≠0。任一门失败即失败，不用离线结果冒充。
+
+路径全部走环境变量（见 src/project_paths.py）：
+- LCEDA_PRO_EXE        lceda-pro 可执行文件
+- EPRJ3_PRISTINE_DIR   只读母本工程目录（每轮从它重置工作副本）
+- EPRJ3_WORKSPACE      工作副本目录（可选）
 """
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -14,30 +20,50 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-CLI = "C:/eda/lceda-pro-4.1.100/lceda-pro.exe"
-PROJECT = ROOT / ".work" / "eprj3" / "esp32-s31" / "esp32-s31.eprj3"
+import project_paths  # noqa: E402
+
 REAL = os.environ.get("RUN_REAL_CLI") == "1"
+
+
+def _bridge():
+    from cli_bridge import CLIBridge
+
+    return CLIBridge(project_paths.cli_exe(), ROOT, ROOT / "evidence" / "logs")
+
+
+def _targets(name: str):
+    """母本 + 每轮独立工作副本（避免客户端按路径缓存造成污染）。"""
+    stamp = "%s-%d" % (name, int(time.time() * 1000) % 10_000_000)
+    work = project_paths.run_workspace(stamp=stamp)
+    return project_paths.pristine_dir(), project_paths.project_index(work)
 
 
 @pytest.mark.skipif(not REAL, reason="RUN_REAL_CLI not set")
 def test_real_cli_closed_loop():
-    if not PROJECT.is_file():
-        pytest.skip("example .eprj3 copy missing")
+    pristine, project = _targets("closed-loop")
+    if not pristine.is_dir():
+        pytest.skip("pristine .eprj3 source missing")
     from agent import run_real_revision
-    from cli_bridge import CLIBridge
 
-    bridge = CLIBridge(CLI, ROOT, ROOT / "evidence" / "logs")
+    bridge = _bridge()
     try:
         bridge.doctor()
     except Exception as exc:  # noqa: BLE001
         pytest.skip("CLI bridge unavailable: %s" % exc)
 
     report = run_real_revision(
-        bridge, PROJECT, "把 I2C 相关器件聚拢，其它别动", require_page_count=5
+        bridge, project, "把 I2C 相关器件聚拢，其它别动", require_page_count=5,
+        pristine_dir=pristine,
     )
     assert report["status"] == "PASS", json.dumps(report, ensure_ascii=False)[:2000]
     assert report["verdict"] == "COMMIT"
-    assert report["intentSource"] in ("llm", "fallback")
+    assert report["intentSource"] == "llm", (
+        "真实闭环必须由真实 LLM 调用驱动；fallback 只能留证，不能冒充验收结果"
+    )
+    # P0-3：落盘必须由磁盘指纹证明，而不是 save 的返回值。
+    assert report["diskEvidence"]["persisted"] is True, "no file changed on disk after save"
+    assert report["diskEvidence"]["differsFromPristine"], "saved copy equals pristine"
+    assert report["netlistStats"]["before"]["nets"] > 0
 
     negative = json.loads((ROOT / "evidence" / "negative_control.json").read_text(encoding="utf-8"))
     assert negative["status"] == "PASS"
@@ -65,20 +91,22 @@ def test_real_cli_closed_loop():
 @pytest.mark.skipif(not REAL, reason="RUN_REAL_CLI not set")
 def test_layout_hazard_probe_is_rejected():
     """安全测试：单独移动高引脚元件必须被护栏拦截，而不是被误当成净等价改动。"""
-    if not PROJECT.is_file():
-        pytest.skip("example .eprj3 copy missing")
+    pristine, project = _targets("hazard-probe")
+    if not pristine.is_dir():
+        pytest.skip("pristine .eprj3 source missing")
     from agent import run_layout_hazard_probe
-    from cli_bridge import CLIBridge
 
-    bridge = CLIBridge(CLI, ROOT, ROOT / "evidence" / "logs")
+    bridge = _bridge()
     try:
         bridge.doctor()
     except Exception as exc:  # noqa: BLE001
         pytest.skip("CLI bridge unavailable: %s" % exc)
 
-    record = run_layout_hazard_probe(bridge, PROJECT)
+    record = run_layout_hazard_probe(bridge, project, pristine_dir=pristine)
     assert record["status"] == "PASS", json.dumps(record, ensure_ascii=False)[:2000]
     assert record["diff"]["equivalent"] is False
     assert record["can_save"] is False
     assert record["stub"]["passed"] is False
     assert record["verdict"] == "ROLLBACK"
+    # 直接证据：U2 的有线引脚必须显著减少（母本实测 79 -> 4）。
+    assert record["wiredPins"]["after"] < record["wiredPins"]["before"]

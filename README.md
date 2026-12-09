@@ -11,8 +11,27 @@
 
 ## 真实工程与真实联调
 
-- 历史基线（脱敏 fixture，仅单元测试）：ESP32-C3FH4 / 双 MPU-6050 / ADS1115，38 元件、23 非空网络、123 绑定端。
-- **本轮真实联调工程**：skill 自带示例 `esp32-s31.eprj3`（5 个原理图页；真实导出 244 元件、176 网络、759 绑定端）。副本放在 `.work/eprj3/esp32-s31/`，已 git-ignore，不入库、不改原件。
+- 历史基线（脱敏 fixture，仅单元测试）：ESP32-C3FH4 / 双 MPU-6050 / ADS1115，38 元件、23 非空网络、123 绑定端。**该组数字只属于离线夹具，不得与真实工程数字混用。**
+- **本轮真实联调工程**：skill 自带示例 `esp32-s31.eprj3`（5 个原理图页）。母本真实导出 **244 元件 / 176 网络 / 759 绑定端**。每轮运行从只读母本（`EPRJ3_PRISTINE_DIR`）重置到独立工作目录，不入库、不改原件。
+- 数字口径唯一来源：`evidence/real_loop_report.json` 的 `netlistStats`（含 before / afterLayout / readback 三组）。本 README 不手写这些数字以外的新口径。
+
+## 安装与真实联调前置
+
+```bash
+pip install pytest jsonschema httpx
+# 真实联调：嘉立创 EDA 专业版 v4.1.70+（本机实测 4.1.100.53085c8e，CLI 内置）
+```
+
+真实门所需环境变量（无任何个人绝对路径硬编码）：
+
+```bash
+export LCEDA_PRO_EXE="/path/to/lceda-pro.exe"
+export EPRJ3_PRISTINE_DIR="/path/to/examples/esp32-s31"   # 只读母本
+export DEEPSEEK_API_KEY="..."                              # 只从环境变量读取
+```
+
+注意：**没有顶层 `format` 子命令**，`format validate` 不存在；结构校验使用仓库内自带的 `scripts/validate.js --dir <工程目录> --json`（含 `scripts/lib/` 依赖，已随仓库分发）。
+
 
 ## 核心能力
 
@@ -21,14 +40,6 @@
 3. **反循环论证**：before/after 网表全部由真实 CLI 导出；负对照（真实改位号）必须使 diff≠0，证明 diff 不是"构造上恒为 0"。
 4. **护栏真实执行**：端点保持、写后读回、意图断言、落盘门禁在真实路径逐项执行并留证；危险布局改动被正确 ROLLBACK。
 5. **全程留证**：快照 → 意图 → 规划 → 护栏 → 执行 → 读回 → diff → 通过/回滚，每步有证据文件。
-
-## 安装与真实联调前置
-
-```bash
-pip install pytest jsonschema httpx
-# 真实联调：嘉立创 EDA 专业版 v4.1.70+（本机实测 4.1.100.53085c8e，CLI 内置）
-```
-本机 CLI 路径：`C:/eda/lceda-pro-4.1.100/lceda-pro.exe`。注意：**没有顶层 `format` 子命令**，`format validate` 不存在；结构校验使用 skill 自带 `scripts/validate.js --dir <工程目录> --json`。
 
 ## 测试与证据分层
 
@@ -48,8 +59,11 @@ pip install pytest jsonschema httpx
 | `evidence/negative_control.json` | 真实改位号使 diff≠0、can_save=False，打破循环论证 |
 | `evidence/layout_hazard_probe.json` | 单独移动 U2 使 79→4 个有线引脚，护栏正确 ROLLBACK |
 | `evidence/guard_real_path.json` | 真实路径端点/读回/意图/落盘汇总门禁 |
-| `evidence/real_loop_report.json` | 真实闭环总报告（含 DRC/结构基线与新增错误对比） |
-| `evidence/llm_call.json` | DeepSeek 真实调用契约与响应留证，密钥白名单脱敏 |
+| `evidence/real_loop_report.json` | 真实闭环总报告（含 `netlistStats` 三组数字、DRC/结构相对基线判定、落盘判定） |
+| `evidence/disk_persistence.json` | 落盘证据：母本 / preRun / preSave / postSave 四重 sha256 指纹 |
+| `evidence/layout_decision.json` | 布局载波选择依据（LLM scope 中有引脚元件被拒绝，改用 0 引脚图元） |
+| `evidence/llm_call.json` | DeepSeek 真实调用契约与响应留证（canonical，`mode=llm`） |
+| `evidence/llm_call_fallback.json` | fallback 诊断留证（sidecar，不覆盖 canonical） |
 
 ## 关键工程发现（真实 CLI 实测）
 
@@ -78,5 +92,8 @@ ACCEPTANCE.md            逐项验收表
 
 - Mode B（ECO）本轮未实现：schema 已设计，`test_eco_revision.py` / `evidence/eco/*.json` / G10–G12 为下一轮。
 - 离线测试基于历史快照验证逻辑，不能替代真实 EDA 联调。
-- 多模型尚未正式实测：仅 DeepSeek 做了真实调用留证（`evidence/llm_call.json`），不代表多厂商验证完成。
-- headless `save()` 返回 true 不等于落盘成功；本轮以磁盘 hash/mtime 与导出读回二次核验，示例工程因双向同步已在保存前自动落盘。
+- 多模型尚未正式实测：仅 DeepSeek（`deepseek-flash`）做了真实调用留证，不代表多厂商验证完成。
+- headless `save()` 返回 true 不等于落盘成功；目录式 `.eprj3` 的双向同步会在 mutate 阶段**提前**自动写盘，因此落盘判定以「postSave 与只读母本的 sha256 差异」为准（`evidence/disk_persistence.json`），不看 `save()` 布尔值，也不依赖可能为空的 preSave→postSave 窗口。
+- 扩展外部交互权限未启用时，`existsPathInFileSystem` 等文件系统探针会 `throw`；这不影响目录式工程的自动同步，也不作为落盘依据。
+- 工作副本必须每轮从母本重置（`workspace.reset_workspace`）。复用被污染的副本会让 "before" 失真，并使危险探针误报 `MISSED_HAZARD`。
+

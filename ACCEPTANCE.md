@@ -5,27 +5,35 @@
 
 | 编号 | 目标 | 量化验收 | 证据文件 | 状态 |
 |---|---|---|---|---|
-| G1 | 电气等价 | 真实 CLI 改版前后成员级 diff=0（`layoutDiff.equivalent=true`） | `evidence/real_loop_report.json`、`evidence/netlist_before.json`、`evidence/netlist_after_layout.json` | 已验证（本轮） |
+| G1 | 电气等价 | 真实 CLI 改版前后成员级 diff=0（`layoutDiff.equivalent=true`）；before/after 均为 176 网 / 759 端 | `evidence/real_loop_report.json`（`netlistStats`）、`evidence/netlist_before.json`、`evidence/netlist_after_layout.json` | 已验证（本轮） |
 | G2 | 正交走线 | 100% wire 满足 dx=0 或 dy=0（离线护栏） | `evidence/logs/reject.log` | 单元测试 |
 | G3 | 端点保持 | 改版后 `check_stub_integrity.passed=true`，无端点丢失 | `evidence/guard_real_path.json` | 已验证（本轮） |
-| G4 | 写后读回 | 保存后重新导出网表，读回哈希与基线一致 | `evidence/guard_real_path.json`、`evidence/netlist_readback.json` | 已验证（本轮） |
-| G5 | 落盘安全 | 负对照 diff≠0 时 can_save=False，不保存；危险布局 ROLLBACK | `evidence/negative_control.json`、`evidence/layout_hazard_probe.json` | 已验证（本轮） |
+| G4 | 写后读回 | 保存后重新导出网表，读回哈希与改版后一致（176 网 / 759 端） | `evidence/guard_real_path.json`、`evidence/netlist_readback.json` | 已验证（本轮） |
+| G5 | 落盘安全 | 负对照 diff≠0 时 can_save=False；危险布局 ROLLBACK（79→4 引脚） | `evidence/negative_control.json`、`evidence/layout_hazard_probe.json` | 已验证（本轮） |
 | G6 | 意图约束 | LLM 输出结构化契约；虚构网络/位号被拒；断言在真实路径执行 | `evidence/llm_call.json`、`evidence/guard_real_path.json` | 已验证（本轮） |
-| G7 | 端到端可编辑 | `validate.js` 与 DRC **不得新增错误**（基线自带问题如实记录） | `evidence/logs/cli_validate_structure*.json`、`evidence/logs/cli_drc*.json`、`evidence/real_loop_report.json` | 已验证（本轮） |
+| G7 | 端到端可编辑 | `validate.js` 与 DRC **不得新增错误**（基线问题如实记录，口径见下注） | `evidence/logs/cli_validate_structure*.json`、`evidence/logs/cli_drc*.json`、`evidence/real_loop_report.json` | 已验证（本轮） |
 | G8 | 可复现 | `pytest cases/ -q` 全绿（真实用例按 env gate 运行或 skip 记 BLOCKED） | `pytest -q` 输出 | 单元测试 |
 | G9 | 多模型 | ≥2 家模型驱动同一流程，全部通过案例 1–6 | `evidence/cross_model.md` | 未实测 |
 | G10 | 受控电气变更（ECO） | 器件重选+引脚重映射，引脚电气属性匹配 100% | `evidence/eco/*.json` | 下一轮 |
 | G11 | ECO 记录逐项核验 | 实测网表 diff 与 ECO 计划变更一一对应 | `evidence/eco/*.json` | 下一轮 |
 | G12 | BOM 联动 | bom_delta 与元件变更一致 | `evidence/eco/*.json` | 下一轮 |
 | G13 | 真实 CLI 接入 | doctor / open headless / invoke 导出 / 可逆负对照 / 读回 / DRC / 结构校验 / session destroy 全流程 | `evidence/logs/cli_*.json`、`evidence/real_loop_report.json` | 已验证（本轮） |
-| G14 | LLM 进核心链路 | `source=llm` 或有明确 `fallback_reason`；`llm_call.json` 无密钥泄漏 | `evidence/llm_call.json`、`cases/test_llm_client.py` | 已验证（本轮） |
+| G14 | LLM 进核心链路 | 真实闭环 `intentSource=llm`；`llm_call.json` 为 `mode=llm/success=true`；无密钥泄漏 | `evidence/llm_call.json`、`cases/test_llm_client.py` | 已验证（本轮） |
+| G15 | 落盘可核验 | `persisted=true` 且 `differsFromPristine` 非空（母本 sha256 差异） | `evidence/disk_persistence.json` | 已验证（本轮） |
+| G16 | 工作区卫生 | 每轮从只读母本重置；复用污染副本必须被 `is_clean` 识别 | `evidence/real_loop_report.json`（`workspaceReset`）、`cases/test_workspace.py` | 已验证（本轮） |
+
+> **结构校验口径（消除 726 / 1106 矛盾）**：`validate.js` 逐条输出总数为 `structure.totalErrorCount`（本轮 1106）；
+> `structure.dedupBaselineErrorCount`（726）是"规则+对象"去重后的基线集合，**只用于判定新增错误**。
+> 两者不是同一口径，不能互相替代。DRC 同理由 `drc.baselineErrorCount` 与 `drc.newErrors` 分开记录。
 
 ## 验收方法
 
 1. 离线案例由独立 pytest 文件驱动，命令见 README；真实 CLI/LLM 案例需 `RUN_REAL_CLI=1` / `RUN_REAL_LLM=1`，否则 skip 并标注 BLOCKED，**不得用离线结果冒充**。
 2. 断言失败即判该目标未达成；证据文件由测试运行自动生成。
 3. 负对照门是硬门：真实改动必须使 diff≠0；若 diff 仍为 0，说明循环论证未破，禁止宣称 G1/G5。
-4. 危险布局探针必须被 ROLLBACK：证明护栏能识别"元件脱离导线"的真实电气破坏。
-5. DRC/结构门禁采用相对基线口径：示例工程自带 `DIFFERENCEPAIRINPAIR` 与 1106 条结构告警，只拦新增错误，不谎称绝对零错误。
-6. 多模型验证使用同一 tag v1.0 与同一组测试样例，只统计实测通过厂商；当前仅 DeepSeek 实测，G9 不得标"已验证"。
+4. 危险布局探针必须被 ROLLBACK：本轮 U2 移动 200 单位后 79 个有线引脚只剩 4 个、176 网降到 173 网，证明护栏能识别"元件脱离导线"的真实电气破坏。
+5. DRC/结构门禁采用相对基线口径：示例工程自带 `DIFFERENCEPAIRINPAIR`（1 条）与结构告警（逐条 1106 / 去重 726），只拦新增错误，不谎称绝对零错误。
+6. 多模型验证使用同一版本与同一组测试样例，只统计实测通过厂商；当前仅 DeepSeek（`deepseek-flash`）实测，G9 不得标"已验证"。
 7. 密钥只经环境变量 `DEEPSEEK_API_KEY` 注入，证据文件字段白名单脱敏，`test_no_secret_leak` 扫描 0 命中。
+8. 落盘结论以 `disk_persistence.json` 的 sha256 差异为准；`save()` 返回值与 `probeError` 均不作为依据。
+

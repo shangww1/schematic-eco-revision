@@ -2,8 +2,8 @@ COMMAND: C:/eda/lceda-pro-4.1.100/lceda-pro.exe doctor
 EXIT: 0
 ---STDOUT---
 
-{"ok":true,"value":{"endpoint":"JLCEDAPro5f3449ac","connected":true,"bridgeVersion":"4.1.100.53085c8e","versionMatch":true,"resultChannel":true},"logs":[],"durationMs":65}
+{"ok":true,"value":{"endpoint":"JLCEDAPro5f3449ac","connected":true,"bridgeVersion":"4.1.100.53085c8e","versionMatch":true,"resultChannel":true},"logs":[],"durationMs":60}
 
 ---STDERR---
-[1209/152024.112:ERROR:electron\shell\common\node_bindings.cc:485] Most NODE_OPTIONs are not supported in packaged apps. See documentation for more details.
+[1210/001755.887:ERROR:electron\shell\common\node_bindings.cc:485] Most NODE_OPTIONs are not supported in packaged apps. See documentation for more details.
 

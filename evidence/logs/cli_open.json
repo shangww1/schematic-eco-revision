@@ -1,9 +1,9 @@
-COMMAND: C:/eda/lceda-pro-4.1.100/lceda-pro.exe open --path <REPO>/.work/eprj3/esp32-s31/esp32-s31.eprj3 --headless true
+COMMAND: C:/eda/lceda-pro-4.1.100/lceda-pro.exe open --path <REPO>/.work/runs/hazard-probe-3073942/esp32-s31/esp32-s31.eprj3 --headless true
 EXIT: 0
 ---STDOUT---
 
-{"ok":true,"value":{"sessionId":"c5b62b75-ee6b-4a5e-8990-83d8eb4d97f8","renderId":39,"path":"<REPO>/.work/eprj3/esp32-s31/esp32-s31.eprj3","headless":true},"logs":[],"durationMs":496}
+{"ok":true,"value":{"sessionId":"dae7e3f7-ccd3-4bfe-a0c6-32e48d9295b1","renderId":31,"path":"<REPO>/.work/runs/hazard-probe-3073942/esp32-s31/esp32-s31.eprj3","headless":true},"logs":[],"durationMs":562}
 
 ---STDERR---
-[1209/152025.042:ERROR:electron\shell\common\node_bindings.cc:485] Most NODE_OPTIONs are not supported in packaged apps. See documentation for more details.
+[1210/001759.314:ERROR:electron\shell\common\node_bindings.cc:485] Most NODE_OPTIONs are not supported in packaged apps. See documentation for more details.
 

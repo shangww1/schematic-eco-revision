@@ -12,25 +12,30 @@
 
 ## 铁律（不可违反）
 
-1. **先快照，后改动**：任何改动前由真实 CLI 导出基线网表。
-2. **电气等价**：真实 before/after 成员级 diff≠0 即回滚，不落盘。**离线模拟的 diff=0 不构成证据。**
-3. **写后必读回**：保存后重新由 CLI 导出网表比对，不能只看 `save()` 的布尔返回。
-4. **原理图连通性是几何的**：引脚靠坐标与导线重合连接。单独移动有引脚元件会脱线；安全布局改动必须连同导线一起搬移，或使用网络标签。无引脚图元（如 LCD1）可作为 netlist-equivalent 布局载波。
-5. **负对照是硬门**：必须做一次真实可逆改动并证明 diff≠0，否则说明 diff 是循环论证。
-6. **落盘边界**：headless `save()` 假成功须以磁盘 hash/mtime 与导出读回二次核验；未通过核验不宣称 COMMIT。
-7. **离线夹具只用于单元测试**：不得作为真实 EDA 联调证据。
-8. **密钥只进环境变量**：`DEEPSEEK_API_KEY` 绝不写入项目文件或证据。
+1. **从母本重置工作副本**：每轮真实运行前用 `workspace.reset_workspace()` 从只读母本
+   （`EPRJ3_PRISTINE_DIR`）重建工作副本（`EPRJ3_WORKSPACE`）。带历史状态跑会污染
+   "before"，让 diff=0 变成在已损坏工程上自证。
+2. **先快照，后改动**：任何改动前由真实 CLI 导出基线网表。
+3. **电气等价**：真实 before/after 成员级 diff≠0 即回滚，不落盘。**离线模拟的 diff=0 不构成证据。**
+4. **写后必读回**：保存后重新由 CLI 导出网表比对，不能只看 `save()` 的布尔返回。
+5. **原理图连通性是几何的**：引脚靠坐标与导线重合连接。单独移动有引脚元件会脱线；安全布局改动必须连同导线一起搬移，或使用网络标签。无引脚图元（如 LCD1）可作为 netlist-equivalent 布局载波。
+6. **负对照是硬门**：必须做一次真实可逆改动并证明 diff≠0，否则说明 diff 是循环论证。
+7. **落盘以磁盘指纹为准**：headless `save()` 可能假成功。只有 `preSaveManifest` 与
+   `postSaveManifest` 的 sha256 不同，才允许 `verdict=COMMIT`；否则只能是 `IN-MEMORY-ONLY`。
+8. **离线夹具只用于单元测试**：不得作为真实 EDA 联调证据。
+9. **密钥只进环境变量**：`DEEPSEEK_API_KEY` 绝不写入项目文件或证据。
 
 ## 工作流（真实 CLI）
 
+0. `RESET` → `workspace.reset_workspace(EPRJ3_PRISTINE_DIR, EPRJ3_WORKSPACE)`，并记录母本指纹。
 1. `DOCTOR` → 检查 bridge 连接与版本（要求 v4.1.70+）。
 2. `OPEN` → `lceda-pro open --path <.eprj3 索引> --headless true` 取 sessionId。
 3. `EXPORT_BEFORE` → `invoke --code-file scripts/export_netlist.js`（逐页打开并等待就绪，`getNetlistFile('eco_probe','JLCEDA')`）。
 4. `COMPILE_INTENT` → `compile_intent()` LLM-first（DeepSeek）+ 契约校验 + 确定性兜底；运行时断言 locked_nets/scope_refs 均来自真实网表。
 5. `NEGATIVE_CONTROL` → `scripts/mutate_designator.js` 真实改位号 → 导出 → 必须 diff≠0 且 can_save=False → 回退 → diff=0。
 6. `APPLY` → `scripts/mutate_layout.js` 做安全布局改动（默认 LCD1；有引脚元件仅作危险探针）→ 导出 → diff=0 + stub 通过。
-7. `SAVE_AND_VERIFY` → `scripts/save_and_probe.js` + Python 磁盘 hash/mtime 核验 → 再导出读回 → readback 哈希一致。
-8. `DRC_AND_STRUCTURE` → `scripts/drc_probe.js` + `validate.js --dir <工程> --json`；按"不得新增错误"判定（基线自带问题留证）。
+7. `SAVE_AND_VERIFY` → `scripts/save_and_probe.js` + 磁盘指纹比对（`evidence/disk_persistence.json`）→ 再导出读回 → readback 哈希一致。
+8. `DRC_AND_STRUCTURE` → `scripts/drc_probe.js` + `scripts/validate.js --dir <工程> --json`（已随仓库分发）；按"不得新增错误"判定。
 9. `CLOSE` → `session close --session <id> --destroy true`，并确认无 alive 会话泄漏。
 
 ## 输出
@@ -41,8 +46,15 @@
 ## 验证
 
 ```bash
-pytest cases/ -q                                   # 离线/跳过真实门
-RUN_REAL_CLI=1 RUN_REAL_LLM=1 pytest cases/ -q      # 全部真实门
+# 离线/跳过真实门
+pytest cases/ -q
+
+# 全部真实门（路径全部走环境变量，无个人绝对路径）
+export LCEDA_PRO_EXE="C:/eda/lceda-pro-4.1.100/lceda-pro.exe"
+export EPRJ3_PRISTINE_DIR="/path/to/examples/esp32-s31"
+export EPRJ3_WORKSPACE="$PWD/.work/eprj3/esp32-s31"
+export DEEPSEEK_API_KEY="..."          # 只从环境变量读取
+RUN_REAL_CLI=1 RUN_REAL_LLM=1 pytest cases/ -q
 ```
 真实门未启用时 skip 记 BLOCKED，不得用离线结果冒充。
 

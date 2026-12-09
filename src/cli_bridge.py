@@ -60,9 +60,15 @@ class CLIBridge:
         out = proc.stdout or ""
         err = proc.stderr or ""
         log = self.log_dir / log_name
+        try:
+            from redact import redact_text
+
+            cmd_text, out_text, err_text = redact_text(" ".join(cmd)), redact_text(out), redact_text(err)
+        except Exception:  # pragma: no cover - redaction must never break the loop
+            cmd_text, out_text, err_text = " ".join(cmd), out, err
         log.write_text(
             "COMMAND: %s\nEXIT: %s\n---STDOUT---\n%s\n---STDERR---\n%s\n"
-            % (" ".join(cmd), proc.returncode, out, err),
+            % (cmd_text, proc.returncode, out_text, err_text),
             encoding="utf-8",
         )
 
@@ -137,20 +143,73 @@ class CLIBridge:
         return value
 
     def close_session(self, session: str) -> dict[str, Any]:
-        return self._run(
+        """关闭会话并确认真的没了；close 失败则用 abort 兜底。
+
+        实测：close --destroy 有时只把 status 置为 closed，窗口仍 alive（会话泄漏）。
+        泄漏会话会持续占用编辑器资源，后续 openDocument 出现 "document not ready"。
+        """
+        env = self._run(
             ["session", "close", "--session", str(session), "--destroy", "true"],
             "cli_session_close.json",
             timeout_ms=60000,
         )
+        if self._is_alive(session):
+            env = self._run(
+                ["session", "abort", "--session", str(session)],
+                "cli_session_abort.json",
+                timeout_ms=60000,
+            )
+        return env
+
+    def _alive_sessions(self) -> list[dict[str, Any]]:
+        try:
+            data = self.session_list()
+        except Exception:  # noqa: BLE001 - list may be unavailable on old builds
+            return []
+        return [
+            s for s in (data.get("value") or [])
+            if isinstance(s, dict) and s.get("status") == "alive"
+        ]
+
+    def _is_alive(self, session: str) -> bool:
+        return any(str(s.get("sessionId")) == str(session) for s in self._alive_sessions())
+
+    def reap_stale_sessions(self, *, path_prefix: str | None = None) -> list[str]:
+        """回收历史泄漏会话（只动 origin=cli 且路径匹配的，绝不碰用户自己的窗口）。"""
+        killed: list[str] = []
+        for s in self._alive_sessions():
+            if s.get("origin") != "cli":
+                continue
+            path = str(s.get("path") or "")
+            # 只回收"打开了工程"的会话；path 为空的裸编辑器是服务窗口本身，绝不能杀。
+            if not path:
+                continue
+            if path_prefix and not path.startswith(path_prefix):
+                continue
+            sid = str(s.get("sessionId"))
+            try:
+                self._run(
+                    ["session", "abort", "--session", sid],
+                    "cli_session_reap.json",
+                    timeout_ms=60000,
+                )
+                killed.append(sid)
+            except Exception:  # noqa: BLE001 - best effort
+                continue
+        return killed
 
     def session_list(self) -> dict[str, Any]:
         return self._run(["session", "list"], "cli_session_list_after.json", timeout_ms=60000)
 
     def validate_structure(self, project_dir: str | Path, out: str | Path) -> dict[str, Any]:
-        """技能自带的离线结构校验，替代不存在的 `format validate`。"""
-        script = Path(
-            "<HOME>/.workbuddy/skills/easyeda-eprj3-skill/scripts/validate.js"
-        )
+        """仓库自带的离线结构校验，替代不存在的 `format validate`。
+
+        validate.js 及其 lib 已随仓库分发（scripts/validate.js），
+        因此第三方无需安装任何个人 skill 目录即可复现。
+        """
+        from project_paths import validate_js
+
+        script = validate_js()
         if not script.is_file():
             raise CLIError("validate.js not found: %s" % script)
         cmd = ["node", str(script), "--dir", str(project_dir), "--json"]
@@ -164,9 +223,16 @@ class CLIBridge:
         )
         out_path = Path(out)
         out_path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            from redact import redact_text
+
+            head = redact_text(" ".join(cmd))
+            so, se = redact_text(proc.stdout or ""), redact_text(proc.stderr or "")
+        except Exception:  # pragma: no cover - redaction must never break the loop
+            head, so, se = " ".join(cmd), proc.stdout or "", proc.stderr or ""
         out_path.write_text(
             "COMMAND: %s\nEXIT: %s\n---STDOUT---\n%s\n---STDERR---\n%s\n"
-            % (" ".join(cmd), proc.returncode, proc.stdout or "", proc.stderr or ""),
+            % (head, proc.returncode, so, se),
             encoding="utf-8",
         )
         text = proc.stdout or ""

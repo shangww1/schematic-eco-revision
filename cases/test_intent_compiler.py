@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+import intent_compiler  # noqa: E402
 from intent_compiler import compile_intent, load_samples  # noqa: E402
 from netlist_diff import (  # noqa: E402
     build_net_map,
@@ -23,7 +24,12 @@ SAMPLES = ROOT / "fixtures" / "intents" / "samples.json"
 NETLIST = ROOT / "fixtures" / "baseline" / "netlist.json"
 
 
-def test_case4_intent_compilation():
+def test_case4_intent_compilation(monkeypatch, tmp_path):
+    # 离线案例必须确定性：强制规则编译器，不得依赖网络或真实 key。
+    monkeypatch.setenv("LLM_ENABLED", "0")
+    # 离线测试不得写 canonical llm_call.json（P0-2 回归）。
+    monkeypatch.setattr(intent_compiler, "EVIDENCE_PATH", tmp_path / "llm_call.json")
+    monkeypatch.setattr(intent_compiler, "FALLBACK_EVIDENCE_PATH", tmp_path / "llm_call_fallback.json")
     netlist = load_netlist(NETLIST)
     net_map = build_net_map(netlist)
     samples = load_samples(SAMPLES)

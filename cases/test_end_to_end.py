@@ -16,7 +16,15 @@ from agent import load_json, run_revision  # noqa: E402
 BASE = ROOT / "fixtures" / "baseline"
 
 
-def test_case5_end_to_end():
+def test_case5_end_to_end(monkeypatch, tmp_path):
+    # 离线用例必须确定性：强制规则编译器，且不写 canonical LLM 证据。
+    # 否则在全量运行（环境里有真实 key）时会误走真实 LLM，断言随模型输出漂移。
+    monkeypatch.setenv("LLM_ENABLED", "0")
+    import intent_compiler
+
+    monkeypatch.setattr(intent_compiler, "EVIDENCE_PATH", tmp_path / "llm_call.json")
+    monkeypatch.setattr(intent_compiler, "FALLBACK_EVIDENCE_PATH", tmp_path / "fb.json")
+
     netlist = load_json(BASE / "netlist.json")
     snapshot = load_json(BASE / "snapshot.json")
     result = run_revision(netlist, snapshot, "把 I2C 相关器件聚拢，其它别动")

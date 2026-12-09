@@ -25,13 +25,20 @@ if (!Array.isArray(pages) || !pages.length) {
 const opened = [];
 for (const p of pages) {
   let tab = null;
-  try { tab = await eda.dmt_EditorControl.openDocument(p.uuid); } catch (e) { tab = null; }
-  if (!tab) throw new Error('openDocument failed: ' + p.name);
   let ready = false;
-  try { ready = await eda.dmt_EditorControl.waitForDocumentReady(tab, 60000); } catch (e) { ready = false; }
-  if (!ready) throw new Error('document not ready: ' + p.name);
+  // 单次等待 + 一次重开：更长的重试会把整次 invoke 顶到 180s 预算之外
+  // （实测 REQUEST_TIMEOUT）。真正的病根是泄漏会话占资源，已由 reap 处理。
+  for (let attempt = 0; attempt < 2 && !ready; attempt++) {
+    tab = null;
+    try { tab = await eda.dmt_EditorControl.openDocument(p.uuid); } catch (e) { tab = null; }
+    if (!tab) { await sleep(800); continue; }
+    try { ready = await eda.dmt_EditorControl.waitForDocumentReady(tab, 45000); }
+    catch (e) { ready = false; }
+    if (!ready) await sleep(800);
+  }
+  if (!ready) throw new Error('document not ready after retries: ' + p.name);
   opened.push({ name: p.name, uuid: p.uuid, tab });
-  await sleep(400);
+  await sleep(300);
 }
 
 const want = __CLI__.args && Number(__CLI__.args.requirePageCount);

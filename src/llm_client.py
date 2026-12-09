@@ -16,12 +16,38 @@ from pathlib import Path
 from typing import Any
 
 API_URL_DEFAULT = "https://api.deepseek.com/chat/completions"
-MODEL_DEFAULT = "deepseek-chat"
+# 与 WorkBuddy models.json 中实际使用的 id 一致（DeepSeek-V4.1-Flash）。
+MODEL_DEFAULT = "deepseek-flash"
+MAX_NETS_DEFAULT = 120
+# DeepSeek-V4.1-Flash 是推理模型：reasoning_content 会先吃掉 token 预算，
+# 预算太小则 content 为空、finish_reason=length，JSON 契约无法解析。
+MAX_TOKENS_DEFAULT = 8000
+TIMEOUT_DEFAULT = 120.0
 EVIDENCE_FIELDS = (
     "provider", "model", "api_version", "endpoint", "timestamp", "success",
     "mode", "fallback_reason", "latency_ms", "usage", "prompt", "response_raw",
-    "compiled",
+    "compiled", "context_summary",
 )
+
+# 意图关键词 -> 需要强制进入 LLM 上下文的网络名片段。
+# 真实工程有 176 个网络，按字母序截断会让 SDA/SCL 落在窗口之外，
+# 因此除"前 N 个"之外，必须把意图直接点名的网络显式前置。
+FOCUS_TOKENS: dict[str, tuple[str, ...]] = {
+    "i2c": ("i2c", "sda", "scl"),
+    "fsr": ("fsr", "vbat_adc"),
+    "power": ("vbus", "vbat", "3v3"),
+    "rf": ("rf",),
+}
+
+
+def focus_keywords(text: str) -> list[str]:
+    """从中文意图里抽取需要前置的网络关键词。"""
+    lowered = text.lower()
+    out: list[str] = []
+    for key, tokens in FOCUS_TOKENS.items():
+        if key in lowered:
+            out.extend(tokens)
+    return out
 
 
 class LLMError(RuntimeError):
@@ -44,8 +70,8 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def chat(messages: list[dict[str, str]], *, max_tokens: int = 1200,
-         temperature: float = 0.0, timeout: float = 30.0,
+def chat(messages: list[dict[str, str]], *, max_tokens: int | None = None,
+         temperature: float = 0.0, timeout: float | None = None,
          retries: int = 1) -> dict[str, Any]:
     key = api_key()
     if not key:
@@ -55,11 +81,17 @@ def chat(messages: list[dict[str, str]], *, max_tokens: int = 1200,
     except ImportError as exc:  # pragma: no cover
         raise LLMError("httpx not installed") from exc
 
+    budget = max_tokens if max_tokens is not None else int(
+        os.environ.get("LLM_MAX_TOKENS") or MAX_TOKENS_DEFAULT
+    )
+    deadline = timeout if timeout is not None else float(
+        os.environ.get("LLM_TIMEOUT") or TIMEOUT_DEFAULT
+    )
     payload = {
         "model": model_name(),
         "messages": messages,
         "temperature": temperature,
-        "max_tokens": max_tokens,
+        "max_tokens": budget,
         "response_format": {"type": "json_object"},
     }
     last: Exception | None = None
@@ -69,7 +101,7 @@ def chat(messages: list[dict[str, str]], *, max_tokens: int = 1200,
                 api_url(),
                 headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"},
                 json=payload,
-                timeout=timeout,
+                timeout=deadline,
             )
             if resp.status_code != 200:
                 raise LLMError("HTTP %s: %s" % (resp.status_code, resp.text[:300]))
@@ -88,11 +120,35 @@ def chat(messages: list[dict[str, str]], *, max_tokens: int = 1200,
 
 
 def build_netlist_context(net_map: dict[str, set[tuple[str, str, str]]],
-                          *, max_nets: int = 40) -> dict[str, Any]:
-    """压缩网表上下文，控制 prompt 体积。"""
+                          *, max_nets: int | None = None,
+                          focus: tuple[str, ...] | list[str] = ()) -> dict[str, Any]:
+    """压缩网表上下文，控制 prompt 体积。
+
+    focus 命中的网络优先进入窗口，避免真实工程里 SDA/SCL 这类字母序靠后的
+    网络被截断掉；剩余名额再按名字顺序补齐。
+    """
+    cap = max_nets if max_nets is not None else int(
+        os.environ.get("LLM_MAX_NETS") or MAX_NETS_DEFAULT
+    )
     designators = sorted({d for eps in net_map.values() for (d, _, _) in eps})
+    names = sorted(net_map)
+    tokens = [str(t).lower() for t in focus if str(t)]
+    focused = [n for n in names if any(t in n.lower() for t in tokens)] if tokens else []
+
+    ordered: list[str] = []
+    seen: set[str] = set()
+    for name in focused[:cap]:
+        ordered.append(name)
+        seen.add(name)
+    for name in names:
+        if len(ordered) >= cap:
+            break
+        if name not in seen:
+            ordered.append(name)
+            seen.add(name)
+
     nets = []
-    for name in sorted(net_map)[:max_nets]:
+    for name in ordered:
         eps = net_map[name]
         nets.append({
             "name": name,
@@ -103,7 +159,9 @@ def build_netlist_context(net_map: dict[str, set[tuple[str, str, str]]],
         "designators": designators,
         "net_count": len(net_map),
         "nets": nets,
-        "truncated": len(net_map) > max_nets,
+        "focus_tokens": tokens,
+        "focus_nets": focused[:cap],
+        "truncated": len(ordered) < len(names),
     }
 
 
@@ -164,7 +222,7 @@ SYSTEM_PROMPT = """你是硬件原理图改版意图编译器。只输出一个 
 
 def compile_intent_llm(text: str, net_map: dict[str, set[tuple[str, str, str]]]
                        ) -> tuple[dict[str, Any], dict[str, Any]]:
-    context = build_netlist_context(net_map)
+    context = build_netlist_context(net_map, focus=focus_keywords(text))
     user_prompt = (
         "用户意图：\n" + text + "\n\n网表上下文（JSON）：\n"
         + json.dumps(context, ensure_ascii=False)
@@ -198,6 +256,14 @@ def compile_intent_llm(text: str, net_map: dict[str, set[tuple[str, str, str]]]
         "prompt": messages,
         "response_raw": raw,
         "compiled": compiled,
+        # 证明 SDA/SCL 等意图点名网络确实进入了本次调用上下文。
+        "context_summary": {
+            "net_count": context["net_count"],
+            "included_nets": len(context["nets"]),
+            "focus_tokens": context["focus_tokens"],
+            "focus_nets": context["focus_nets"],
+            "truncated": context["truncated"],
+        },
     }
     return compiled, evidence
 

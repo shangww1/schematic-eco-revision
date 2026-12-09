@@ -1,0 +1,102 @@
+{
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "api_version": "openai-compatible-chat-completions",
+  "endpoint": "https://api.deepseek.com/chat/completions",
+  "timestamp": "2026-12-09T15:43:09.895339+00:00",
+  "success": false,
+  "mode": "fallback",
+  "fallback_reason": "DEEPSEEK_API_KEY not set",
+  "latency_ms": 0,
+  "usage": null,
+  "prompt": null,
+  "response_raw": null,
+  "compiled": {
+    "intent": "把 I2C 相关器件聚拢，其它别动",
+    "is_layout_only": true,
+    "modules": [
+      "i2c"
+    ],
+    "scope_nets": [
+      "SCL",
+      "SDA"
+    ],
+    "scope_refs": [
+      "U2",
+      "U3",
+      "U7"
+    ],
+    "locked_nets": [
+      "3V3",
+      "BOOT",
+      "CHG_STAT",
+      "EN",
+      "FSR1",
+      "FSR2",
+      "GND",
+      "NCS1",
+      "NCS2",
+      "PROG",
+      "PROG_MID",
+      "REG1",
+      "REG2",
+      "RF",
+      "SCL",
+      "SDA",
+      "UART_RX",
+      "UART_TX",
+      "VBAT",
+      "VBAT_ADC",
+      "VBUS",
+      "XIN_N",
+      "XIN_P"
+    ],
+    "assertions": [
+      {
+        "type": "net_unchanged",
+        "nets": [
+          "3V3",
+          "BOOT",
+          "CHG_STAT",
+          "EN",
+          "FSR1",
+          "FSR2",
+          "GND",
+          "NCS1",
+          "NCS2",
+          "PROG",
+          "PROG_MID",
+          "REG1",
+          "REG2",
+          "RF",
+          "SCL",
+          "SDA",
+          "UART_RX",
+          "UART_TX",
+          "VBAT",
+          "VBAT_ADC",
+          "VBUS",
+          "XIN_N",
+          "XIN_P"
+        ],
+        "rule": "改版前后这些网络的成员集合必须完全一致"
+      },
+      {
+        "type": "scope_only",
+        "refs": [
+          "U2",
+          "U3",
+          "U7"
+        ],
+        "rule": "允许移动的元件仅限 scope_refs"
+      },
+      {
+        "type": "netlist_equivalent",
+        "rule": "整张网表成员级 diff 必须为 0（电气等价改版）"
+      }
+    ],
+    "source": "fallback",
+    "fallback_reason": "DEEPSEEK_API_KEY not set"
+  },
+  "context_summary": null
+}
