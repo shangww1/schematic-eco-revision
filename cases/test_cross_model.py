@@ -36,7 +36,7 @@ def test_case7_cross_model_template():
 | 厂商 | 模型名称/版本 | 宿主 | 案例1-6通过 | 电气等价diff=0 | 意图编译 | 耗时 | 日志 |
 |---|---|---|---|---|---|---|---|
 | （示例）Claude | claude-xxx | WorkBuddy | 待测 | 待测 | 待测 | 待测 | 待测 |
-| DeepSeek | 待测 | 待测 | 待测 | 待测 | 待测 | 待测 | 待测 |
+| DeepSeek | deepseek-chat | WorkBuddy + 本机 CLI 4.1.100 | 仅意图编译实测，完整矩阵待测 | 真实闭环 diff=0 | source=llm（已留证） | 见 llm_call.json | evidence/llm_call.json、real_loop_report.json |
 | 通义千问/Kimi | 待测 | 待测 | 待测 | 待测 | 待测 | 待测 | 待测 |
 
 ## 填写说明

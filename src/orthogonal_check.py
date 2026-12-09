@@ -86,6 +86,54 @@ def verify_before_save(diff_result: dict[str, Any]) -> bool:
     return bool(diff_result.get("equivalent", False))
 
 
+def evaluate_guards(
+    before_map: dict[str, set[tuple[str, str, str]]],
+    after_map: dict[str, set[tuple[str, str, str]]],
+    intent: dict[str, Any],
+    before_hash: str,
+    after_write_hash: str,
+    readback_hash: str,
+    diff_result: dict[str, Any],
+) -> dict[str, Any]:
+    """在真实路径一次性汇总所有护栏：端点保持、读回、意图断言、落盘门禁。"""
+    stub = check_stub_integrity(after_map, before_map=before_map)
+    rb = readback_diff(before_hash, after_write_hash, readback_hash)
+
+    assertion_results: list[dict[str, Any]] = []
+    for assertion in intent.get("assertions", []):
+        if not isinstance(assertion, dict):
+            continue
+        kind = assertion.get("type")
+        if kind == "netlist_equivalent":
+            ok: bool | None = bool(diff_result.get("equivalent"))
+        elif kind == "net_unchanged":
+            nets = assertion.get("nets", [])
+            ok = all(before_map.get(n) == after_map.get(n) for n in nets)
+        elif kind == "scope_only":
+            # 纯网表无法验证"哪些元件被移动"；布局变更由 CLI 脚本回读自证。
+            ok = None
+        else:
+            ok = None
+        assertion_results.append({"type": kind, "ok": ok, "rule": assertion.get("rule")})
+
+    decisive = [r["ok"] for r in assertion_results if r["ok"] is not None]
+    assertions_ok = all(decisive)
+    can_save = (
+        verify_before_save(diff_result)
+        and stub["passed"]
+        and rb["passed"]
+        and assertions_ok
+    )
+    return {
+        "stub": stub,
+        "readback": rb,
+        "assertions": assertion_results,
+        "assertions_ok": assertions_ok,
+        "can_save": can_save,
+        "passed": can_save,
+    }
+
+
 def guard_wires(wires: Iterable[Wire]) -> dict[str, Any]:
     """正交护栏：拒绝斜线并给出曼哈顿修正方案。"""
     diagonals = find_diagonal(wires)

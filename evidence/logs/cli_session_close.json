@@ -1,0 +1,9 @@
+COMMAND: C:/eda/lceda-pro-4.1.100/lceda-pro.exe session close --session c5b62b75-ee6b-4a5e-8990-83d8eb4d97f8 --destroy true
+EXIT: 0
+---STDOUT---
+
+{"ok":true,"value":{"sessionId":"c5b62b75-ee6b-4a5e-8990-83d8eb4d97f8","status":"closed","headless":true},"logs":[],"durationMs":6}
+
+---STDERR---
+[1209/152059.009:ERROR:electron\shell\common\node_bindings.cc:485] Most NODE_OPTIONs are not supported in packaged apps. See documentation for more details.
+

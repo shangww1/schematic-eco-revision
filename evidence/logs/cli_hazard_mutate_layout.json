@@ -1,0 +1,9 @@
+COMMAND: C:/eda/lceda-pro-4.1.100/lceda-pro.exe invoke --session c5b62b75-ee6b-4a5e-8990-83d8eb4d97f8 --code-file <REPO>/scripts/mutate_layout.js --timeout 180000 --args {"ref": "U2", "dx": 200, "dy": 0}
+EXIT: 0
+---STDOUT---
+
+{"ok":true,"value":{"ref":"U2","id":"91ca7746a3a83950","page":"ESP32-S31","before":{"x":665,"y":500},"after":{"x":865,"y":500},"dx":200,"dy":0},"logs":[],"durationMs":2136}
+
+---STDERR---
+[1209/152048.939:ERROR:electron\shell\common\node_bindings.cc:485] Most NODE_OPTIONs are not supported in packaged apps. See documentation for more details.
+

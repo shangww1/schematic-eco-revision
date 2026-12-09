@@ -26,9 +26,17 @@ def test_case5_end_to_end():
     assert result["can_save"]
     assert result["baseline_hash"] == result["revised_hash"]
     assert result["wire_guard"]["passed_after_repair"]
-    # 只有 scope 内元件被移动
+    # 真正的约束：移动集合必须非空，且只能落在意图声明的 scope 内。
+    # 不写死"≤5 个"这种与 LLM 输出位数绑定的脆弱断言。
     moved = set(result["layout"]["new_positions"].keys())
-    assert moved and len(moved) <= 5
+    assert moved, "layout plan must move at least one component"
+    scope = {str(r) for r in result["intent"].get("scope_refs", [])}
+    assert scope, "intent must declare a non-empty scope"
+    moved_des = {
+        str(netlist["components"][cid].get("props", {}).get("Designator"))
+        for cid in moved
+    }
+    assert moved_des <= scope, "only in-scope components may be moved"
 
     out = ROOT / "evidence" / "logs" / "validate.log"
     out.parent.mkdir(parents=True, exist_ok=True)

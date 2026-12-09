@@ -1,0 +1,89 @@
+{
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "api_version": "openai-compatible-chat-completions",
+  "endpoint": "https://api.deepseek.com/chat/completions",
+  "timestamp": "2026-12-09T07:21:24.859306+00:00",
+  "success": true,
+  "mode": "llm",
+  "fallback_reason": null,
+  "latency_ms": 2074,
+  "usage": {
+    "prompt_tokens": 1365,
+    "completion_tokens": 292,
+    "total_tokens": 1657,
+    "prompt_tokens_details": {
+      "cached_tokens": 1152
+    },
+    "prompt_cache_hit_tokens": 1152,
+    "prompt_cache_miss_tokens": 213
+  },
+  "prompt": [
+    {
+      "role": "system",
+      "content": "你是硬件原理图改版意图编译器。只输出一个 JSON 对象，不要 Markdown 代码块。\n契约字段（全部必填）：\n{\n  \"intent\": \"原样回显用户意图文本\",\n  \"is_layout_only\": true/false,\n  \"modules\": [\"模块名\"],\n  \"scope_nets\": [\"网络名\"],\n  \"scope_refs\": [\"位号\"],\n  \"locked_nets\": [\"网络名\"],\n  \"assertions\": [{\"type\":\"net_unchanged|scope_only|netlist_equivalent\",\"rule\":\"说明\"}],\n  \"rationale\": \"不超过200字的理由\"\n}\n硬规则：\n1. 只能使用上下文中出现的位号与网络名，禁止发明。\n2. 布局类意图（聚拢/整理/移动/重排/优化布局/不要改连接）时 is_layout_only=true，\n   locked_nets 必须覆盖上下文中全部网络，assertions 必须含 netlist_equivalent。\n3. locked_nets 是改版前后成员集合必须保持不变的网络。\n4. scope_refs 是允许移动的元件位号；布局类可为 subsets，但不能包含不存在的位号。\n"
+    },
+    {
+      "role": "user",
+      "content": "用户意图：\n把 I2C 相关器件聚拢，其它别动\n\n网表上下文（JSON）：\n{\"designators\": [\"C1\", \"C10\", \"C11\", \"C12\", \"C13\", \"C14\", \"C15\", \"C16\", \"C17\", \"C18\", \"C2\", \"C3\", \"C4\", \"C5\", \"C6\", \"C7\", \"C8\", \"C9\", \"F1\", \"R1\", \"R10\", \"R11\", \"R12\", \"R2\", \"R3\", \"R4\", \"R5\", \"R6\", \"R7\", \"R8\", \"R9\", \"U1\", \"U2\", \"U3\", \"U4\", \"U5\", \"U6\", \"U7\"], \"net_count\": 23, \"nets\": [{\"name\": \"3V3\", \"endpoint_count\": 32, \"refs\": [\"C1\", \"C10\", \"C16\", \"C18\", \"C2\", \"C5\", \"C6\", \"C7\", \"C8\", \"C9\", \"R1\", \"R11\", \"R12\", \"R2\", \"R3\", \"R4\", \"R7\", \"R8\", \"U1\", \"U2\", \"U3\", \"U5\", \"U7\"]}, {\"name\": \"BOOT\", \"endpoint_count\": 2, \"refs\": [\"R12\", \"U1\"]}, {\"name\": \"CHG_STAT\", \"endpoint_count\": 2, \"refs\": [\"U1\", \"U4\"]}, {\"name\": \"EN\", \"endpoint_count\": 3, \"refs\": [\"C11\", \"R11\", \"U1\"]}, {\"name\": \"FSR1\", \"endpoint_count\": 2, \"refs\": [\"R7\", \"U7\"]}, {\"name\": \"FSR2\", \"endpoint_count\": 2, \"refs\": [\"R8\", \"U7\"]}, {\"name\": \"GND\", \"endpoint_count\": 37, \"refs\": [\"C1\", \"C10\", \"C11\", \"C12\", \"C13\", \"C14\", \"C15\", \"C16\", \"C17\", \"C18\", \"C2\", \"C3\", \"C4\", \"C5\", \"C6\", \"C7\", \"C8\", \"C9\", \"F1\", \"R10\", \"R6\", \"U1\", \"U2\", \"U3\", \"U4\", \"U5\", \"U6\", \"U7\"]}, {\"name\": \"NCS1\", \"endpoint_count\": 2, \"refs\": [\"R4\", \"U3\"]}, {\"name\": \"NCS2\", \"endpoint_count\": 2, \"refs\": [\"R3\", \"U2\"]}, {\"name\": \"PROG\", \"endpoint_count\": 2, \"refs\": [\"R5\", \"U4\"]}, {\"name\": \"PROG_MID\", \"endpoint_count\": 2, \"refs\": [\"R5\", \"R6\"]}, {\"name\": \"REG1\", \"endpoint_count\": 2, \"refs\": [\"C3\", \"U3\"]}, {\"name\": \"REG2\", \"endpoint_count\": 2, \"refs\": [\"C4\", \"U2\"]}, {\"name\": \"RF\", \"endpoint_count\": 3, \"refs\": [\"C17\", \"F1\", \"U1\"]}, {\"name\": \"SCL\", \"endpoint_count\": 5, \"refs\": [\"R2\", \"U1\", \"U2\", \"U3\", \"U7\"]}, {\"name\": \"SDA\", \"endpoint_count\": 5, \"refs\": [\"R1\", \"U1\", \"U2\", \"U3\", \"U7\"]}, {\"name\": \"UART_RX\", \"endpoint_count\": 1, \"refs\": [\"U1\"]}, {\"name\": \"UART_TX\", \"endpoint_count\": 1, \"refs\": [\"U1\"]}, {\"name\": \"VBAT\", \"endpoint_count\": 5, \"refs\": [\"C15\", \"R9\", \"U4\", \"U5\"]}, {\"name\": \"VBAT_ADC\", \"endpoint_count\": 3, \"refs\": [\"R10\", \"R9\", \"U1\"]}, {\"name\": \"VBUS\", \"endpoint_count\": 2, \"refs\": [\"C14\", \"U4\"]}, {\"name\": \"XIN_N\", \"endpoint_count\": 3, \"refs\": [\"C13\", \"U1\", \"U6\"]}, {\"name\": \"XIN_P\", \"endpoint_count\": 3, \"refs\": [\"C12\", \"U1\", \"U6\"]}], \"truncated\": false}"
+    }
+  ],
+  "response_raw": "{\"intent\":\"把 I2C 相关器件聚拢，其它别动\",\"is_layout_only\":true,\"modules\":[\"I2C\"],\"scope_nets\":[\"SCL\",\"SDA\"],\"scope_refs\":[\"R1\",\"R2\",\"U1\",\"U2\",\"U3\",\"U7\"],\"locked_nets\":[\"3V3\",\"BOOT\",\"CHG_STAT\",\"EN\",\"FSR1\",\"FSR2\",\"GND\",\"NCS1\",\"NCS2\",\"PROG\",\"PROG_MID\",\"REG1\",\"REG2\",\"RF\",\"SCL\",\"SDA\",\"UART_RX\",\"UART_TX\",\"VBAT\",\"VBAT_ADC\",\"VBUS\",\"XIN_N\",\"XIN_P\"],\"assertions\":[{\"type\":\"netlist_equivalent\",\"rule\":\"所有网络的成员集合在改版前后保持不变，仅调整 I2C 相关器件的布局位置\"},{\"type\":\"scope_only\",\"rule\":\"仅允许移动 R1、R2、U1、U2、U3、U7 这些 I2C 相关器件，其它位号不得移动\"}],\"rationale\":\"意图为布局优化：将 SCL/SDA 网络上的器件（R1、R2、U1、U2、U3、U7）聚拢，不改变任何电气连接，故锁定全部网络并要求网表等价。\"}",
+  "compiled": {
+    "intent": "把 I2C 相关器件聚拢，其它别动",
+    "is_layout_only": true,
+    "modules": [
+      "I2C"
+    ],
+    "scope_nets": [
+      "SCL",
+      "SDA"
+    ],
+    "scope_refs": [
+      "R1",
+      "R2",
+      "U1",
+      "U2",
+      "U3",
+      "U7"
+    ],
+    "locked_nets": [
+      "3V3",
+      "BOOT",
+      "CHG_STAT",
+      "EN",
+      "FSR1",
+      "FSR2",
+      "GND",
+      "NCS1",
+      "NCS2",
+      "PROG",
+      "PROG_MID",
+      "REG1",
+      "REG2",
+      "RF",
+      "SCL",
+      "SDA",
+      "UART_RX",
+      "UART_TX",
+      "VBAT",
+      "VBAT_ADC",
+      "VBUS",
+      "XIN_N",
+      "XIN_P"
+    ],
+    "assertions": [
+      {
+        "type": "netlist_equivalent",
+        "rule": "所有网络的成员集合在改版前后保持不变，仅调整 I2C 相关器件的布局位置"
+      },
+      {
+        "type": "scope_only",
+        "rule": "仅允许移动 R1、R2、U1、U2、U3、U7 这些 I2C 相关器件，其它位号不得移动"
+      }
+    ],
+    "rationale": "意图为布局优化：将 SCL/SDA 网络上的器件（R1、R2、U1、U2、U3、U7）聚拢，不改变任何电气连接，故锁定全部网络并要求网表等价。",
+    "source": "llm",
+    "fallback_reason": null
+  }
+}

@@ -7,37 +7,47 @@
 ## 输入
 
 - 自然语言改版意图（如"聚拢 I²C 模块，其它别动"）。
-- 基线网表与图元快照（fixtures/baseline/ 下，或用户提供的工程导出）。
+- 真实工程：skill 自带示例 `esp32-s31.eprj3` 或用户提供的 `.eprj3`（复制到 `.work/` 操作，不改原件）。
+- 基线网表与图元快照（`fixtures/baseline/` 下，仅用于单元测试）。
 
 ## 铁律（不可违反）
 
-1. **先快照，后改动**：任何改动前保存网表、图元、截图三件套。
-2. **电气等价**：改版前后 `pinInfoMap` 网络映射必须 100% 一致；成员级 diff≠0 即回滚，不落盘。
-3. **写后必读回**：任何写操作后重新取网表与基线比对，不能只看 API 返回的 success。
-4. **正交走线**：导线只接受水平/垂直，斜线在生成阶段拆成曼哈顿两段。
-5. **端点保持**：平移元件时 stub 自由端必须同步平移，否则"看起来动了、电气全断"。
-6. **落盘边界**：内存预览与落盘保存显式区分；未通过核验不保存。
+1. **先快照，后改动**：任何改动前由真实 CLI 导出基线网表。
+2. **电气等价**：真实 before/after 成员级 diff≠0 即回滚，不落盘。**离线模拟的 diff=0 不构成证据。**
+3. **写后必读回**：保存后重新由 CLI 导出网表比对，不能只看 `save()` 的布尔返回。
+4. **原理图连通性是几何的**：引脚靠坐标与导线重合连接。单独移动有引脚元件会脱线；安全布局改动必须连同导线一起搬移，或使用网络标签。无引脚图元（如 LCD1）可作为 netlist-equivalent 布局载波。
+5. **负对照是硬门**：必须做一次真实可逆改动并证明 diff≠0，否则说明 diff 是循环论证。
+6. **落盘边界**：headless `save()` 假成功须以磁盘 hash/mtime 与导出读回二次核验；未通过核验不宣称 COMMIT。
+7. **离线夹具只用于单元测试**：不得作为真实 EDA 联调证据。
+8. **密钥只进环境变量**：`DEEPSEEK_API_KEY` 绝不写入项目文件或证据。
 
-## 工作流
+## 工作流（真实 CLI）
 
-1. `SNAPSHOT` → 保存基线三件套。
-2. `COMPILE_INTENT` → 意图编译为锁定约束清单 + 验证断言（来源：src/intent_compiler.py）。
-3. `PLAN` → 规划元件新坐标与走线，做重叠校验。
-4. `GUARD` → 正交/端点/锁定区预检。
-5. `APPLY` → 调用 eprj3 CLI（`add-wire --keep-layout/--move-locked`、`autofix --diff`）执行。
-6. `READBACK` → 导出网表，与基线做成员级 diff。
-7. `DIFF` → diff=0 则 COMMIT；否则 ROLLBACK 并输出根因。
+1. `DOCTOR` → 检查 bridge 连接与版本（要求 v4.1.70+）。
+2. `OPEN` → `lceda-pro open --path <.eprj3 索引> --headless true` 取 sessionId。
+3. `EXPORT_BEFORE` → `invoke --code-file scripts/export_netlist.js`（逐页打开并等待就绪，`getNetlistFile('eco_probe','JLCEDA')`）。
+4. `COMPILE_INTENT` → `compile_intent()` LLM-first（DeepSeek）+ 契约校验 + 确定性兜底；运行时断言 locked_nets/scope_refs 均来自真实网表。
+5. `NEGATIVE_CONTROL` → `scripts/mutate_designator.js` 真实改位号 → 导出 → 必须 diff≠0 且 can_save=False → 回退 → diff=0。
+6. `APPLY` → `scripts/mutate_layout.js` 做安全布局改动（默认 LCD1；有引脚元件仅作危险探针）→ 导出 → diff=0 + stub 通过。
+7. `SAVE_AND_VERIFY` → `scripts/save_and_probe.js` + Python 磁盘 hash/mtime 核验 → 再导出读回 → readback 哈希一致。
+8. `DRC_AND_STRUCTURE` → `scripts/drc_probe.js` + `validate.js --dir <工程> --json`；按"不得新增错误"判定（基线自带问题留证）。
+9. `CLOSE` → `session close --session <id> --destroy true`，并确认无 alive 会话泄漏。
 
 ## 输出
 
-- 改版后的 .eprj3 工程（在嘉立创 EDA 专业版可编辑）。
-- 证据包：`evidence/` 下的网表 diff、正交断言日志、意图映射、等价报告。
+- 改版后的 `.eprj3` 工程（在嘉立创 EDA 专业版可编辑）。
+- 证据包：`evidence/` 下真实网表、负对照、危险探针、护栏汇总、闭环报告、LLM 调用留证。
 
 ## 验证
 
-运行 `pytest cases/ -q`，7 个案例全绿方可认为 Skill 可用。
+```bash
+pytest cases/ -q                                   # 离线/跳过真实门
+RUN_REAL_CLI=1 RUN_REAL_LLM=1 pytest cases/ -q      # 全部真实门
+```
+真实门未启用时 skip 记 BLOCKED，不得用离线结果冒充。
 
 ## 已知限制
 
-- 仅支持电气等价改版，不支持受控电气变更。
-- 需嘉立创 EDA 专业版 v4.1.118+ 做真实联调；离线模式可运行测试案例 1/2/4/6。
+- Mode B（ECO）本轮未实现；多模型仅 DeepSeek 实测。
+- 示例工程自带 DRC/结构基线问题，门禁口径为"不得新增错误"。
+- 需嘉立创 EDA 专业版 v4.1.70+ 做真实联调；本机实测 4.1.100.53085c8e。

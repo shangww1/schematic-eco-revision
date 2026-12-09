@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from netlist_diff import check_baseline  # noqa: E402
+from netlist_diff import check_baseline, load_netlist  # noqa: E402
 
 NETLIST = ROOT / "fixtures" / "baseline" / "netlist.json"
 SNAPSHOT = ROOT / "fixtures" / "baseline" / "snapshot.json"
@@ -28,5 +28,30 @@ def test_baseline_integrity():
     assert result["diagonal_wires"] == []
     assert "U1" in result["netlist_designators"]
     assert "U7" in result["netlist_designators"]  # 后增的 ADS1115
+
+    # 故障注入：篡改一个绑定的 net，检查器必须给出不同指纹（不是恒真自检）。
+    import copy
+    import tempfile
+
+    broken = load_netlist(NETLIST)
+    done = False
+    for comp in broken.get("components", {}).values():
+        for pin in comp.get("pinInfoMap", {}).values():
+            if pin.get("net"):
+                pin["net"] = pin["net"] + "__BROKEN"
+                done = True
+                break
+        if done:
+            break
+    assert done, "no bound pin available for fault injection"
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as fh:
+        json.dump(broken, fh, ensure_ascii=False)
+        broken_path = fh.name
+    try:
+        broken_result = check_baseline(broken_path, SNAPSHOT)
+        assert broken_result["canonical_hash"] != result["canonical_hash"]
+    finally:
+        Path(broken_path).unlink(missing_ok=True)
+
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

@@ -24,3 +24,14 @@ evidence/screenshots_raw/
 *.eprj2/
 *.elib/
 *.eext
+
+# 真实 CLI 联调工作目录（示例工程副本，绝不入库）
+.work/
+
+# 调试/探针临时产物（不要与正式闭环证据混在一起）
+evidence/probe/
+evidence/logs/debug_*.json
+evidence/logs/cli_export_check*.json
+evidence/logs/cli_export_probe.json
+evidence/logs/cli_mutate_probe.json
+evidence/logs/cli_session_close_probe.json

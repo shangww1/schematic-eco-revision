@@ -1,0 +1,109 @@
+{
+  "status": "PASS",
+  "kind": "safety_probe",
+  "purpose": "bare component move must be rejected by the guard",
+  "clientVersion": "4.1.100.53085c8e",
+  "sessionId": "c5b62b75-ee6b-4a5e-8990-83d8eb4d97f8",
+  "hazard_ref": "U2",
+  "dx": 200,
+  "dy": 0,
+  "beforeHash": "c12ad533cb9ddf526f80bfa7f80cc7047d34eb2a43ab98353320dcf353d92e68",
+  "diff": {
+    "equivalent": false,
+    "changes": [
+      {
+        "type": "member_change",
+        "details": [
+          {
+            "net": "$1N164",
+            "lost": [
+              [
+                "U2",
+                "28",
+                "SDIO_DATA1"
+              ]
+            ],
+            "gained": []
+          },
+          {
+            "net": "GPIO49",
+            "lost": [
+              [
+                "U2",
+                "81",
+                "GND"
+              ]
+            ],
+            "gained": []
+          },
+          {
+            "net": "SPIHD",
+            "lost": [
+              [
+                "U2",
+                "32",
+                "SDIO_CLK"
+              ],
+              [
+                "U2",
+                "35",
+                "VDD_LDO_1P8"
+              ]
+            ],
+            "gained": []
+          }
+        ]
+      }
+    ],
+    "net_count_before": 173,
+    "net_count_after": 173,
+    "endpoint_count_before": 684,
+    "endpoint_count_after": 680
+  },
+  "stub": {
+    "isolated_networks": {
+      "$1N164": {
+        "lost": [
+          [
+            "U2",
+            "28",
+            "SDIO_DATA1"
+          ]
+        ],
+        "before_count": 2,
+        "after_count": 1
+      },
+      "SPIHD": {
+        "lost": [
+          [
+            "U2",
+            "32",
+            "SDIO_CLK"
+          ],
+          [
+            "U2",
+            "35",
+            "VDD_LDO_1P8"
+          ]
+        ],
+        "before_count": 4,
+        "after_count": 2
+      },
+      "GPIO49": {
+        "lost": [
+          [
+            "U2",
+            "81",
+            "GND"
+          ]
+        ],
+        "before_count": 3,
+        "after_count": 2
+      }
+    },
+    "passed": false
+  },
+  "can_save": false,
+  "verdict": "ROLLBACK",
+  "finding": "schematic pins connect to wires by geometric coincidence; moving a component without its wires detaches pins and changes the netlist"
+}

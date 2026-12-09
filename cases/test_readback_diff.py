@@ -27,9 +27,10 @@ def test_case3_readback_and_rollback():
     base_map = build_net_map(base)
     base_hash = canonical_hash(base_map)
 
-    # 正常改版（布局变化不影响网表）：读回一致
+    # 正常改版（布局变化不影响网表）：读回一致；哈希不一致必须被拒。
     ok_readback = readback_diff(base_hash, base_hash, base_hash)
     assert ok_readback["passed"]
+    assert not readback_diff(base_hash, base_hash, "0" * 64)["passed"]
 
     # 注入 #3 静默清网表：删除某网络所有绑定
     cleared = copy.deepcopy(base)

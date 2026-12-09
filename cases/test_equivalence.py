@@ -22,10 +22,8 @@ def test_case6_equivalence():
     snapshot = load_json(BASE / "snapshot.json")
     result = run_revision(netlist, snapshot, "把 I2C 相关器件聚拢，其它别动")
 
-    base_map = build_net_map(netlist)
-    # 逐网络成员数一致
-    for net, endpoints in base_map.items():
-        assert result["diff"]["net_count_before"] == result["diff"]["net_count_after"]
+    # 成员级等价由 diff 自身保证；这里只核验计数一致（不再写无用的空循环）。
+    assert result["diff"]["net_count_before"] == result["diff"]["net_count_after"]
     assert result["diff"]["endpoint_count_before"] == result["diff"]["endpoint_count_after"] == 123
 
     diff_dir = ROOT / "evidence" / "diffs"

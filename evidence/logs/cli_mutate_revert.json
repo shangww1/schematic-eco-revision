@@ -1,0 +1,9 @@
+COMMAND: C:/eda/lceda-pro-4.1.100/lceda-pro.exe invoke --session 90a8125c-c9d9-463e-8476-a7b7b99db999 --code-file <REPO>/scripts/mutate_designator.js --timeout 180000 --args {"ref": "U7_PROBE", "newRef": "U7"}
+EXIT: 0
+---STDOUT---
+
+{"ok":true,"value":{"id":"b8f253e747e50fa7","page":"DEVICE","original":"U7_PROBE","mutated":"U7","note":"call again with swapped args to revert"},"logs":[],"durationMs":4160}
+
+---STDERR---
+[1209/151950.508:ERROR:electron\shell\common\node_bindings.cc:485] Most NODE_OPTIONs are not supported in packaged apps. See documentation for more details.
+

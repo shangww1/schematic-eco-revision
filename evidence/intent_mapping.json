@@ -28,52 +28,21 @@
       "XIN_P"
     ],
     "scope_refs": [
+      "R1",
+      "R2",
+      "U1",
       "U2",
       "U3",
       "U7"
     ],
     "assertions": [
       {
-        "type": "net_unchanged",
-        "nets": [
-          "3V3",
-          "BOOT",
-          "CHG_STAT",
-          "EN",
-          "FSR1",
-          "FSR2",
-          "GND",
-          "NCS1",
-          "NCS2",
-          "PROG",
-          "PROG_MID",
-          "REG1",
-          "REG2",
-          "RF",
-          "SCL",
-          "SDA",
-          "UART_RX",
-          "UART_TX",
-          "VBAT",
-          "VBAT_ADC",
-          "VBUS",
-          "XIN_N",
-          "XIN_P"
-        ],
-        "rule": "改版前后这些网络的成员集合必须完全一致"
+        "type": "netlist_equivalent",
+        "rule": "仅调整 I2C 相关器件位置，所有网络的成员集合保持不变"
       },
       {
         "type": "scope_only",
-        "refs": [
-          "U2",
-          "U3",
-          "U7"
-        ],
-        "rule": "允许移动的元件仅限 scope_refs"
-      },
-      {
-        "type": "netlist_equivalent",
-        "rule": "整张网表成员级 diff 必须为 0（电气等价改版）"
+        "rule": "只允许移动 R1、R2、U1、U2、U3、U7，其它位号不得移动"
       }
     ],
     "boundary_intercepted": true
@@ -107,56 +76,53 @@
       "XIN_P"
     ],
     "scope_refs": [
-      "C1",
+      "C14",
+      "C15",
+      "C16",
+      "C17",
       "C18",
+      "C1",
+      "C2",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11",
+      "C12",
+      "C13",
+      "C3",
+      "C4",
+      "F1",
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "R7",
+      "R8",
+      "R9",
+      "R10",
+      "R11",
+      "R12",
+      "U1",
+      "U2",
+      "U3",
       "U4",
       "U5",
+      "U6",
       "U7"
     ],
     "assertions": [
       {
-        "type": "net_unchanged",
-        "nets": [
-          "3V3",
-          "BOOT",
-          "CHG_STAT",
-          "EN",
-          "FSR1",
-          "FSR2",
-          "GND",
-          "NCS1",
-          "NCS2",
-          "PROG",
-          "PROG_MID",
-          "REG1",
-          "REG2",
-          "RF",
-          "SCL",
-          "SDA",
-          "UART_RX",
-          "UART_TX",
-          "VBAT",
-          "VBAT_ADC",
-          "VBUS",
-          "XIN_N",
-          "XIN_P"
-        ],
-        "rule": "改版前后这些网络的成员集合必须完全一致"
+        "type": "netlist_equivalent",
+        "rule": "布局调整前后所有网络的成员集合保持不变，尤其 VBUS 到 3V3 的电源链连接不得改动"
       },
       {
         "type": "scope_only",
-        "refs": [
-          "C1",
-          "C18",
-          "U4",
-          "U5",
-          "U7"
-        ],
-        "rule": "允许移动的元件仅限 scope_refs"
-      },
-      {
-        "type": "netlist_equivalent",
-        "rule": "整张网表成员级 diff 必须为 0（电气等价改版）"
+        "rule": "仅允许移动 scope_refs 中的元件，不得新增或删除任何连接"
       }
     ],
     "boundary_intercepted": true
@@ -190,48 +156,18 @@
       "XIN_P"
     ],
     "scope_refs": [
+      "R7",
+      "R8",
       "U7"
     ],
     "assertions": [
       {
-        "type": "net_unchanged",
-        "nets": [
-          "3V3",
-          "BOOT",
-          "CHG_STAT",
-          "EN",
-          "FSR1",
-          "FSR2",
-          "GND",
-          "NCS1",
-          "NCS2",
-          "PROG",
-          "PROG_MID",
-          "REG1",
-          "REG2",
-          "RF",
-          "SCL",
-          "SDA",
-          "UART_RX",
-          "UART_TX",
-          "VBAT",
-          "VBAT_ADC",
-          "VBUS",
-          "XIN_N",
-          "XIN_P"
-        ],
-        "rule": "改版前后这些网络的成员集合必须完全一致"
+        "type": "netlist_equivalent",
+        "rule": "仅调整 R7、R8 与 U7 的摆放位置，所有网络的成员集合与连接关系保持不变"
       },
       {
         "type": "scope_only",
-        "refs": [
-          "U7"
-        ],
-        "rule": "允许移动的元件仅限 scope_refs"
-      },
-      {
-        "type": "netlist_equivalent",
-        "rule": "整张网表成员级 diff 必须为 0（电气等价改版）"
+        "rule": "允许移动的元件限于 FSR 分压电阻 R7、R8 及 ADS1115（U7），不得改动其他位号"
       }
     ],
     "boundary_intercepted": true

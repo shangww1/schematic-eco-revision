@@ -90,6 +90,27 @@ def load_netlist(path: str | Path) -> dict[str, Any]:
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
+def load_real_netlist(path: str | Path) -> dict[str, Any]:
+    """载入真实 CLI 导出的网表；拒绝 fixtures，缺失结构即抛错。
+
+    接受两种形态：
+    - CLI invoke 的完整 value：{"netlist": {...}, "pages": 5, ...}
+    - 纯网表对象：{"components": {...}}
+    """
+    obj = load_netlist(path)
+    if not isinstance(obj, dict):
+        raise ValueError("real netlist must be a JSON object: %s" % path)
+    netlist = obj.get("netlist", obj)
+    if not isinstance(netlist, dict):
+        raise ValueError("real netlist has no netlist object: %s" % path)
+    comps = netlist.get("components")
+    if not isinstance(comps, dict) or not comps:
+        raise ValueError("real netlist has no components: %s" % path)
+    if not any(c.get("pinInfoMap") for c in comps.values() if isinstance(c, dict)):
+        raise ValueError("real netlist has no pinInfoMap: %s" % path)
+    return netlist
+
+
 def check_baseline(netlist_path: str | Path, snapshot_path: str | Path) -> dict[str, Any]:
     """案例 1：基线一致性检查。
 

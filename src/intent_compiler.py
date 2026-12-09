@@ -13,9 +13,20 @@
 from __future__ import annotations
 
 import json
-import re
+import os
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+from llm_client import (
+    LLMError,
+    api_key,
+    compile_intent_llm,
+    write_evidence,
+)
+from netlist_diff import build_net_map
+
+EVIDENCE_PATH = Path(__file__).resolve().parents[1] / "evidence" / "llm_call.json"
 
 # 模块关键词 -> 相关网络/元件（来自台阶2 真实工程命名）
 MODULE_HINTS: dict[str, dict[str, list[str]]] = {
@@ -38,8 +49,8 @@ MODULE_HINTS: dict[str, dict[str, list[str]]] = {
 }
 
 
-def compile_intent(text: str, netlist: dict[str, Any] | None = None) -> dict[str, Any]:
-    """把自然语言意图编译为锁定约束清单。"""
+def compile_intent_rule(text: str, netlist: dict[str, Any] | None = None) -> dict[str, Any]:
+    """确定性规则编译器（无 LLM，离线兜底）。"""
     lowered = text.lower()
 
     # 识别操作动词：聚拢/整理/贴着/移动 = 布局类；明确要求"改连接"才是电气类。
@@ -116,6 +127,44 @@ def compile_intent(text: str, netlist: dict[str, Any] | None = None) -> dict[str
         "locked_nets": locked_nets,
         "assertions": assertions,
     }
+
+
+def compile_intent(text: str, netlist: dict[str, Any] | None = None) -> dict[str, Any]:
+    """LLM-first 意图编译；失败时确定性规则兜底并如实记录 fallback 原因。"""
+    net_map = build_net_map(netlist) if netlist is not None else {}
+    enabled = os.environ.get("LLM_ENABLED", "1") != "0"
+
+    if enabled and api_key():
+        try:
+            compiled, evidence = compile_intent_llm(text, net_map)
+            write_evidence(EVIDENCE_PATH, evidence)
+            return compiled
+        except Exception as exc:  # noqa: BLE001
+            reason = "%s: %s" % (type(exc).__name__, str(exc)[:200])
+    elif not enabled:
+        reason = "LLM_ENABLED=0"
+    else:
+        reason = "DEEPSEEK_API_KEY not set"
+
+    compiled = compile_intent_rule(text, netlist=netlist)
+    compiled.update({"source": "fallback", "fallback_reason": reason})
+    write_evidence(EVIDENCE_PATH, {
+        "provider": "deepseek",
+        "model": os.environ.get("DEEPSEEK_MODEL") or "deepseek-chat",
+        "api_version": "openai-compatible-chat-completions",
+        "endpoint": os.environ.get("DEEPSEEK_API_URL")
+        or "https://api.deepseek.com/chat/completions",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "success": False,
+        "mode": "fallback",
+        "fallback_reason": reason,
+        "latency_ms": 0,
+        "usage": None,
+        "prompt": None,
+        "response_raw": None,
+        "compiled": compiled,
+    })
+    return compiled
 
 
 def load_samples(path: str | Path) -> list[dict[str, Any]]:
