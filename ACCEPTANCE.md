@@ -21,6 +21,8 @@
 | G14 | LLM 进核心链路 | 真实闭环 `intentSource=llm`；`llm_call.json` 为 `mode=llm/success=true`；无密钥泄漏 | `evidence/llm_call.json`、`cases/test_llm_client.py` | 已验证（本轮） |
 | G15 | 落盘可核验 | `persisted=true` 且 `differsFromPristine` 非空（母本 sha256 差异） | `evidence/disk_persistence.json` | 已验证（本轮） |
 | G16 | 工作区卫生 | 每轮从只读母本重置；复用污染副本必须被 `is_clean` 识别 | `evidence/real_loop_report.json`（`workspaceReset`）、`cases/test_workspace.py` | 已验证（本轮） |
+| G17 | 生成能力探针 | 在 244 元件 / 176 网真实工程上新增 1 元件 + 1 导线 + 1 网络标签：新位号入网表、网络 176→177、既有网络 `removed=0`/`changed=0` | `evidence/generation/spike/spike_summary.json`、`probe_wire.json`、`netlist_{before,after}.json.gz` | **已验证（本轮）** |
+| G18 | 子系统级增量生成 | 中文构想 → 器件拆解 → 系统库真实搜库 → 副本内放置 → 三层护栏（锁定网全等 / 接入网按计划增员 / 新网自洽）+ 3 个负对照 + DRC 无新增 + `verdict=COMMIT` | `evidence/generation/i2c_th/<provider>_<model>/` | 下一轮（待开发） |
 
 > **结构校验口径（消除 726 / 1106 矛盾）**：`validate.js` 逐条输出总数为 `structure.totalErrorCount`（本轮 1106）；
 > `structure.dedupBaselineErrorCount`（726）是"规则+对象"去重后的基线集合，**只用于判定新增错误**。

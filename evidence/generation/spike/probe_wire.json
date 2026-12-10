@@ -1,0 +1,118 @@
+{
+  "probe": "generation-spike",
+  "stage": "wire",
+  "args": {
+    "page": "DEVICE",
+    "x": 2000,
+    "y": 2000,
+    "lcsc": "C25804",
+    "name": "0603 10k",
+    "designator": "RPROBE1",
+    "net": "PROBE_NET",
+    "rotate": 0
+  },
+  "steps": [
+    {
+      "step": "resolve",
+      "ok": true,
+      "name": "0603WAF1002T5E",
+      "pinCount": 2
+    },
+    {
+      "step": "wire",
+      "ok": true,
+      "net": "PROBE_NET"
+    }
+  ],
+  "ok": true,
+  "resolved": {
+    "keys": [
+      "key",
+      "name",
+      "uuid",
+      "libraryUuid",
+      "designator",
+      "supplierId",
+      "symbolName",
+      "footprintName",
+      "symbol",
+      "footprint"
+    ],
+    "name": "0603WAF1002T5E",
+    "uuid": "b948db94476e4027ac8953235755ec96",
+    "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+    "designator": "R?",
+    "supplierId": "C25804",
+    "symbolName": "0603WAF1002T5E",
+    "footprintName": "R0603",
+    "hasSymbol": true,
+    "hasFootprint": true,
+    "pinCount": 2,
+    "pinSample": [
+      {
+        "pinNumber": "2",
+        "pinName": "2",
+        "x": 20,
+        "y": 0,
+        "side": "right",
+        "length": 10
+      },
+      {
+        "pinNumber": "1",
+        "pinName": "1",
+        "x": -20,
+        "y": 0,
+        "side": "left",
+        "length": 10
+      }
+    ]
+  },
+  "pinTips": [
+    {
+      "pinNumber": "2",
+      "tip": {
+        "x": 2020,
+        "y": 2000
+      }
+    },
+    {
+      "pinNumber": "1",
+      "tip": {
+        "x": 1980,
+        "y": 2000
+      }
+    }
+  ],
+  "place": null,
+  "wire": {
+    "symbols": [
+      {
+        "ref": "RPROBE1",
+        "ok": true
+      }
+    ],
+    "flags": [
+      {
+        "net": "PROBE_NET",
+        "ok": true,
+        "id": "3ffe5025873f39ca"
+      }
+    ],
+    "wires": [
+      {
+        "net": "PROBE_NET",
+        "ok": true,
+        "id": "64db2e3ba5b01e1b"
+      }
+    ],
+    "anchor": {
+      "pin": "2",
+      "tip": {
+        "x": 2020,
+        "y": 2000
+      },
+      "endX": 2100,
+      "endY": 2000
+    }
+  }
+}

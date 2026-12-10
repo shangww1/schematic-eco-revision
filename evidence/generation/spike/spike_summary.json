@@ -1,0 +1,32 @@
+{
+  "verdict": "GO",
+  "before": {
+    "nets": 176,
+    "endpoints": 759
+  },
+  "after": {
+    "nets": 177,
+    "endpoints": 760
+  },
+  "removed": [],
+  "added": [
+    "PROBE_NET"
+  ],
+  "changedCount": 0,
+  "newNetEndpoints": [
+    [
+      "RPROBE1",
+      "2",
+      "2"
+    ]
+  ],
+  "device": {
+    "lcsc": "C25804",
+    "name": "0603WAF1002T5E",
+    "footprint": "R0603"
+  },
+  "components": {
+    "before": 244,
+    "after": 245
+  }
+}
