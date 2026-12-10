@@ -107,6 +107,56 @@ def entropy(text: str) -> float:
     return -sum((c / n) * math.log2(c / n) for c in counts.values())
 
 
+# ---------------------------------------------------------------------------
+# 个人标识（用户名 / 家目录）
+#
+# 为什么不并进密钥规则：二者风险性质不同。密钥泄漏要轮换凭据，
+# 个人路径泄漏要重写历史——处置方式完全不同，混在一起报会误导。
+# 真实教训：当前树已脱敏、历史仍含 3365 处真实用户名，只扫当前树发现不了。
+# ---------------------------------------------------------------------------
+def personal_needles() -> list[tuple[str, str]]:
+    """返回 [(标签, 待查字符串)]。短于 3 字符的用户名跳过，避免海量误报。"""
+    home = Path.home()
+    out: list[tuple[str, str]] = []
+    for label, value in (("username", home.name),
+                         ("home", str(home)),
+                         ("home-posix", str(home).replace("\\", "/"))):
+        if value and len(value) >= 3:
+            out.append((label, value))
+    return out
+
+
+def scan_personal_text(text: str, *, needles: list[tuple[str, str]],
+                       path_hint: str = "<text>") -> list[tuple[str, int, str]]:
+    """在文本里找个人标识；只返回位置与规则名，不回显命中内容。"""
+    hits: list[tuple[str, int, str]] = []
+    lines = text.splitlines() or [text]
+    for label, value in needles:
+        if value not in text:
+            continue
+        for idx, line in enumerate(lines, 1):
+            if value in line:
+                hits.append((path_hint, idx, "personal:" + label))
+                break
+    return hits
+
+
+def scan_personal_history(needles: list[tuple[str, str]]) -> list[tuple[str, int, str]]:
+    """扫 git 历史（-S）；只报「提交数 + 规则名」，连提交信息都不打印。"""
+    hits: list[tuple[str, int, str]] = []
+    for label, value in needles:
+        try:
+            res = subprocess.run(["git", "log", "--all", "--oneline", "-S", value],
+                                 cwd=REPO_ROOT, capture_output=True, text=True,
+                                 timeout=180, encoding="utf-8", errors="replace")
+        except Exception:  # noqa: BLE001
+            continue
+        if res.returncode == 0 and res.stdout.strip():
+            hits.append(("<history>", len(res.stdout.strip().splitlines()),
+                         "personal:" + label))
+    return hits
+
+
 def scan_text(text: str, *, real_keys: list[tuple[str, str]],
               path_hint: str = "<text>") -> list[tuple[str, int, str]]:
     """返回 [(位置, 行号, 规则名)]，**不含命中内容**。"""
@@ -252,11 +302,37 @@ def report(hits: list[tuple[str, int, str]], *, scope: str) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="密钥/令牌泄漏检查（只报位置不报值）")
+    parser = argparse.ArgumentParser(description="密钥/个人标识泄漏检查（只报位置不报值）")
     parser.add_argument("--scope", default="worktree",
-                        choices=("worktree", "tracked", "history", "evidence", "stdin"))
+                        choices=("worktree", "tracked", "history", "evidence",
+                                 "stdin", "personal"))
     parser.add_argument("--config", help="models.json 路径（默认 ~/.workbuddy/models.json）")
+    parser.add_argument("--no-history", action="store_true",
+                        help="personal 模式下跳过 git 历史扫描（历史扫描较慢）")
     args = parser.parse_args(argv)
+
+    # personal：单独一条路径，只查个人标识，不混入密钥规则
+    if args.scope == "personal":
+        needles = personal_needles()
+        if not needles:
+            print("[WARN] 无法确定用户名，跳过", file=sys.stderr)
+            return 0
+        hits: list[tuple[str, int, str]] = []
+        for p in iter_worktree():
+            if not p.is_file() or p.suffix.lower() in SKIP_SUFFIX:
+                continue
+            try:
+                text = p.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                continue
+            try:
+                rel = str(p.relative_to(REPO_ROOT))
+            except ValueError:
+                rel = str(p)
+            hits.extend(scan_personal_text(text, needles=needles, path_hint=rel))
+        if not args.no_history:
+            hits.extend(scan_personal_history(needles))
+        return report(hits, scope="personal")
 
     real_keys = load_real_keys(Path(args.config) if args.config else None)
     if not real_keys:

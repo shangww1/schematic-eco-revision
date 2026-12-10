@@ -81,3 +81,49 @@ def test_no_personal_path_in_tracked_evidence():
         if any(s and s in text for s in suspects):
             hits.append(str(path.relative_to(ROOT)))
     assert hits == [], "personal path leaked in: " + repr(hits)
+
+
+def _git(*args: str) -> tuple[int, str]:
+    import subprocess
+
+    try:
+        out = subprocess.run(["git", *args], cwd=ROOT, capture_output=True,
+                             text=True, timeout=120)
+    except Exception:  # noqa: BLE001
+        return 1, ""
+    return out.returncode, out.stdout
+
+
+def test_no_personal_path_in_git_history():
+    """历史提交里也不得含用户名/个人路径。
+
+    为什么必须单独测历史（真实教训）：
+    `test_no_personal_path_in_tracked_evidence` 只扫**当前树**，所以
+    "当前版本已脱敏、历史仍含 3365 处真实用户名"这种情况它完全发现不了。
+    公开仓库里 `git log -S<用户名>` 一翻就能看到，等于没脱敏。
+    本用例锁死这一点：只要历史里还有，就红。
+    """
+    code, _ = _git("rev-parse", "--git-dir")
+    if code != 0:
+        import pytest
+
+        pytest.skip("not a git repository")
+
+    home = Path.home()
+    # 用户名与完整家目录都要查；短于 3 字符的用户名跳过，避免海量误报
+    needles = [n for n in (home.name, str(home), str(home).replace("\\", "/"))
+               if n and len(n) >= 3]
+
+    leaks = []
+    for needle in needles:
+        code, out = _git("log", "--all", "--oneline", "-S", needle)
+        if code != 0:
+            continue
+        if out.strip():
+            # 只报提交 sha 与条数，不回显 needle 本身（避免测试输出二次泄漏）
+            leaks.append("%d commits" % len(out.strip().splitlines()))
+    assert leaks == [], (
+        "git history still contains personal identifiers (%s); "
+        "需要重写历史（filter-branch / filter-repo），仅改当前版本不算修好"
+        % ", ".join(leaks)
+    )

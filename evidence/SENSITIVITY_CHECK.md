@@ -2,12 +2,69 @@
 
 > 检查时间：2026-12-10
 > 检查范围：`schematic-revision-skill` 仓库（公开）+ 本地模型配置源 `~/.workbuddy/models.json`
-> 检查工具：`scripts/check_no_secrets.py`（四层检出 / 五个扫描面）
+> 检查工具：`scripts/check_no_secrets.py`（密钥四层检出 + 个人标识扫描，共六个扫描面）
 > **本报告不含任何密钥明文**，命中项只报"文件:行号 + 规则名"。
 
 ---
 
-## 1. 检查结论
+## 0. 第二轮：发现并修复「历史泄漏」（2026-12-10 晚）
+
+第一轮只扫了当前树，漏掉了最要紧的一面：**git 历史**。本节记录这次真实事故与修复。
+
+### 0.1 问题
+
+| 项 | 实测 |
+|---|---|
+| 仓库可见性 | **public**（匿名 API 返回 `private: false`） |
+| 当前树污染 | 1 处（`evidence/SENSITIVITY_CHECK.md`，首轮报告里我自己写的真实路径） |
+| **历史污染** | **3365 处 / 20 个文件**，集中在 `30a931f` |
+| 项目目录名 | 历史中 **42 处** |
+| 凭据泄漏 | **0**（历史里无任何 key/token） |
+| fork / star / issue | 0 / 0 / 0（无第三方副本） |
+
+**成因**：`30a931f` 提交时 `src/redact.py` 尚未存在，CLI 日志原样存了 `C:/Users/<用户名>/...` 完整路径；
+`09ae6a1` 起脱敏生效，但**旧 blob 永远留在历史里**——修好当前版本不等于修好历史。
+
+### 0.2 修复
+
+- 先用 `git bundle` 全量备份（唯一回滚凭据）
+- `git filter-branch --tree-filter` 替换 4 个提交，路径按长度降序一次性替换为占位符（避免级联产生 `<HOME>/Desktop/<WORKSPACE>`）：
+  `<REPO>` / `<PRISTINE>` / `<HOME>` / `<WORKSPACE>` / `<user>`
+- 覆盖 4 种书写形态：正斜杠、CLI 翻倍的 `//`、反斜杠、JSON 转义的 `\\`
+- `refs/original` 清理 + `reflog expire` + `gc --prune=now`
+- 强制推送（`--force-with-lease=<ref>:<old-sha>`，只有远端仍是旧 SHA 才允许覆盖）
+
+### 0.3 修复后验证（8 项全过）
+
+| # | 断言 | 结果 |
+|---|---|---|
+| V1 | `git log --all -S<用户名>` | 0 条 |
+| V2 | `git log --all -S<目录名>` | 0 条 |
+| V3 | 全提交 `git grep`（含二进制） | 0 残留 |
+| V4 | 提交数 | 12（不变） |
+| V5 | 提交日期 | 12 条完全一致 |
+| V6 | 提交标题 | 12 条完全一致 |
+| V7 | 只替换路径不伤内容 | `real_loop_report.json` diff 恰好 2212 行（1106×2），每个文件"旧用户名数 == 新 `<REPO>` 数" |
+| V8 | 测试 | 44 passed / 19 skipped（与重写前一致） |
+
+**另加字节级扫描**：直接遍历全部 431 个 blob 原始字节（不依赖 `git grep -I`，后者会跳过二进制），
+`<用户名>` 与 `<目录名>` 各出现 **0 次**。
+
+### 0.4 SHA 变化
+
+只有 4 个提交被重写（`30a931f`→`be6a1ee`、`09ae6a1`→`60f9624`、`ef9b16e`→`e9bd686`、`4fbc324`→`e21a59c`），
+`74db259` 及更早 7 个提交 SHA 不变（无污染，未受影响），`v1.0` 标签指向的 `03ae725` 也不变。
+
+### 0.5 两个必须记录的踩坑
+
+1. **假阴性**：用 `curl raw.githubusercontent.com` 查远端返回 0 处，实为 `HTTP 000` 连接失败。
+   结论必须走 git 通道（`ls-remote` + `grep <commit>`）交叉验证。
+2. **假成功**：`if git push | tail` 判断的是 `tail` 的退出码，不是 `git` 的。
+   推送实际失败（SSL eof）却被脚本报成 OK——与本项目 `save()` 假成功同类问题。
+
+---
+
+## 1. 检查结论（密钥面）
 
 **未发现密钥、令牌、账号泄漏。**
 
@@ -18,6 +75,7 @@
 | `history` | `git log -p --all` 全部历史提交新增行 | **0** |
 | `evidence` | `evidence/**` 全量（含新增多模型证据） | **0** |
 | `stdin` | `pytest cases/ -q` 完整输出 | **0** |
+| `personal` | 用户名/家目录（工作区 + **git 历史**） | **0（历史）** |
 
 配套硬门：`cases/test_no_secrets.py`（5 个用例）全绿，已纳入 `pytest cases/` 常规回归。
 反向自检：用运行时拼装的假 key 验证——`sk-` / `ve-` / `id.secret` 三种形态均能检出，

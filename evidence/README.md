@@ -2,6 +2,13 @@
 
 本目录的证据分三层，**不得混用**：
 
+> **路径占位符约定**：证据里的绝对路径一律脱敏为
+> `<REPO>`（本仓库根）、`<PRISTINE>`（只读母本工程）、`<HOME>`（用户家目录）、`<WORKSPACE>`（工作区）。
+> 由 `src/redact.py` 在写入时替换，覆盖正斜杠 / CLI 翻倍 `//` / 反斜杠 / JSON 转义 `\\` 四种形态。
+>
+> **历史已重写（2026-12-10）**：早期提交曾含真实用户名路径，已用 `filter-branch` 清除并强制推送，
+> 旧 SHA 作废。若你手上有旧克隆，请重新 clone。核对方式：`python scripts/check_no_secrets.py --scope personal`。
+
 ## 1. 真实 CLI 证据（本轮新增，最高优先级）
 
 由 `lceda-pro` 对 `esp32-s31.eprj3` 副本的真实操作产生：
