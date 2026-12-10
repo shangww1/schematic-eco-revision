@@ -1,8 +1,14 @@
 # -*- coding: utf-8 -*-
-"""LLM 意图编译器（DeepSeek，OpenAI 兼容 REST）。
+"""LLM 意图编译器（OpenAI 兼容 REST，provider 无关）。
+
+支持两类配置（任选其一）：
+1. 预设 provider：LLM_PROVIDER=deepseek|ark|qwen|kimi|...，各家读自己的环境变量；
+2. 通用配置：LLM_API_KEY + LLM_BASE_URL + LLM_MODEL，直接指定任意 OpenAI 兼容端点。
+
+默认仍是 DeepSeek，完全向后兼容（DEEPSEEK_* 变量继续有效）。
 
 安全约束：
-- API key 只从环境变量 DEEPSEEK_API_KEY 读取，绝不写入项目文件或证据。
+- API key 只从环境变量读取，绝不写入项目文件或证据。
 - 证据仅由显式白名单字段构造（provider/model/prompt/response...）。
 - LLM 输出必须符合结构化契约；任何幻觉/越界都抛 LLMError 触发规则兜底。
 """
@@ -18,6 +24,24 @@ from typing import Any
 API_URL_DEFAULT = "https://api.deepseek.com/chat/completions"
 # 与 WorkBuddy models.json 中实际使用的 id 一致（DeepSeek-V4.1-Flash）。
 MODEL_DEFAULT = "deepseek-flash"
+
+# 预设 provider：name -> (key 环境变量, base_url 环境变量, model 环境变量, 默认 base_url, 默认 model)
+# 新增一家只需在此加一行；所有厂商都走 OpenAI 兼容 chat/completions。
+PROVIDER_PRESETS: dict[str, tuple[str, str, str, str, str]] = {
+    "deepseek": ("DEEPSEEK_API_KEY", "DEEPSEEK_API_URL", "DEEPSEEK_MODEL",
+                 "https://api.deepseek.com/chat/completions", "deepseek-flash"),
+    # 火山方舟 Ark（豆包）：endpoint 为用户自建推理接入点，格式固定
+    "ark": ("ARK_API_KEY", "ARK_BASE_URL", "ARK_MODEL",
+            "https://ark.cn-beijing.volces.com/api/v3/chat/completions", "doubao-seed-1-6"),
+    # 以下为常见 OpenAI 兼容端点；model 名由环境变量覆盖，不预设以免写死过时版本。
+    "qwen": ("QWEN_API_KEY", "QWEN_BASE_URL", "QWEN_MODEL",
+             "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions", "qwen-plus"),
+    "kimi": ("KIMI_API_KEY", "KIMI_BASE_URL", "KIMI_MODEL",
+             "https://api.moonshot.cn/v1/chat/completions", "moonshot-v1-8k"),
+    "zhipu": ("ZHIPU_API_KEY", "ZHIPU_BASE_URL", "ZHIPU_MODEL",
+              "https://open.bigmodel.cn/api/paas/v4/chat/completions", "glm-4"),
+}
+
 MAX_NETS_DEFAULT = 120
 # DeepSeek-V4.1-Flash 是推理模型：reasoning_content 会先吃掉 token 预算，
 # 预算太小则 content 为空、finish_reason=length，JSON 契约无法解析。
@@ -54,16 +78,44 @@ class LLMError(RuntimeError):
     pass
 
 
+def provider_name() -> str:
+    return (os.environ.get("LLM_PROVIDER") or "deepseek").strip().lower()
+
+
+def provider_config(provider: str | None = None) -> dict[str, str]:
+    """解析 provider 的 key/url/model 来源。通用变量 LLM_* 优先级最高。"""
+    name = (provider or provider_name()).lower()
+    preset = PROVIDER_PRESETS.get(name)
+    key_env = preset[0] if preset else "LLM_API_KEY"
+    url_env = preset[1] if preset else "LLM_BASE_URL"
+    model_env = preset[2] if preset else "LLM_MODEL"
+    default_url = preset[3] if preset else API_URL_DEFAULT
+    default_model = preset[4] if preset else MODEL_DEFAULT
+
+    # 通用覆盖：允许任意 OpenAI 兼容端点，不依赖预设
+    key = (os.environ.get("LLM_API_KEY") or os.environ.get(key_env)
+           or (os.environ.get("DEEPSEEK_API_KEY") if name == "deepseek" else None))
+    url = (os.environ.get("LLM_BASE_URL") or os.environ.get(url_env)
+           or (os.environ.get("DEEPSEEK_API_URL") if name == "deepseek" else None)
+           or default_url)
+    model = (os.environ.get("LLM_MODEL") or os.environ.get(model_env)
+             or (os.environ.get("DEEPSEEK_MODEL") if name == "deepseek" else None)
+             or default_model)
+    return {"name": name, "key": key or "", "url": url, "model": model,
+            "key_env": key_env}
+
+
 def api_key() -> str | None:
-    return os.environ.get("DEEPSEEK_API_KEY") or None
+    """向后兼容：返回当前 provider 的 key。"""
+    return provider_config()["key"] or None
 
 
 def api_url() -> str:
-    return os.environ.get("DEEPSEEK_API_URL") or API_URL_DEFAULT
+    return provider_config()["url"]
 
 
 def model_name() -> str:
-    return os.environ.get("DEEPSEEK_MODEL") or MODEL_DEFAULT
+    return provider_config()["model"]
 
 
 def now_iso() -> str:
@@ -72,10 +124,11 @@ def now_iso() -> str:
 
 def chat(messages: list[dict[str, str]], *, max_tokens: int | None = None,
          temperature: float = 0.0, timeout: float | None = None,
-         retries: int = 1) -> dict[str, Any]:
-    key = api_key()
+         retries: int = 1, provider: str | None = None) -> dict[str, Any]:
+    cfg = provider_config(provider)
+    key = cfg["key"]
     if not key:
-        raise LLMError("DEEPSEEK_API_KEY not set")
+        raise LLMError("%s not set (provider=%s)" % (cfg["key_env"], cfg["name"]))
     try:
         import httpx
     except ImportError as exc:  # pragma: no cover
@@ -88,17 +141,25 @@ def chat(messages: list[dict[str, str]], *, max_tokens: int | None = None,
         os.environ.get("LLM_TIMEOUT") or TIMEOUT_DEFAULT
     )
     payload = {
-        "model": model_name(),
+        "model": cfg["model"],
         "messages": messages,
         "temperature": temperature,
         "max_tokens": budget,
         "response_format": {"type": "json_object"},
     }
+    # 有些厂商不支持 response_format=json_object；失败时降级为纯 prompt 约束。
+    response_format_supported = os.environ.get("LLM_NO_RESPONSE_FORMAT") != "1"
+    if not response_format_supported:
+        payload.pop("response_format", None)
+        payload["messages"] = [dict(m) for m in messages]
+        payload["messages"][0]["content"] += (
+            "\n\n只输出一个 JSON 对象，不要 Markdown 代码块，不要任何额外文字。"
+        )
     last: Exception | None = None
     for attempt in range(retries + 1):
         try:
             resp = httpx.post(
-                api_url(),
+                cfg["url"],
                 headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"},
                 json=payload,
                 timeout=deadline,
@@ -110,7 +171,8 @@ def chat(messages: list[dict[str, str]], *, max_tokens: int | None = None,
             return {
                 "content": content,
                 "usage": body.get("usage"),
-                "model": body.get("model") or model_name(),
+                "model": body.get("model") or cfg["model"],
+                "provider": cfg["name"],
             }
         except Exception as exc:  # noqa: BLE001
             last = exc
@@ -243,10 +305,10 @@ def compile_intent_llm(text: str, net_map: dict[str, set[tuple[str, str, str]]]
     compiled["source"] = "llm"
     compiled["fallback_reason"] = None
     evidence = {
-        "provider": "deepseek",
+        "provider": result.get("provider") or provider_name(),
         "model": result["model"],
         "api_version": "openai-compatible-chat-completions",
-        "endpoint": api_url(),
+        "endpoint": provider_config()["url"],
         "timestamp": now_iso(),
         "success": True,
         "mode": "llm",

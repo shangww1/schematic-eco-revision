@@ -22,7 +22,8 @@ sys.path.insert(0, str(ROOT / "src"))
 
 REAL_LOOP_PREFIX = "test_real_cli"
 # 真实模型冒烟测试：自己写临时证据，但必须保留真实 LLM 调用能力。
-REAL_LLM_PREFIX = "test_real_deepseek"
+# 所有 test_real_llm_* 测试（任意厂商）都放行；旧名 test_real_deepseek_* 也保留兼容。
+REAL_LLM_PREFIXES = ("test_real_llm_", "test_real_deepseek_")
 
 
 @pytest.fixture(autouse=True)
@@ -31,7 +32,7 @@ def isolate_offline_evidence(request, monkeypatch, tmp_path):
     if name.startswith(REAL_LOOP_PREFIX):
         yield  # 真实闭环：保留真实 LLM 与 canonical 证据
         return
-    if name.startswith(REAL_LLM_PREFIX) and os.environ.get("RUN_REAL_LLM") == "1":
+    if name.startswith(REAL_LLM_PREFIXES) and os.environ.get("RUN_REAL_LLM") == "1":
         yield  # 真实模型冒烟：保留真实调用（证据已写临时路径）
         return
 

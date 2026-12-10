@@ -134,3 +134,47 @@ def test_real_deepseek_call(monkeypatch, tmp_path):
 
     canonical = json.loads((ROOT / "evidence" / "llm_call.json").read_text(encoding="utf-8"))
     assert canonical["mode"] == "llm" and canonical["success"] is True
+
+
+@pytest.mark.skipif(os.environ.get("RUN_REAL_LLM") != "1", reason="RUN_REAL_LLM not set")
+@pytest.mark.skipif(not os.environ.get("LLM_API_KEY"), reason="LLM_API_KEY not set (second provider)")
+def test_real_llm_second_provider(monkeypatch, tmp_path):
+    """第二家模型真实冒烟：用通用 LLM_* 配置，证据写临时路径。
+
+    运行示例：
+      LLM_PROVIDER=qwen LLM_API_KEY=... LLM_BASE_URL=... LLM_MODEL=qwen-plus \\
+      RUN_REAL_LLM=1 pytest cases/test_llm_client.py::test_real_llm_second_provider -q
+    """
+    netlist = json.loads((BASE / "netlist.json").read_text(encoding="utf-8"))
+    target = tmp_path / "llm_call.json"
+    compiled = intent_compiler.compile_intent(
+        "把 I2C 相关器件聚拢，其它别动", netlist=netlist, evidence_path=target
+    )
+    assert compiled["source"] == "llm", compiled.get("fallback_reason")
+    ev = json.loads(target.read_text(encoding="utf-8"))
+    assert ev["mode"] == "llm" and ev["success"] is True
+    assert ev["response_raw"], "second provider must return raw response"
+    assert ev["provider"] != "deepseek", "this test targets a second provider"
+
+
+def test_provider_presets_and_generic_override(monkeypatch):
+    """provider 解析单测：预设与通用 LLM_* 覆盖都正确，且不泄漏 key。"""
+    from llm_client import provider_config
+    from intent_compiler import provider_evidence_path
+
+    for k in ("LLM_PROVIDER", "LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("LLM_PROVIDER", "ark")
+    monkeypatch.setenv("ARK_API_KEY", "test-key-placeholder")
+    cfg = provider_config()
+    assert cfg["name"] == "ark"
+    assert cfg["key"] == "test-key-placeholder"
+    assert "volces.com" in cfg["url"]
+
+    monkeypatch.setenv("LLM_BASE_URL", "https://example.com/v1/chat/completions")
+    assert provider_config()["url"] == "https://example.com/v1/chat/completions"
+
+    monkeypatch.setenv("LLM_PROVIDER", "deepseek")
+    assert provider_evidence_path(ROOT / "evidence" / "llm_call.json").name == "llm_call.json"
+    monkeypatch.setenv("LLM_PROVIDER", "ark")
+    assert provider_evidence_path(ROOT / "evidence" / "llm_call.json").name == "llm_call_ark.json"

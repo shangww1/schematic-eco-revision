@@ -184,7 +184,11 @@ class CLIBridge:
             # 只回收"打开了工程"的会话；path 为空的裸编辑器是服务窗口本身，绝不能杀。
             if not path:
                 continue
-            if path_prefix and not path.startswith(path_prefix):
+            # CLI 返回正斜杠路径（C:/...），本地 Path 是反斜杠（C:\...），
+            # 必须归一化后再比对，否则泄漏会话永远匹配不上（本轮真实踩到过）。
+            norm_path = path.replace("\\", "/").lower()
+            norm_prefix = str(path_prefix).replace("\\", "/").lower() if path_prefix else ""
+            if norm_prefix and not norm_path.startswith(norm_prefix):
                 continue
             sid = str(s.get("sessionId"))
             try:

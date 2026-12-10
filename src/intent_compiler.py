@@ -22,14 +22,29 @@ from llm_client import (
     LLMError,
     api_key,
     compile_intent_llm,
+    provider_name,
     write_evidence,
 )
 from netlist_diff import build_net_map
 
-EVIDENCE_PATH = Path(__file__).resolve().parents[1] / "evidence" / "llm_call.json"
+EVIDENCE_DIR = Path(__file__).resolve().parents[1] / "evidence"
+EVIDENCE_PATH = EVIDENCE_DIR / "llm_call.json"
 # canonical 证据 = "真正驱动已验收改版的那一通 LLM 调用"；
 # 离线兜底/测试调用写入 sidecar，避免把成功留证覆盖成 fallback。
-FALLBACK_EVIDENCE_PATH = EVIDENCE_PATH.parent / "llm_call_fallback.json"
+FALLBACK_EVIDENCE_PATH = EVIDENCE_DIR / "llm_call_fallback.json"
+
+
+def provider_evidence_path(path: str | Path) -> Path:
+    """多模型时按 provider 分文件，避免互相覆盖 canonical 证据。
+
+    DeepSeek 仍写 llm_call.json（保持历史留证与向后兼容）；
+    其他厂商写 llm_call_<provider>.json。
+    """
+    p = Path(path)
+    name = provider_name()
+    if name == "deepseek" or p.name != EVIDENCE_PATH.name:
+        return p  # canonical 或测试隔离路径：不改写
+    return p.with_name("llm_call_%s.json" % name)
 
 
 def _canonical_has_success() -> bool:
@@ -150,26 +165,31 @@ def compile_intent(text: str, netlist: dict[str, Any] | None = None,
     target = Path(evidence_path) if evidence_path is not None else EVIDENCE_PATH
     enabled = os.environ.get("LLM_ENABLED", "1") != "0"
 
+    evidence_target = provider_evidence_path(target)
     if enabled and api_key():
         try:
             compiled, evidence = compile_intent_llm(text, net_map)
-            write_evidence(target, evidence)
+            write_evidence(evidence_target, evidence)
             return compiled
         except Exception as exc:  # noqa: BLE001
             reason = "%s: %s" % (type(exc).__name__, str(exc)[:200])
     elif not enabled:
         reason = "LLM_ENABLED=0"
     else:
-        reason = "DEEPSEEK_API_KEY not set"
+        from llm_client import provider_config
+
+        reason = "%s not set" % provider_config()["key_env"]
 
     compiled = compile_intent_rule(text, netlist=netlist)
     compiled.update({"source": "fallback", "fallback_reason": reason})
+    from llm_client import provider_config
+
+    cfg = provider_config()
     fallback_evidence = {
-        "provider": "deepseek",
-        "model": os.environ.get("DEEPSEEK_MODEL") or "deepseek-flash",
+        "provider": cfg["name"],
+        "model": cfg["model"],
         "api_version": "openai-compatible-chat-completions",
-        "endpoint": os.environ.get("DEEPSEEK_API_URL")
-        or "https://api.deepseek.com/chat/completions",
+        "endpoint": cfg["url"],
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "success": False,
         "mode": "fallback",
@@ -181,9 +201,16 @@ def compile_intent(text: str, netlist: dict[str, Any] | None = None,
         "compiled": compiled,
         "context_summary": None,
     }
-    if target == EVIDENCE_PATH and _canonical_has_success():
+    if evidence_target == EVIDENCE_PATH and _canonical_has_success():
         # 真实调用留证只在"首次或真实重跑"时产生；无 key 的测试不能把它冲掉。
         write_evidence(FALLBACK_EVIDENCE_PATH, fallback_evidence)
+    elif evidence_target == EVIDENCE_PATH:
+        write_evidence(EVIDENCE_PATH, fallback_evidence)
+    elif evidence_target.name.startswith("llm_call_") and evidence_target.parent == EVIDENCE_DIR:
+        # 非 DeepSeek 的 fallback 写自己的 sidecar，不碰 canonical。
+        write_evidence(evidence_target.with_name(
+            evidence_target.stem + "_fallback.json"
+        ), fallback_evidence)
     else:
         write_evidence(target, fallback_evidence)
     return compiled

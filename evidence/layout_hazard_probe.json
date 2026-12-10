@@ -3,10 +3,10 @@
   "kind": "safety_probe",
   "purpose": "bare component move must be rejected by the guard",
   "clientVersion": "4.1.100.53085c8e",
-  "sessionId": "dae7e3f7-ccd3-4bfe-a0c6-32e48d9295b1",
+  "sessionId": "fec129f5-55b6-4318-a142-2037493a92a7",
   "workspaceReset": {
     "pristine": "<PRISTINE>",
-    "workspace": "<REPO>\\.work\\runs\\hazard-probe-3073942\\esp32-s31"
+    "workspace": "<REPO>\\.work\\runs\\hazard-probe-1859583\\esp32-s31"
   },
   "hazard_ref": "U2",
   "dx": 200,
