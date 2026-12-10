@@ -1,0 +1,32 @@
+{
+  "stub": {
+    "isolated_networks": {},
+    "passed": true
+  },
+  "readback": {
+    "before_hash": "08b41d9360e9d3cb2f36f4ac995e2aad8a68c62c59c3f336d3e6dd4b5081322f",
+    "after_write_hash": "08b41d9360e9d3cb2f36f4ac995e2aad8a68c62c59c3f336d3e6dd4b5081322f",
+    "readback_hash": "08b41d9360e9d3cb2f36f4ac995e2aad8a68c62c59c3f336d3e6dd4b5081322f",
+    "passed": true
+  },
+  "assertions": [
+    {
+      "type": "scope_only",
+      "ok": null,
+      "rule": "仅聚拢 scope_refs 中列出的 I2C 相关器件，其它元件的位置保持不变。"
+    },
+    {
+      "type": "net_unchanged",
+      "ok": true,
+      "rule": "AUD_SCL、AUD_SDA、CAM_SCL、CAM_SDA、IMU_SCL、IMU_SDA、PORT_SCL、PORT_SDA、TP_SCL、TP_SDA 的成员集合及连接关系保持不变。"
+    },
+    {
+      "type": "netlist_equivalent",
+      "ok": true,
+      "rule": "仅调整器件布局，改版前后的全部网络成员集合及网表连接关系保持等价。"
+    }
+  ],
+  "assertions_ok": true,
+  "can_save": true,
+  "passed": true
+}

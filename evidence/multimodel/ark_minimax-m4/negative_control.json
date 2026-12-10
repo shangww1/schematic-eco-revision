@@ -1,0 +1,198 @@
+{
+  "status": "PASS",
+  "purpose": "prove the diff pipeline is not a tautology on real CLI data",
+  "mutated_ref": "U7",
+  "probe_ref": "U7_PROBE",
+  "diff": {
+    "equivalent": false,
+    "changes": [
+      {
+        "type": "member_change",
+        "details": [
+          {
+            "net": "$4N231",
+            "lost": [
+              [
+                "U7",
+                "4",
+                "4"
+              ]
+            ],
+            "gained": [
+              [
+                "U7_PROBE",
+                "4",
+                "4"
+              ]
+            ]
+          },
+          {
+            "net": "$4N232",
+            "lost": [
+              [
+                "U7",
+                "5",
+                "5"
+              ]
+            ],
+            "gained": [
+              [
+                "U7_PROBE",
+                "5",
+                "5"
+              ]
+            ]
+          },
+          {
+            "net": "GND",
+            "lost": [
+              [
+                "U7",
+                "3",
+                "3"
+              ],
+              [
+                "U7",
+                "6",
+                "6"
+              ],
+              [
+                "U7",
+                "7",
+                "7"
+              ]
+            ],
+            "gained": [
+              [
+                "U7_PROBE",
+                "3",
+                "3"
+              ],
+              [
+                "U7_PROBE",
+                "6",
+                "6"
+              ],
+              [
+                "U7_PROBE",
+                "7",
+                "7"
+              ]
+            ]
+          },
+          {
+            "net": "GPIO42",
+            "lost": [
+              [
+                "U7",
+                "1",
+                "1"
+              ]
+            ],
+            "gained": [
+              [
+                "U7_PROBE",
+                "1",
+                "1"
+              ]
+            ]
+          },
+          {
+            "net": "GPIO43",
+            "lost": [
+              [
+                "U7",
+                "2",
+                "2"
+              ]
+            ],
+            "gained": [
+              [
+                "U7_PROBE",
+                "2",
+                "2"
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "net_count_before": 176,
+    "net_count_after": 176,
+    "endpoint_count_before": 759,
+    "endpoint_count_after": 759
+  },
+  "can_save": false,
+  "stub": {
+    "isolated_networks": {
+      "GND": {
+        "lost": [
+          [
+            "U7",
+            "3",
+            "3"
+          ],
+          [
+            "U7",
+            "6",
+            "6"
+          ],
+          [
+            "U7",
+            "7",
+            "7"
+          ]
+        ],
+        "before_count": 165,
+        "after_count": 165
+      },
+      "GPIO42": {
+        "lost": [
+          [
+            "U7",
+            "1",
+            "1"
+          ]
+        ],
+        "before_count": 3,
+        "after_count": 3
+      },
+      "GPIO43": {
+        "lost": [
+          [
+            "U7",
+            "2",
+            "2"
+          ]
+        ],
+        "before_count": 3,
+        "after_count": 3
+      },
+      "$4N231": {
+        "lost": [
+          [
+            "U7",
+            "4",
+            "4"
+          ]
+        ],
+        "before_count": 3,
+        "after_count": 3
+      },
+      "$4N232": {
+        "lost": [
+          [
+            "U7",
+            "5",
+            "5"
+          ]
+        ],
+        "before_count": 3,
+        "after_count": 3
+      }
+    },
+    "passed": false
+  },
+  "stub_failure_expected": true,
+  "conclusion": "diff CAN be non-zero on real CLI data; circular reasoning broken"
+}

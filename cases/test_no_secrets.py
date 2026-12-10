@@ -1,0 +1,86 @@
+# -*- coding: utf-8 -*-
+"""去敏感性硬门：仓库任何位置都不得出现真实密钥。
+
+与 `cases/test_llm_client.py::test_no_secret_leak` 的分工：
+- 那个是历史用例，只扫 `evidence/`；
+- 本文件调用 `scripts/check_no_secrets.py` 扫**全工作区 + 已跟踪文件**，
+  覆盖"README/src 里误贴 key"这类原来检不出的缺口。
+
+检测能力由 `scripts/check_no_secrets.py` 保证（精确 key + 片段 + 格式正则 + 熵兜底），
+因此这里不做任何正则重复实现，避免两处规则漂移。
+"""
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "src"))
+
+import check_no_secrets as scanner  # noqa: E402
+
+
+def _scan(scope: str):
+    files = {"worktree": scanner.iter_worktree, "tracked": scanner.iter_tracked,
+             "evidence": scanner.iter_evidence}[scope]()
+    real_keys = scanner.load_real_keys()
+    hits = []
+    for p in files:
+        if not p.is_file() or p.suffix.lower() in scanner.SKIP_SUFFIX:
+            continue
+        try:
+            text = p.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        try:
+            rel = str(p.relative_to(ROOT))
+        except ValueError:
+            rel = str(p)
+        hits.extend(scanner.scan_text(text, real_keys=real_keys, path_hint=rel))
+    return hits
+
+
+@pytest.mark.parametrize("scope", ["worktree", "tracked", "evidence"])
+def test_no_secret_anywhere(scope):
+    """工作区 / 已跟踪 / 证据目录三面都不得有真实密钥。"""
+    hits = _scan(scope)
+    # 只报位置与规则名，不回显命中内容
+    assert hits == [], "secret leak (scope=%s): %s" % (
+        scope, [("%s:%s" % (w, n), r) for w, n, r in hits[:10]])
+
+
+def _fake_keys():
+    """运行时拼装假密钥，避免测试文件自身被扫描器命中（自检自抓）。"""
+    hex32 = "9f3a" * 8
+    return [("glm", hex32 + "." + "Q" * 16),
+            ("mm", "v" + "e-" + "Z" * 22),
+            ("kimi", "s" + "k-" + "m" * 24)]
+
+
+def test_scanner_detects_known_formats():
+    """反向自检：扫描器必须能认出三种已知的密钥形态。
+
+    用运行时拼装的假 key 验证，不涉及任何真实凭据。
+    """
+    fake = _fake_keys()
+    text = "\n".join([
+        'apiKey = "%s"' % fake[0][1],
+        "token: %s" % fake[1][1],
+        fake[2][1],
+    ])
+    rules = {r for _, _, r in scanner.scan_text(text, real_keys=fake, path_hint="<self-test>")}
+    assert "exact:glm" in rules, rules
+    assert "exact:mm" in rules, rules
+    assert "exact:kimi" in rules, rules
+
+
+def test_scanner_ignores_sha256_and_identifiers():
+    """不得把 sha256 与代码标识符误报成密钥（否则硬门会被关掉）。"""
+    fake = [("x", "7c1d" * 8 + "." + "R" * 16)]
+    text = "\n".join([
+        'sha256 = "' + "0" * 64 + '"',
+        "测试覆盖 test_provider_presets_and_generic_override 环境变量真实 key 值",
+        "TOKEN_BUDGET_DEFAULT_LIMIT = 8000  # api key budget",
+    ])
+    assert scanner.scan_text(text, real_keys=fake, path_hint="<self-test>") == []

@@ -6,6 +6,10 @@ __pycache__/
 
 # 运行环境与密钥
 .env
+.env.*
+*.key
+*.pem
+models.json
 venv/
 .venv/
 

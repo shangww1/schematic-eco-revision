@@ -158,11 +158,15 @@ def run_real_revision(
     ref_layout: str = "LCD1",
     pristine_dir: str | Path | None = None,
     evidence_dir: str | Path | None = None,
+    llm_evidence_path: str | Path | None = None,
 ) -> dict[str, Any]:
     """真实 CLI 闭环编排。before/after 网表全部来自磁盘上的真实工程。
 
     pristine_dir 给出时，先在打开工程前把工作副本重置为只读母本，
     否则历史运行遗留的改动会污染 "before"（会让 diff=0 变成在已损坏工程上自证）。
+
+    llm_evidence_path 缺省为 None → compile_intent 走 canonical EVIDENCE_PATH，
+    现有 DeepSeek 闭环行为完全不变；多模型实测时传入子目录路径做隔离。
     """
     from netlist_diff import canonical_hash, diff_nets, load_real_netlist
     from orthogonal_check import (
@@ -216,7 +220,8 @@ def run_real_revision(
         )
 
         # 2) LLM-first 意图编译 + 运行时断言
-        intent = compile_intent(intent_text, netlist=before_netlist)
+        intent = compile_intent(intent_text, netlist=before_netlist,
+                                evidence_path=llm_evidence_path)
         assert_intent_guards(intent, before_map)
         mut_ref = pick_designator(intent, before_map, preferred=ref_mutate)
         # 布局载波不能从"有电气引脚的 scope 元件"里挑：EasyEDA 靠坐标重合连通，

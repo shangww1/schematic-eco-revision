@@ -1,0 +1,32 @@
+{
+  "stub": {
+    "isolated_networks": {},
+    "passed": true
+  },
+  "readback": {
+    "before_hash": "08b41d9360e9d3cb2f36f4ac995e2aad8a68c62c59c3f336d3e6dd4b5081322f",
+    "after_write_hash": "08b41d9360e9d3cb2f36f4ac995e2aad8a68c62c59c3f336d3e6dd4b5081322f",
+    "readback_hash": "08b41d9360e9d3cb2f36f4ac995e2aad8a68c62c59c3f336d3e6dd4b5081322f",
+    "passed": true
+  },
+  "assertions": [
+    {
+      "type": "netlist_equivalent",
+      "ok": true,
+      "rule": "改版前后网表完全等价，仅调整布局，不新增、删除或改接任何连接"
+    },
+    {
+      "type": "scope_only",
+      "ok": null,
+      "rule": "仅允许移动 scope_refs 中的 I2C 相关器件（Q1-Q5、R18、R19、J2、J3、U6、U8、D9、D10），其余器件位置保持不变"
+    },
+    {
+      "type": "net_unchanged",
+      "ok": true,
+      "rule": "所有网络（含 AUD/CAM/IMU/PORT/TP 的 SCL/SDA 总线）的成员集合在改版前后保持不变"
+    }
+  ],
+  "assertions_ok": true,
+  "can_save": true,
+  "passed": true
+}

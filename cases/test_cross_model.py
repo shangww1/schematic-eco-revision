@@ -32,7 +32,12 @@ def test_case7_cross_model_template():
         assert "equivalent" in report, "equivalence_report must declare equivalent"
 
     # 2. 生成多模型记录模板
+    # 只在文件不存在时写：实测结果由验证者手工填入后，
+    # 跑一次 pytest 不得把真实记录冲回模板（曾真实踩过）。
     out = ROOT / "evidence" / "cross_model.md"
+    if out.exists():
+        assert out.read_text(encoding="utf-8").strip(), "cross_model.md must not be empty"
+        return
     out.write_text(
         """# 多模型验证记录
 

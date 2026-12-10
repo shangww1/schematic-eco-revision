@@ -19,10 +19,28 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "scripts"))
 
 import project_paths  # noqa: E402
 
 REAL = os.environ.get("RUN_REAL_CLI") == "1"
+
+
+def _deepseek_key() -> str:
+    """canonical 闭环由 DeepSeek 驱动：key 从环境变量取，取不到则从 models.json 兜底。
+
+    没有 key 时闭环只能走 fallback，而本测试断言 intentSource=="llm"，
+    因此必须在用例级 skip（记 BLOCKED），而不是让它失败成"代码回归"。
+    """
+    key = os.environ.get("DEEPSEEK_API_KEY")
+    if key:
+        return key
+    try:
+        import load_models_env as loader
+
+        return str(loader.find_entry(loader.load_config(), "deepseek-flash").get("apiKey") or "")
+    except Exception:  # noqa: BLE001 - 无配置即视为不可用
+        return ""
 
 
 def _bridge():
@@ -39,7 +57,11 @@ def _targets(name: str):
 
 
 @pytest.mark.skipif(not REAL, reason="RUN_REAL_CLI not set")
-def test_real_cli_closed_loop():
+def test_real_cli_closed_loop(monkeypatch):
+    key = _deepseek_key()
+    if not key:
+        pytest.skip("DEEPSEEK_API_KEY unavailable (canonical loop needs a real LLM)")
+    monkeypatch.setenv("DEEPSEEK_API_KEY", key)
     pristine, project = _targets("closed-loop")
     if not pristine.is_dir():
         pytest.skip("pristine .eprj3 source missing")

@@ -2,7 +2,6 @@
 """LLM 入核心链路测试：契约校验、无 key 兜底、密钥泄漏扫描、真实调用 gated。"""
 import json
 import os
-import re
 import sys
 from pathlib import Path
 
@@ -21,17 +20,29 @@ from llm_client import (  # noqa: E402
 from netlist_diff import build_net_map  # noqa: E402
 
 BASE = ROOT / "fixtures" / "baseline"
-SECRET = re.compile(r"sk-[A-Za-z0-9_-]{16,}")
 
 
 def test_no_secret_leak():
-    """证据与日志中绝不允许出现 API key。"""
+    """证据与日志中绝不允许出现 API key。
+
+    复用 `scripts/check_no_secrets.py` 的四层检测（精确 key / 片段 / 格式正则 / 熵兜底），
+    不在这里重复实现规则，避免两处漂移。
+    全工作区级别的硬门见 `cases/test_no_secrets.py`。
+    """
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import check_no_secrets as scanner
+
+    real_keys = scanner.load_real_keys()
     hits = []
     for path in list((ROOT / "evidence").rglob("*.json")) + list((ROOT / "evidence").rglob("*.log")):
         text = path.read_text(encoding="utf-8", errors="replace")
-        if SECRET.search(text):
-            hits.append(str(path.relative_to(ROOT)))
-    assert hits == [], "secret leaked in: " + repr(hits)
+        for _, line, rule in scanner.scan_text(text, real_keys=real_keys,
+                                               path_hint=str(path.relative_to(ROOT))):
+            hits.append("%s:%s" % (path.relative_to(ROOT), line))
+            break
+        else:
+            continue
+    assert hits == [], "secret leaked in: " + repr(hits[:10])
 
 
 def test_validate_contract_rejects_invented_nets():
@@ -137,12 +148,13 @@ def test_real_deepseek_call(monkeypatch, tmp_path):
 
 
 @pytest.mark.skipif(os.environ.get("RUN_REAL_LLM") != "1", reason="RUN_REAL_LLM not set")
-@pytest.mark.skipif(not os.environ.get("LLM_API_KEY"), reason="LLM_API_KEY not set (second provider)")
+@pytest.mark.skipif(not (os.environ.get("LLM_API_KEY") or os.environ.get("ARK_API_KEY")),
+                    reason="LLM_API_KEY / ARK_API_KEY not set (second provider)")
 def test_real_llm_second_provider(monkeypatch, tmp_path):
-    """第二家模型真实冒烟：用通用 LLM_* 配置，证据写临时路径。
+    """第二家模型真实冒烟：证据写临时路径，不碰 canonical。
 
     运行示例：
-      LLM_PROVIDER=qwen LLM_API_KEY=... LLM_BASE_URL=... LLM_MODEL=qwen-plus \\
+      LLM_PROVIDER=ark ARK_API_KEY=... ARK_MODEL=doubao-seed-2.1-pro \\
       RUN_REAL_LLM=1 pytest cases/test_llm_client.py::test_real_llm_second_provider -q
     """
     netlist = json.loads((BASE / "netlist.json").read_text(encoding="utf-8"))
@@ -151,10 +163,13 @@ def test_real_llm_second_provider(monkeypatch, tmp_path):
         "把 I2C 相关器件聚拢，其它别动", netlist=netlist, evidence_path=target
     )
     assert compiled["source"] == "llm", compiled.get("fallback_reason")
+    # 显式隔离路径必须原样写回（回归：旧实现会把它改写成 llm_call_<provider>.json）。
+    assert target.exists(), "explicit evidence_path must not be rewritten"
     ev = json.loads(target.read_text(encoding="utf-8"))
     assert ev["mode"] == "llm" and ev["success"] is True
     assert ev["response_raw"], "second provider must return raw response"
     assert ev["provider"] != "deepseek", "this test targets a second provider"
+    assert ev["model"], "evidence must record the model id actually used"
 
 
 def test_provider_presets_and_generic_override(monkeypatch):
@@ -162,19 +177,45 @@ def test_provider_presets_and_generic_override(monkeypatch):
     from llm_client import provider_config
     from intent_compiler import provider_evidence_path
 
-    for k in ("LLM_PROVIDER", "LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL"):
+    for k in ("LLM_PROVIDER", "LLM_API_KEY", "LLM_BASE_URL", "LLM_MODEL",
+              "ARK_API_KEY", "ARK_BASE_URL", "ARK_MODEL"):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setenv("LLM_PROVIDER", "ark")
     monkeypatch.setenv("ARK_API_KEY", "test-key-placeholder")
+    monkeypatch.setenv("ARK_MODEL", "doubao-seed-2.1-pro")
     cfg = provider_config()
     assert cfg["name"] == "ark"
     assert cfg["key"] == "test-key-placeholder"
     assert "volces.com" in cfg["url"]
+    assert cfg["model"] == "doubao-seed-2.1-pro"
 
+    # Code Plan 控制台给的是 base URL，必须被补成完整 endpoint。
+    monkeypatch.setenv("ARK_BASE_URL", "https://ark.cn-beijing.volces.com/api/plan/v3")
+    assert provider_config()["url"] == (
+        "https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions"
+    )
+    # 已带尾缀时保持幂等。
+    monkeypatch.setenv("ARK_BASE_URL",
+                       "https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions")
+    assert provider_config()["url"] == (
+        "https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions"
+    )
+
+    # 通用 LLM_BASE_URL 原样透传，不做补尾（用户给什么就用什么）。
     monkeypatch.setenv("LLM_BASE_URL", "https://example.com/v1/chat/completions")
     assert provider_config()["url"] == "https://example.com/v1/chat/completions"
+    monkeypatch.delenv("LLM_BASE_URL", raising=False)
 
+    canonical = intent_compiler._CANONICAL_EVIDENCE_PATH
     monkeypatch.setenv("LLM_PROVIDER", "deepseek")
-    assert provider_evidence_path(ROOT / "evidence" / "llm_call.json").name == "llm_call.json"
+    assert provider_evidence_path(canonical) == canonical
+
     monkeypatch.setenv("LLM_PROVIDER", "ark")
-    assert provider_evidence_path(ROOT / "evidence" / "llm_call.json").name == "llm_call_ark.json"
+    ark_path = provider_evidence_path(canonical)
+    assert ark_path.parent.parent == intent_compiler.MULTIMODEL_DIR
+    assert ark_path.parent.name == "ark_doubao-seed-2.1-pro"
+    assert ark_path.name == "llm_call.json"
+
+    # 非 canonical 的显式隔离路径一律原样返回。
+    isolated = ROOT / "somewhere" / "llm_call.json"
+    assert provider_evidence_path(isolated) == isolated

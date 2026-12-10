@@ -1,0 +1,32 @@
+{
+  "stub": {
+    "isolated_networks": {},
+    "passed": true
+  },
+  "readback": {
+    "before_hash": "08b41d9360e9d3cb2f36f4ac995e2aad8a68c62c59c3f336d3e6dd4b5081322f",
+    "after_write_hash": "08b41d9360e9d3cb2f36f4ac995e2aad8a68c62c59c3f336d3e6dd4b5081322f",
+    "readback_hash": "08b41d9360e9d3cb2f36f4ac995e2aad8a68c62c59c3f336d3e6dd4b5081322f",
+    "passed": true
+  },
+  "assertions": [
+    {
+      "type": "scope_only",
+      "ok": null,
+      "rule": "仅允许移动 scope_refs 内的 I2C 相关器件，其他位号保持原位"
+    },
+    {
+      "type": "net_unchanged",
+      "ok": true,
+      "rule": "locked_nets 中全部网络的成员集合保持不变"
+    },
+    {
+      "type": "netlist_equivalent",
+      "ok": true,
+      "rule": "聚拢前后网表与所有连接关系完全等价"
+    }
+  ],
+  "assertions_ok": true,
+  "can_save": true,
+  "passed": true
+}

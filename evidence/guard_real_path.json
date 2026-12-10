@@ -13,17 +13,17 @@
     {
       "type": "netlist_equivalent",
       "ok": true,
-      "rule": "仅调整元件摆放位置，网表连接关系与各网络成员集合完全不变"
+      "rule": "仅调整布局，移动前后网表连接关系与所有网络成员集合保持不变"
     },
     {
       "type": "scope_only",
       "ok": null,
-      "rule": "只允许移动 scope_refs 中的 I2C 相关器件，其余位号位置保持不变"
+      "rule": "只移动 I2C 相关器件，其它器件不移动"
     },
     {
       "type": "net_unchanged",
       "ok": true,
-      "rule": "SCL/SDA 等全部网络在改版前后成员集合保持一致，不新增或删除端点"
+      "rule": "I2C 网络 AUD_SCL/AUD_SDA/CAM_SCL/CAM_SDA/IMU_SCL/IMU_SDA/PORT_SCL/PORT_SDA/TP_SCL/TP_SDA 连接不变"
     }
   ],
   "assertions_ok": true,

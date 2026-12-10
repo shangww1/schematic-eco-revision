@@ -23,7 +23,8 @@
 7. **落盘以磁盘指纹为准**：headless `save()` 可能假成功。只有 `preSaveManifest` 与
    `postSaveManifest` 的 sha256 不同，才允许 `verdict=COMMIT`；否则只能是 `IN-MEMORY-ONLY`。
 8. **离线夹具只用于单元测试**：不得作为真实 EDA 联调证据。
-9. **密钥只进环境变量**：`DEEPSEEK_API_KEY` 绝不写入项目文件或证据。
+9. **密钥只进环境变量**：`DEEPSEEK_API_KEY` / `KIMI_API_KEY` / `ZHIPU_API_KEY` / `MINIMAX_API_KEY` 等绝不写入项目文件或证据。
+10. **不依赖先进模型能力**：本项目面向通用模型，禁止要求结构化输出、reasoning_effort 调档、tool calling 等只有顶尖模型才有的能力；参数不兼容时走 `chat()` 的自动降级阶梯（上限 4 步，记入证据 `adaptations`）。
 
 ## 工作流（真实 CLI）
 
@@ -31,7 +32,7 @@
 1. `DOCTOR` → 检查 bridge 连接与版本（要求 v4.1.70+）。
 2. `OPEN` → `lceda-pro open --path <.eprj3 索引> --headless true` 取 sessionId。
 3. `EXPORT_BEFORE` → `invoke --code-file scripts/export_netlist.js`（逐页打开并等待就绪，`getNetlistFile('eco_probe','JLCEDA')`）。
-4. `COMPILE_INTENT` → `compile_intent()` LLM-first（DeepSeek）+ 契约校验 + 确定性兜底；运行时断言 locked_nets/scope_refs 均来自真实网表。
+4. `COMPILE_INTENT` → `compile_intent()` LLM-first（OpenAI 兼容，provider 可切换：DeepSeek / 火山方舟 / 通义 / Kimi / 智谱，或任意兼容端点）+ 契约校验 + 确定性兜底；运行时断言 locked_nets/scope_refs 均来自真实网表。
 5. `NEGATIVE_CONTROL` → `scripts/mutate_designator.js` 真实改位号 → 导出 → 必须 diff≠0 且 can_save=False → 回退 → diff=0。
 6. `APPLY` → `scripts/mutate_layout.js` 做安全布局改动（默认 LCD1；有引脚元件仅作危险探针）→ 导出 → diff=0 + stub 通过。
 7. `SAVE_AND_VERIFY` → `scripts/save_and_probe.js` + 磁盘指纹比对（`evidence/disk_persistence.json`）→ 再导出读回 → readback 哈希一致。
@@ -54,12 +55,23 @@ export LCEDA_PRO_EXE="C:/eda/lceda-pro-4.1.100/lceda-pro.exe"
 export EPRJ3_PRISTINE_DIR="/path/to/examples/esp32-s31"
 export EPRJ3_WORKSPACE="$PWD/.work/eprj3/esp32-s31"
 export DEEPSEEK_API_KEY="..."          # 只从环境变量读取
+# 或切换 provider：LLM_PROVIDER=kimi|zhipu|minimax|ark + 对应 *_API_KEY/*_MODEL
+# 或从 models.json 注入：python scripts/load_models_env.py --provider glm-5.3 -- pytest cases/ -q
 RUN_REAL_CLI=1 RUN_REAL_LLM=1 pytest cases/ -q
+
+# 多模型实测（每个 model id 独立工作副本 + 独立证据目录）
+RUN_REAL_CLI=1 RUN_REAL_LLM=1 pytest cases/test_multi_model_loop.py -q      # 聚合网关
+RUN_REAL_CLI=1 RUN_REAL_LLM=1 pytest cases/test_official_providers.py -k real_cli -q  # 官方网关直连
+
+# 密钥泄漏硬门
+pytest cases/test_no_secrets.py -q
 ```
 真实门未启用时 skip 记 BLOCKED，不得用离线结果冒充。
 
 ## 已知限制
 
-- Mode B（ECO）本轮未实现；多模型仅 DeepSeek 实测。
+- Mode B（ECO）本轮未实现。
+- 多模型：8 个 model id 已完成真实闭环 —— 4 家厂商官方网关直连（DeepSeek / Kimi / 智谱 / MiniMax）+ 方舟聚合网关 4 个 model id。口径：按独立厂商官方网关计 4、按 model id 计 8，聚合网关 model id 不与厂商网关混算。逐条记录见 `evidence/cross_model.md`。
+- 刻意选用非最先进型号：验证目标是"通用模型能否被护栏接住"，不依赖先进能力。
 - 示例工程自带 DRC/结构基线问题，门禁口径为"不得新增错误"。
 - 需嘉立创 EDA 专业版 v4.1.70+ 做真实联调；本机实测 4.1.100.53085c8e。

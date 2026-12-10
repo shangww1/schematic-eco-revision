@@ -27,7 +27,16 @@ pip install pytest jsonschema httpx
 ```bash
 export LCEDA_PRO_EXE="/path/to/lceda-pro.exe"
 export EPRJ3_PRISTINE_DIR="/path/to/examples/esp32-s31"   # 只读母本
+
+# 模型 provider：任选一家（默认 DeepSeek，向后兼容）
 export DEEPSEEK_API_KEY="..."                              # 只从环境变量读取
+# export LLM_PROVIDER=kimi    && export KIMI_API_KEY="..."    && export KIMI_MODEL="kimi-k3.1-pro"
+# export LLM_PROVIDER=zhipu   && export ZHIPU_API_KEY="..."   && export ZHIPU_MODEL="glm-5.3"
+# export LLM_PROVIDER=minimax && export MINIMAX_API_KEY="..." && export MINIMAX_MODEL="MiniMax-M3.1-Flash"
+# export LLM_PROVIDER=ark     && export ARK_API_KEY="..."     && export ARK_BASE_URL="https://ark.cn-beijing.volces.com/api/plan/v3"
+
+# 或从 WorkBuddy 的 models.json 注入（密钥不经 stdout）
+python scripts/load_models_env.py --provider kimi-k3.1-pro -- pytest cases/ -q
 ```
 
 注意：**没有顶层 `format` 子命令**，`format validate` 不存在；结构校验使用仓库内自带的 `scripts/validate.js --dir <工程目录> --json`（含 `scripts/lib/` 依赖，已随仓库分发）。
@@ -35,7 +44,7 @@ export DEEPSEEK_API_KEY="..."                              # 只从环境变量�
 
 ## 核心能力
 
-1. **意图编译**：LLM-first（DeepSeek，OpenAI 兼容 REST）+ 确定性规则兜底，产出锁定约束、scope、断言；结构化契约校验拒绝虚构位号/网络名。
+1. **意图编译**：LLM-first（OpenAI 兼容 REST，provider 可切换：DeepSeek / 火山方舟 / 通义 / Kimi / 智谱，或任意兼容端点）+ 确定性规则兜底，产出锁定约束、scope、断言；结构化契约校验拒绝虚构位号/网络名。
 2. **真实 CLI 闭环**：`doctor → open headless → invoke 导出网表 → 可逆负对照 → 回退 → 布局改动 → 保存 → 读回 → DRC/结构校验 → session close --destroy`。
 3. **反循环论证**：before/after 网表全部由真实 CLI 导出；负对照（真实改位号）必须使 diff≠0，证明 diff 不是"构造上恒为 0"。
 4. **护栏真实执行**：端点保持、写后读回、意图断言、落盘门禁在真实路径逐项执行并留证；危险布局改动被正确 ROLLBACK。
@@ -47,7 +56,10 @@ export DEEPSEEK_API_KEY="..."                              # 只从环境变量�
 |---|---|---|
 | 离线单元测试 | `pytest cases/ -q` | 验证逻辑正确性；**不构成真实 EDA 联调证据** |
 | 真实 CLI 闭环 | `RUN_REAL_CLI=1 pytest cases/test_cli_loop.py -q` | 需客户端；未设置则 skip |
-| 真实 LLM 调用 | `RUN_REAL_LLM=1 pytest cases/test_llm_client.py -q` | 需 `DEEPSEEK_API_KEY`；未设置则 skip |
+| 真实 LLM 调用 | `RUN_REAL_LLM=1 pytest cases/test_llm_client.py -q` | 需对应 provider 的 key 变量；未设置则 skip |
+| 多模型真实闭环（聚合网关） | `RUN_REAL_CLI=1 RUN_REAL_LLM=1 pytest cases/test_multi_model_loop.py -q` | 每个 model id 独立工作副本与独立证据目录 |
+| 多模型真实闭环（厂商官方网关） | `RUN_REAL_CLI=1 RUN_REAL_LLM=1 pytest cases/test_official_providers.py -k real_cli -q` | Kimi / 智谱 / MiniMax 直连 |
+| 密钥泄漏硬门 | `pytest cases/test_no_secrets.py -q` | 扫工作区 / 已跟踪 / 证据三面 |
 
 一键全跑（含真实门）：`RUN_REAL_CLI=1 RUN_REAL_LLM=1 pytest cases/ -q`
 
@@ -64,6 +76,7 @@ export DEEPSEEK_API_KEY="..."                              # 只从环境变量�
 | `evidence/layout_decision.json` | 布局载波选择依据（LLM scope 中有引脚元件被拒绝，改用 0 引脚图元） |
 | `evidence/llm_call.json` | DeepSeek 真实调用契约与响应留证（canonical，`mode=llm`） |
 | `evidence/llm_call_fallback.json` | fallback 诊断留证（sidecar，不覆盖 canonical） |
+| `evidence/multimodel/<provider>_<model>/` | 多模型实测证据，每个 model id 一套完整闭环（含 `llm_call.json`、`real_loop_report.json`、网表、负对照）。官方直连 3 家的网表与日志为 gzip，附 `MANIFEST.sha256.json` 可不解压核验 |
 
 ## 关键工程发现（真实 CLI 实测）
 
@@ -82,7 +95,8 @@ DRC/结构门禁采用**相对基线**口径：示例工程自带 `DIFFERENCEPAI
 skills/SKILL.md          Agent Skill 定义
 src/                     核心实现（netlist_diff / orthogonal_check / intent_compiler / llm_client / cli_bridge / schema_check / agent）
 scripts/                 invoke 脚本（导出网表 / 位号负对照 / 布局改动 / 保存核验 / DRC）
-cases/                   pytest 案例（含真实 CLI / 真实 LLM 门）
+                         工具脚本（load_models_env 注入配置 / check_no_secrets 脱敏检查 / pack|unpack_evidence 证据打包）
+cases/                   pytest 案例（含真实 CLI / 真实 LLM 门 / 密钥硬门）
 fixtures/                脱敏基线（仅单元测试）
 evidence/                运行证据（真实 CLI/LLM 与离线测试分层标注）
 ACCEPTANCE.md            逐项验收表
@@ -92,7 +106,11 @@ ACCEPTANCE.md            逐项验收表
 
 - Mode B（ECO）本轮未实现：schema 已设计，`test_eco_revision.py` / `evidence/eco/*.json` / G10–G12 为下一轮。
 - 离线测试基于历史快照验证逻辑，不能替代真实 EDA 联调。
-- 多模型尚未正式实测：仅 DeepSeek（`deepseek-flash`）做了真实调用留证，不代表多厂商验证完成。
+- 多模型：本轮已实测 **8 个 model id** 的完整真实闭环 —— **4 家厂商官方网关直连**（DeepSeek `deepseek-flash`、Kimi `kimi-k3.1-pro`、智谱 `glm-5.3`、MiniMax `MiniMax-M3.1-Flash`）+ **火山方舟聚合网关** 4 个 model id（`doubao-seed-2.1-pro` / `glm-5.4` / `kimi-k3.1-pro` / `minimax-m4`）。逐条记录见 `evidence/cross_model.md`。
+  **口径**：按独立厂商官方网关计 **4**，按 model id 计 **8**；聚合网关的 model id 单独列示，不与厂商网关混算。
+- **刻意选用非最先进型号**：本项目看重普及性与兼容性，因此验证目标是"通用模型能否被护栏接住"，而非"最强模型能做什么"。设计上因此不强制结构化输出、不猜 `reasoning_effort`、不依赖 tool calling。
+- 各厂商参数差异是真实存在的，`chat()` 会**自动降级**（识别 400 后按阶梯退让，上限 4 步，全部记入证据 `adaptations`）：`kimi-k3.1-pro` 只接受 `temperature=1`；`MiniMax` 系不支持 `response_format=json_object`；智谱只给 base URL（需补 `/chat/completions`）。手动开关 `LLM_TEMPERATURE` / `LLM_NO_RESPONSE_FORMAT` 仍可强制覆盖，`LLM_ADAPTATIONS=0` 可关闭自动降级。
+- `onlyReasoning` 模型（思考不可关闭）存在截断风险：`chat()` 会读 `finish_reason`，`length` 时抛明确的 `truncated` 错误（区别于"返回的不是 JSON"），并可用 `LLM_MAX_TOKENS` / `LLM_TRUNCATION_RETRY=1` 兜底。
 - headless `save()` 返回 true 不等于落盘成功；目录式 `.eprj3` 的双向同步会在 mutate 阶段**提前**自动写盘，因此落盘判定以「postSave 与只读母本的 sha256 差异」为准（`evidence/disk_persistence.json`），不看 `save()` 布尔值，也不依赖可能为空的 preSave→postSave 窗口。
 - 扩展外部交互权限未启用时，`existsPathInFileSystem` 等文件系统探针会 `throw`；这不影响目录式工程的自动同步，也不作为落盘依据。
 - 工作副本必须每轮从母本重置（`workspace.reset_workspace`）。复用被污染的副本会让 "before" 失真，并使危险探针误报 `MISSED_HAZARD`。

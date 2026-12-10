@@ -13,7 +13,7 @@
 | G6 | 意图约束 | LLM 输出结构化契约；虚构网络/位号被拒；断言在真实路径执行 | `evidence/llm_call.json`、`evidence/guard_real_path.json` | 已验证（本轮） |
 | G7 | 端到端可编辑 | `validate.js` 与 DRC **不得新增错误**（基线问题如实记录，口径见下注） | `evidence/logs/cli_validate_structure*.json`、`evidence/logs/cli_drc*.json`、`evidence/real_loop_report.json` | 已验证（本轮） |
 | G8 | 可复现 | `pytest cases/ -q` 全绿（真实用例按 env gate 运行或 skip 记 BLOCKED） | `pytest -q` 输出 | 单元测试 |
-| G9 | 多模型 | ≥2 家模型驱动同一流程，全部通过案例 1–6 | `evidence/cross_model.md` | 未实测 |
+| G9 | 多模型 | ≥2 个 model id 驱动同一流程，全部通过案例 1–6 与真实闭环；含**厂商官方网关直连** | `evidence/cross_model.md`、`evidence/multimodel/*/real_loop_report.json` | 已验证（本轮，8 个 model id / 4 家官方网关） |
 | G10 | 受控电气变更（ECO） | 器件重选+引脚重映射，引脚电气属性匹配 100% | `evidence/eco/*.json` | 下一轮 |
 | G11 | ECO 记录逐项核验 | 实测网表 diff 与 ECO 计划变更一一对应 | `evidence/eco/*.json` | 下一轮 |
 | G12 | BOM 联动 | bom_delta 与元件变更一致 | `evidence/eco/*.json` | 下一轮 |
@@ -33,7 +33,12 @@
 3. 负对照门是硬门：真实改动必须使 diff≠0；若 diff 仍为 0，说明循环论证未破，禁止宣称 G1/G5。
 4. 危险布局探针必须被 ROLLBACK：本轮 U2 移动 200 单位后 79 个有线引脚只剩 4 个、176 网降到 173 网，证明护栏能识别"元件脱离导线"的真实电气破坏。
 5. DRC/结构门禁采用相对基线口径：示例工程自带 `DIFFERENCEPAIRINPAIR`（1 条）与结构告警（逐条 1106 / 去重 726），只拦新增错误，不谎称绝对零错误。
-6. 多模型验证使用同一版本与同一组测试样例，只统计实测通过厂商；当前仅 DeepSeek（`deepseek-flash`）实测，G9 不得标"已验证"。
-7. 密钥只经环境变量 `DEEPSEEK_API_KEY` 注入，证据文件字段白名单脱敏，`test_no_secret_leak` 扫描 0 命中。
+6. 多模型验证使用**同一作品版本、同一组测试样例、同一条意图**（"把 I2C 相关器件聚拢，其它别动"），每个 model id 跑一次完整真实 CLI 闭环，通过标准为：`status=PASS`、`verdict=COMMIT`、`intentSource=llm`、`layoutDiff.equivalent=true`、负对照 `equivalent=false`、`diskEvidence.persisted=true`。
+   本轮实测 **8 个 model id**，分两类接入：
+   - **4 家厂商官方网关直连**：DeepSeek `deepseek-flash`、Kimi `kimi-k3.1-pro`、智谱 `glm-5.3`、MiniMax `MiniMax-M3.1-Flash`；
+   - **1 个聚合网关**（火山方舟 Code Plan）下的 4 个 model id：`doubao-seed-2.1-pro` / `glm-5.4` / `kimi-k3.1-pro` / `minimax-m4`。
+   **口径**：按独立厂商官方网关计 **4**，按 model id 计 **8**。聚合网关的 4 个 model id 单独列示，不与之混算。逐条实测记录见 `evidence/cross_model.md`。
+7. 密钥只经环境变量注入（`DEEPSEEK_API_KEY` / `KIMI_API_KEY` / `ZHIPU_API_KEY` / `MINIMAX_API_KEY` / `ARK_API_KEY` 等），证据文件字段白名单脱敏。
+   `scripts/check_no_secrets.py` 提供四层检测（精确 key / 滑段 / 格式正则含 `ve-` 与 `id.secret` / 高熵兜底），覆盖 worktree、tracked、history、evidence、stdin 五个扫描面；`cases/test_no_secrets.py` 作为硬门，0 命中。
 8. 落盘结论以 `disk_persistence.json` 的 sha256 差异为准；`save()` 返回值与 `probeError` 均不作为依据。
 

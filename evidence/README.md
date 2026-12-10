@@ -37,8 +37,14 @@ before / afterLayout / readback 三组数字，并附 `workspaceReset` 溯源。
 
 `llm_call.json` 是 **canonical 证据**：只记录真正驱动已验收改版的那一通 DeepSeek 调用，
 `mode=llm`、`success=true`。字段白名单为
-`provider/model/api_version/endpoint/timestamp/success/mode/fallback_reason/latency_ms/usage/prompt/response_raw/compiled/context_summary`。
-**不含 `apiKey` / `Authorization`**。`cases/test_llm_client.py::test_no_secret_leak` 扫描全目录。
+`provider/model/api_version/endpoint/timestamp/success/mode/fallback_reason/latency_ms/usage/prompt/response_raw/compiled/context_summary/finish_reason/reasoning_chars/adaptations/derived_fields`。
+**不含 `apiKey` / `Authorization`**。
+
+脱敏检查由 `scripts/check_no_secrets.py` 负责，四层检出（精确 key / 滑段 / 格式正则含
+`ve-` 与 `id.secret` / 高熵兜底）、五个扫描面（worktree / tracked / history / evidence / stdin）。
+注意：厂商 key 格式不统一（Kimi 是 `sk-ms-`、MiniMax 是 `ve-`、智谱是 `id.secret`），
+只靠 `sk-` 正则会漏检，因此以"从配置读真实 key 做精确匹配"为主。
+`cases/test_no_secrets.py` 是硬门；`cases/test_llm_client.py::test_no_secret_leak` 复用同一套规则。
 
 `llm_call_fallback.json` 是 **sidecar 诊断证据**：离线测试、无 key 调用或真实调用失败时的
 fallback 记录。它不会覆盖 canonical 证据，以免把成功留证冲成 `mode=fallback`。
@@ -48,6 +54,38 @@ SDA/SCL 等意图点名网络被强制前置，不受字母序截断影响。模
 （WorkBuddy `models.json` 中的 DeepSeek-V4.1-Flash id）。
 因为该模型是推理模型，`max_tokens` 默认 8000：预算过小时 `reasoning_content` 会吃满额度、
 `content` 为空，契约无法解析，属于已知失败模式（见 sidecar）。
+
+### 2.1 多模型证据（`multimodel/`）
+
+`evidence/multimodel/<provider>_<model>/` 存放各模型的完整闭环证据，
+每个 model id 一套独立目录，互不覆盖：
+
+| 文件 | 说明 |
+|---|---|
+| `llm_call.json` | 该模型真实意图编译留证（`mode=llm`、`provider`、`model`、`adaptations`、`reasoning_chars`、`derived_fields`） |
+| `real_loop_report.json` | 该模型的真实闭环总报告 |
+| `netlist_*.json` | 该模型闭环各阶段真实网表（存档为 `.json.gz`，用 `unpack_evidence.py` 还原） |
+| `negative_control.json` / `guard_real_path.json` / `disk_persistence.json` | 负对照、护栏、落盘证据 |
+| `logs/cli_*.json` | 该模型闭环的 CLI 调用日志（独立 log_dir，避免日志名冲突；存档为 `.json.gz`） |
+| `MANIFEST.sha256.json` | 原始文件名 → 压缩包 / 原始 sha256 / 压缩前后字节 |
+
+**统一的证据形态（7 个目录一致）**：
+
+| 类别 | 形态 | 原因 |
+|---|---|---|
+| 结论性证据（`real_loop_report` / `negative_control` / `guard_real_path` / `disk_persistence` / `llm_call` / `layout_decision`） | 明文 JSON | 评审可直接打开核验 |
+| 大体积证据（`netlist_*.json` / `logs/cli_*.json`） | `.json.gz` + `MANIFEST.sha256.json` | 每套 5.6MB → 约 670KB（-88%） |
+
+压缩形态**不依赖解压即可核验**：`MANIFEST.sha256.json` 记录的是**压缩前内容**的 sha256。
+
+```bash
+python scripts/unpack_evidence.py --all --verify   # 还原并对照 sha256
+python scripts/pack_evidence.py --all              # 重新压缩（幂等）
+```
+
+**canonical 仍只有一份**：`evidence/llm_call.json` 始终是 DeepSeek 的那一通调用。
+多模型证据靠目录隔离，不会写入 canonical；`provider_evidence_path()` 的判据是
+「完整路径是否等于 canonical」，显式传入的隔离路径一律原样返回。
 
 ## 3. 离线单元测试产物（不构成真实 EDA 联调证据）
 

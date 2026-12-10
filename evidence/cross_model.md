@@ -1,15 +1,117 @@
 # 多模型验证记录
 
-> 验证规则：同一作品版本、同一组测试样例（`cases/` 下 1–6）；只统计**实测通过**的厂商，每家计一次。
-> 本文件是**模板**，除 DeepSeek 一行外均未实测，**不得据此宣称多模型兼容**。
+> 验证规则：同一作品版本、同一组测试样例（`cases/` 1–6 + 真实 CLI 闭环）、同一条意图
+> 「把 I2C 相关器件聚拢，其它别动」。只统计**实测通过**的 model id，本文件不含推测数据。
+>
+> **接入前提（用户明确）**：本项目刻意选用**非最先进**的通用型号，因为看重普及性与兼容性。
+> 因此验证目标不是"最强模型能做什么"，而是"**通用模型能不能被护栏接住**"。
 
-| 厂商 | 模型名称/版本 | 宿主 | 案例1-6通过 | 电气等价diff=0 | 意图编译 | 耗时 | 日志 |
+## 1. 实测结论
+
+### 1.1 厂商官方网关直连（4 家）
+
+| model id | 厂商 | 真实闭环 | 电气等价 | 意图编译 | 负对照 | 落盘 | LLM 耗时 | 证据目录 |
+|---|---|---|---|---|---|---|---|---|
+| `deepseek-flash` | DeepSeek | PASS / COMMIT（176 网 / 759 端） | ✅ | `mode=llm` | PASS | ✅ | 见 `latency_ms` | `evidence/llm_call.json`、`evidence/real_loop_report.json` |
+| `kimi-k3.1-pro` | 月之暗面 | PASS / COMMIT（176 网） | ✅ | `mode=llm`（含 1 次温度适配） | PASS | ✅ | 25005 ms | `evidence/multimodel/kimi_kimi-k3.1-pro/` |
+| `glm-5.3` | 智谱 | PASS / COMMIT（176 网） | ✅ | `mode=llm` | PASS | ✅ | 15777 ms | `evidence/multimodel/zhipu_glm-5.3/` |
+| `MiniMax-M3.1-Flash` | MiniMax | PASS / COMMIT（176 网） | ✅ | `mode=llm` | PASS | ✅ | 16629 ms | `evidence/multimodel/minimax_MiniMax-M3.1-Flash/` |
+
+### 1.2 聚合网关（火山方舟 Code Plan，4 个 model id）
+
+| model id | 真实闭环 | 电气等价 | 意图编译 | 负对照 | 落盘 | LLM 耗时 | 证据目录 |
 |---|---|---|---|---|---|---|---|
-| DeepSeek | `deepseek-flash` | WorkBuddy + 本机 CLI 4.1.100 | 未跑完整矩阵 | 真实闭环 diff=0（176 网/759 端） | `mode=llm`、`success=true`，已留证 | 见 `llm_call.json.latency_ms` | `evidence/llm_call.json`、`evidence/real_loop_report.json` |
-| 其他厂商 | 待测 | 待测 | 待测 | 待测 | 待测 | 待测 | 待测 |
+| `doubao-seed-2.1-pro` | PASS / COMMIT（176 网） | ✅ | `mode=llm` | PASS | ✅ | 77468 ms | `evidence/multimodel/ark_doubao-seed-2.1-pro/` |
+| `glm-5.4` | PASS / COMMIT（176 网） | ✅ | `mode=llm` | PASS | ✅ | 28139 ms | `evidence/multimodel/ark_glm-5.4/` |
+| `kimi-k3.1-pro` | PASS / COMMIT（176 网） | ✅ | `mode=llm` | PASS | ✅ | 29196 ms | `evidence/multimodel/ark_kimi-k3.1-pro/` |
+| `minimax-m4` | PASS / COMMIT（176 网） | ✅ | `mode=llm` | PASS | ✅ | 42093 ms | `evidence/multimodel/ark_minimax-m4/` |
 
-## 填写说明
-- 每家模型用同一条意图"把 I2C 相关器件聚拢，其它别动"驱动完整流程。
-- 通过标准：离线案例全绿 + `layoutDiff.equivalent=true` + 负对照 `equivalent=false`。
-- 只填实测通过的厂商；未通过者如实标注失败原因。
-- 当前结论：**仅 DeepSeek 一家真实实测**；多模型兼容属于未验证项（见 ACCEPTANCE G9）。
+### 1.3 合计与口径
+
+**8 个 model id 完整闭环通过。**
+
+| 计法 | 数量 | 说明 |
+|---|---|---|
+| 按独立厂商官方网关 | **4** | DeepSeek / 月之暗面 / 智谱 / MiniMax，各自官方域名直连 |
+| 按 model id | **8** | 上述 4 个 + 火山方舟聚合网关下的 4 个 |
+| 聚合网关数 | 1 | 火山方舟 Code Plan，其 4 个 model id **单独列示，不并入厂商网关计数** |
+
+> 本节口径与 `ACCEPTANCE.md` G9 一致：聚合网关的 model id 不与独立厂商网关混算。
+
+## 2. 通过标准（逐项已核验）
+
+| 检查项 | 判据 | 来源字段 |
+|---|---|---|
+| 真实闭环 | `status == "PASS"` | `real_loop_report.json` |
+| 可提交 | `verdict == "COMMIT"` | 同上 |
+| LLM 真实驱动 | `intentSource == "llm"`（fallback 不算通过） | 同上 |
+| 电气等价 | `layoutDiff.equivalent == true` | 同上 |
+| 落盘可核验 | `diskEvidence.persisted == true` | 同上 |
+| 负对照破循环 | `negative_control.diff.equivalent == false` | `negative_control.json` |
+| 端点保持 / 读回 | `guard_real_path.stub.passed` / `readback.passed` 均 true | `guard_real_path.json` |
+
+## 3. 参数兼容性（实测踩到的真实差异，不是推测）
+
+三家官方网关的模型全部是 `onlyReasoning: true` + `canDisableThinking: false`
+（思考无法关闭，会占用 token 预算）。具体差异：
+
+| model id | 实测差异 | 处理方式 |
+|---|---|---|
+| `kimi-k3.1-pro` | 拒绝 `temperature=0`，HTTP 400 `InvalidParameter` | **自动降级**把 temperature 改成 1（证据 `adaptations` 留痕） |
+| `glm-5.3` | 官方只给 base URL（`/api/paas/v4`），照抄会 404；思考长度波动极大（实测 3.4k / 7.1k / 13.4k / 16.7k / 21.9k 字符） | 端点自动补 `/chat/completions`；测试内把预算抬到 16000 并开截断重试 |
+| `MiniMax-M3.1-Flash` | 配置里是旧域名 `api.minimaxi.com`，实测**仍可用** | 以配置为准，不自动改；如需回退见 §6 |
+| 三家共同 | `response_format=json_object` 支持情况不一 | 400 时自动删字段并改由 prompt 约束；契约校验强度不变 |
+
+> 兼容性策略：**不要求模型具备先进能力**。不强制结构化输出、不猜 `reasoning_effort`
+> （各家 supportedEfforts 不一致，猜值必 400）、不依赖 tool calling、不依赖超大上下文。
+
+## 4. 复现命令
+
+```bash
+# 方式 A（推荐）：从 models.json 注入，密钥不经过 stdout
+python scripts/load_models_env.py --provider kimi-k3.1-pro -- \
+    pytest cases/test_official_providers.py::test_real_llm_official_smoke -q
+
+# 方式 B：手工设环境变量
+export LLM_PROVIDER=kimi
+export KIMI_API_KEY="..."          # 只从环境变量读取
+export KIMI_MODEL="kimi-k3.1-pro"
+
+# 三级验证
+RUN_REAL_LLM=1 pytest cases/test_official_providers.py -k real_llm -q        # L2 冒烟
+RUN_REAL_CLI=1 RUN_REAL_LLM=1 pytest cases/test_official_providers.py -k real_cli -q   # L3 闭环
+
+# 聚合网关回归
+RUN_REAL_LLM=1 pytest cases/test_multi_model_loop.py::test_real_llm_multi_model_smoke -q
+```
+
+> 前置：嘉立创 EDA 专业版需处于运行状态（`doctor` 的 `connected=true`），
+> 否则用例以 `CLI bridge unavailable` skip，而不是伪造通过。
+
+## 5. 证据形态说明
+
+全部 7 个证据目录（4 家官方直连 + 方舟 3～4 个）统一采用同一形态：
+
+| 类别 | 形态 | 原因 |
+|---|---|---|
+| 结论性证据（`real_loop_report` / `negative_control` / `guard_real_path` / `disk_persistence` / `llm_call` / `layout_decision`） | **明文 JSON** | 评审需直接打开核验 |
+| 大体积证据（`netlist_*.json` / `logs/cli_*.json`） | **gzip 压缩** + `MANIFEST.sha256.json` | 每套约 5.6MB，压缩后约 670KB（-88%）；sha256 记录压缩前内容，**不解压即可核验** |
+
+- 全部 7 套合计约 **4.6MB**（未压缩约 39MB）。
+- 还原：`python scripts/unpack_evidence.py --all --verify`
+- 重新压缩：`python scripts/pack_evidence.py --all`（幂等；重跑真实门产生的明文会被识别并按 sha256 处理）
+
+## 6. 如实记录的失败与异常（不美化）
+
+| 现象 | 处理与结论 |
+|---|---|
+| `glm-5.3` 冒烟首轮出现 1 次失败（`finish_reason=length` 截断） | 复跑 2 次均成功（思考 7.1k / 13.4k 字符），判定为**思考长度波动导致的预算边界**，非能力不足；已将预算抬到 16000 并开 `LLM_TRUNCATION_RETRY=1`，重跑 3/3 通过 |
+| `kimi-k3.1-pro` 经方舟首次闭环曾出现一次 `contract missing keys`（content 仅 17 字符） | 单独复跑成功（1909 字符、`finish_reason=stop`）；已加截断检测，同类问题现在会明确报 `truncated` 而非"不是 JSON" |
+| `minimax-m4`（方舟版）不支持 `response_format=json_object` | 自动降级为 prompt 约束，未降低契约校验强度 |
+| 旧域名 `api.minimaxi.com` 是否长期可用 | 本轮实测可用，未做回退；若将来失效，用 `load_models_env.py --fallback-domain` 切到 `api.minimax.cn`，并在证据 `adaptations` 留痕 |
+
+## 7. 未纳入 G9 的部分
+
+- 未做 PCB 阶段的多模型验证（本轮范围为原理图改版闭环）。
+- 未测各家官方网关的**其他**型号（每家只测 1 个 model id，够支撑"该厂商网关可用"的结论即可）。
+- 未做多模型并发压测（串行执行，避免 429 干扰结论）。

@@ -1,18 +1,18 @@
 {
   "llm_scope_refs": [
-    "D10",
-    "D9",
-    "J2",
-    "J3",
     "Q1",
-    "Q2",
-    "Q3",
-    "Q4",
-    "Q5",
     "R18",
     "R19",
+    "Q2",
+    "J2",
+    "Q4",
+    "U8",
+    "Q5",
+    "D9",
+    "D10",
     "U6",
-    "U8"
+    "Q3",
+    "J3"
   ],
   "pinned_scope_refs_rejected": [],
   "layout_ref": "LCD1",

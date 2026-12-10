@@ -1,0 +1,21 @@
+{
+  "llm_scope_refs": [
+    "Q1",
+    "Q2",
+    "Q3",
+    "Q4",
+    "Q5",
+    "R18",
+    "R19",
+    "J2",
+    "J3",
+    "D9",
+    "D10",
+    "U6",
+    "U8"
+  ],
+  "pinned_scope_refs_rejected": [],
+  "layout_ref": "LCD1",
+  "layout_ref_source": "no_pinned_scope_refs",
+  "rationale": "LCD1 是真实存在但无电气引脚的图元，移动它不改变任何网络成员；若直接搬移 scope 中的有引脚元件（如 U2/I2C），会破坏坐标重合连通，必须先连导线——这属于 Mode B 受控 ECO，本轮不执行。"
+}

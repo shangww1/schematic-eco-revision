@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -32,19 +33,37 @@ EVIDENCE_PATH = EVIDENCE_DIR / "llm_call.json"
 # canonical 证据 = "真正驱动已验收改版的那一通 LLM 调用"；
 # 离线兜底/测试调用写入 sidecar，避免把成功留证覆盖成 fallback。
 FALLBACK_EVIDENCE_PATH = EVIDENCE_DIR / "llm_call_fallback.json"
+# 多模型证据根目录：每个 provider+model 一个子目录，绝不与 canonical 混放。
+MULTIMODEL_DIR = EVIDENCE_DIR / "multimodel"
+# 导入期快照：tests 会 monkeypatch EVIDENCE_PATH 做隔离，
+# 但"是否 canonical"必须按真实路径判断，否则离线测试会把证据写进仓库。
+_CANONICAL_EVIDENCE_PATH = EVIDENCE_DIR / "llm_call.json"
+
+
+def _model_slug(model: str) -> str:
+    """把 model id 清洗成可安全用作目录名的片段。"""
+    return re.sub(r"[^A-Za-z0-9._-]+", "_", str(model)).strip("_") or "unknown"
 
 
 def provider_evidence_path(path: str | Path) -> Path:
-    """多模型时按 provider 分文件，避免互相覆盖 canonical 证据。
+    """按 provider+model 隔离 LLM 证据，避免多模型实测互相覆盖。
 
-    DeepSeek 仍写 llm_call.json（保持历史留证与向后兼容）；
-    其他厂商写 llm_call_<provider>.json。
+    规则：
+    - DeepSeek 仍写 canonical `llm_call.json`（保持历史留证与向后兼容）；
+    - 其他 provider 写 `evidence/multimodel/<provider>_<model>/llm_call.json`；
+    - **非 canonical 路径一律原样返回**（测试隔离路径不得被改写）。
+
+    判据是"完整路径是否等于真实 canonical"，不是"文件名是否相同"：
+    旧实现只比文件名，导致 tmp_path 下的 llm_call.json 也被改写成
+    llm_call_ark.json，测试读回原路径必然 FileNotFoundError。
     """
     p = Path(path)
-    name = provider_name()
-    if name == "deepseek" or p.name != EVIDENCE_PATH.name:
-        return p  # canonical 或测试隔离路径：不改写
-    return p.with_name("llm_call_%s.json" % name)
+    if provider_name() == "deepseek" or p != _CANONICAL_EVIDENCE_PATH:
+        return p
+    from llm_client import provider_config
+
+    cfg = provider_config()
+    return MULTIMODEL_DIR / ("%s_%s" % (cfg["name"], _model_slug(cfg["model"]))) / "llm_call.json"
 
 
 def _canonical_has_success() -> bool:
@@ -201,18 +220,21 @@ def compile_intent(text: str, netlist: dict[str, Any] | None = None,
         "compiled": compiled,
         "context_summary": None,
     }
-    if evidence_target == EVIDENCE_PATH and _canonical_has_success():
-        # 真实调用留证只在"首次或真实重跑"时产生；无 key 的测试不能把它冲掉。
-        write_evidence(FALLBACK_EVIDENCE_PATH, fallback_evidence)
-    elif evidence_target == EVIDENCE_PATH:
-        write_evidence(EVIDENCE_PATH, fallback_evidence)
-    elif evidence_target.name.startswith("llm_call_") and evidence_target.parent == EVIDENCE_DIR:
-        # 非 DeepSeek 的 fallback 写自己的 sidecar，不碰 canonical。
+    if evidence_target == EVIDENCE_PATH:
+        # canonical：真实调用留证只在"首次或真实重跑"时产生；
+        # 已有成功留证时 fallback 写 sidecar，不能把它冲掉。
+        write_evidence(FALLBACK_EVIDENCE_PATH if _canonical_has_success()
+                       else EVIDENCE_PATH, fallback_evidence)
+    elif evidence_target == target:
+        # 显式传入的隔离路径（测试用）：原样写回，调用方按原路径读。
+        write_evidence(target, fallback_evidence)
+    else:
+        # 被重定向到 multimodel 子目录：fallback 写同目录 sidecar。
+        # 旧实现在这里落到 else 写 target（= canonical），会让 ark 的
+        # fallback 覆盖 DeepSeek 的成功留证——这是必须封死的路径。
         write_evidence(evidence_target.with_name(
             evidence_target.stem + "_fallback.json"
         ), fallback_evidence)
-    else:
-        write_evidence(target, fallback_evidence)
     return compiled
 
 

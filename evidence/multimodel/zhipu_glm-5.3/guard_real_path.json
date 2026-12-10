@@ -1,0 +1,32 @@
+{
+  "stub": {
+    "isolated_networks": {},
+    "passed": true
+  },
+  "readback": {
+    "before_hash": "08b41d9360e9d3cb2f36f4ac995e2aad8a68c62c59c3f336d3e6dd4b5081322f",
+    "after_write_hash": "08b41d9360e9d3cb2f36f4ac995e2aad8a68c62c59c3f336d3e6dd4b5081322f",
+    "readback_hash": "08b41d9360e9d3cb2f36f4ac995e2aad8a68c62c59c3f336d3e6dd4b5081322f",
+    "passed": true
+  },
+  "assertions": [
+    {
+      "type": "netlist_equivalent",
+      "ok": true,
+      "rule": "纯布局聚拢操作，不新增/删除/修改任何电气连接，改版前后网表完全等价"
+    },
+    {
+      "type": "scope_only",
+      "ok": null,
+      "rule": "仅允许移动 scope_refs 中的 I2C 专用器件；U2、U4、J2、J3 及其余所有器件位置保持不变"
+    },
+    {
+      "type": "net_unchanged",
+      "ok": true,
+      "rule": "十条 SCL/SDA 总线网络及主总线 GPIO0/GPIO1 的成员位号集合改版前后必须完全一致"
+    }
+  ],
+  "assertions_ok": true,
+  "can_save": true,
+  "passed": true
+}

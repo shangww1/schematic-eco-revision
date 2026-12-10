@@ -82,8 +82,8 @@
     },
     "sch/Schematic2/DEVICE.esch2": {
       "size": 1577521,
-      "mtime": 1796833055.604,
-      "sha256": "abb56d4ceaab574fb2f41d844017e17cc8f8b8cf02fa7b817704012dc2853448"
+      "mtime": 1796903058.6,
+      "sha256": "944812c475be3903e16af9950c6da03db1a1a64a1011608f39be40d37af41442"
     },
     "sch/Schematic2/ESP32-S31.esch2": {
       "size": 1878692,
@@ -107,8 +107,8 @@
     },
     "esp32-s31.eprj3": {
       "size": 3240,
-      "mtime": 1796833056.086,
-      "sha256": "d8cdef466cc8bcc401bff58f69e29c5f0abbff9c349088677c54fda684118332"
+      "mtime": 1796903059.004,
+      "sha256": "5261c63649bd23655fa4fe295c57b4c3756e2f7ac21dc5b5dc0650a22fb50bc0"
     }
   },
   "postSaveManifest": {
@@ -119,8 +119,8 @@
     },
     "sch/Schematic2/DEVICE.esch2": {
       "size": 1577521,
-      "mtime": 1796833055.604,
-      "sha256": "abb56d4ceaab574fb2f41d844017e17cc8f8b8cf02fa7b817704012dc2853448"
+      "mtime": 1796903058.6,
+      "sha256": "944812c475be3903e16af9950c6da03db1a1a64a1011608f39be40d37af41442"
     },
     "sch/Schematic2/ESP32-S31.esch2": {
       "size": 1878692,
@@ -144,8 +144,8 @@
     },
     "esp32-s31.eprj3": {
       "size": 3240,
-      "mtime": 1796833056.086,
-      "sha256": "d8cdef466cc8bcc401bff58f69e29c5f0abbff9c349088677c54fda684118332"
+      "mtime": 1796903059.004,
+      "sha256": "5261c63649bd23655fa4fe295c57b4c3756e2f7ac21dc5b5dc0650a22fb50bc0"
     }
   },
   "changedOnSaveWindow": [],
@@ -157,7 +157,7 @@
   "authoritativeRule": "落盘结论以 postSave vs 只读母本 的内容哈希差异为准；changedOnSaveWindow 可能为空，因为双向同步会在 mutate 阶段提前写盘。",
   "saveProbeRaw": {
     "saved": true,
-    "diskFile": "<REPO>//.work//runs//closed-loop-2959662//esp32-s31//esp32-s31.eprj3",
+    "diskFile": "<REPO>//.work//runs//closed-loop-2990519//esp32-s31//esp32-s31.eprj3",
     "existsInFileSystem": null,
     "probeError": "错误：未启用扩展和独立脚本的外部交互权限！",
     "note": "save() true is NOT trusted; Python-side .esch2 size/mtime/sha256 readback is mandatory"
