@@ -1,0 +1,42 @@
+{
+  "countingRule": "files 的键是原始相对路径，sha256 针对原始内容",
+  "files": {
+    "netlist_nc_g1_after.json": {
+      "packed": "netlist_nc_g1_after.json.gz",
+      "packedBytes": 117,
+      "rawBytes": 331,
+      "sha256": "973e994d126b84c8809d9a8f35890a731193e9f0355b3914ef67a707c57b014c"
+    },
+    "netlist_nc_g1_before.json": {
+      "packed": "netlist_nc_g1_before.json.gz",
+      "packedBytes": 86,
+      "rawBytes": 202,
+      "sha256": "ce0cc59c85ad32251bd0d63a08cfd8b4b89c9ec911fa81073b4582dee6517381"
+    },
+    "netlist_nc_g2_after.json": {
+      "packed": "netlist_nc_g2_after.json.gz",
+      "packedBytes": 116,
+      "rawBytes": 332,
+      "sha256": "71a68363ab05c683881c22c34431516f25406e839567a459918cc1422bcfdc3a"
+    },
+    "netlist_nc_g2_before.json": {
+      "packed": "netlist_nc_g2_before.json.gz",
+      "packedBytes": 86,
+      "rawBytes": 202,
+      "sha256": "ce0cc59c85ad32251bd0d63a08cfd8b4b89c9ec911fa81073b4582dee6517381"
+    },
+    "netlist_nc_g3_after.json": {
+      "packed": "netlist_nc_g3_after.json.gz",
+      "packedBytes": 123,
+      "rawBytes": 384,
+      "sha256": "12100448f0b1a1c505183d01f9216158b5436f952746e7104fb7a5323d681348"
+    },
+    "netlist_nc_g3_before.json": {
+      "packed": "netlist_nc_g3_before.json.gz",
+      "packedBytes": 86,
+      "rawBytes": 202,
+      "sha256": "ce0cc59c85ad32251bd0d63a08cfd8b4b89c9ec911fa81073b4582dee6517381"
+    }
+  },
+  "note": "原始网表与 CLI 日志已 gzip 压缩；sha256 为压缩前内容的哈希，无需解压即可核验。用 scripts/unpack_evidence.py 还原。"
+}

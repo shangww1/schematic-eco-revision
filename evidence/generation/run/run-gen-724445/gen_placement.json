@@ -1,0 +1,289 @@
+{
+  "schema": "gen-apply/1",
+  "mode": "apply",
+  "contractSchema": "gen/1",
+  "page": "DEVICE",
+  "origin": {
+    "x": 2800,
+    "y": 2000
+  },
+  "sch": [
+    {
+      "deviceName": "SHTC3",
+      "name": "SHTC3",
+      "uuid": "23c007d590a64cedbc51fb2e5b8cc8f2",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "designator": "U90",
+      "pageName": "DEVICE",
+      "x": 2800,
+      "y": 2000,
+      "rotation": 0
+    }
+  ],
+  "flagPlan": [],
+  "wirePlan": [
+    {
+      "pageName": "DEVICE",
+      "net": "IMU_3V3",
+      "chains": [
+        [
+          2760,
+          2010,
+          2670,
+          1980
+        ]
+      ],
+      "hideLabel": true,
+      "source": "attach",
+      "side": "left"
+    },
+    {
+      "pageName": "DEVICE",
+      "net": "IMU_SCL",
+      "chains": [
+        [
+          2760,
+          2000,
+          2630,
+          2030
+        ]
+      ],
+      "hideLabel": true,
+      "source": "attach",
+      "side": "left"
+    },
+    {
+      "pageName": "DEVICE",
+      "net": "IMU_SDA",
+      "chains": [
+        [
+          2840,
+          2000,
+          2930,
+          1970
+        ]
+      ],
+      "hideLabel": true,
+      "source": "attach",
+      "side": "right"
+    },
+    {
+      "pageName": "DEVICE",
+      "net": "GND",
+      "chains": [
+        [
+          2840,
+          2010,
+          2970,
+          2040
+        ]
+      ],
+      "hideLabel": true,
+      "source": "attach",
+      "side": "right"
+    }
+  ],
+  "ncPlan": [
+    {
+      "designator": "U90",
+      "pins": [
+        "5"
+      ],
+      "pageName": "DEVICE"
+    }
+  ],
+  "pinTips": {
+    "U90": [
+      {
+        "pinNumber": "1",
+        "pinName": "VDD",
+        "side": "left",
+        "tip": {
+          "x": 2760,
+          "y": 2010
+        }
+      },
+      {
+        "pinNumber": "2",
+        "pinName": "SCL",
+        "side": "left",
+        "tip": {
+          "x": 2760,
+          "y": 2000
+        }
+      },
+      {
+        "pinNumber": "3",
+        "pinName": "SDA",
+        "side": "right",
+        "tip": {
+          "x": 2840,
+          "y": 2000
+        }
+      },
+      {
+        "pinNumber": "4",
+        "pinName": "VSS",
+        "side": "right",
+        "tip": {
+          "x": 2840,
+          "y": 2010
+        }
+      },
+      {
+        "pinNumber": "5",
+        "pinName": "EP",
+        "side": "bottom",
+        "tip": {
+          "x": 2800,
+          "y": 1980
+        }
+      }
+    ]
+  },
+  "warnings": [],
+  "ok": true,
+  "placement": {
+    "schematicName": "DEVICE",
+    "sch": [
+      {
+        "deviceName": "SHTC3",
+        "name": "SHTC3",
+        "uuid": "23c007d590a64cedbc51fb2e5b8cc8f2",
+        "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+        "designator": "U90",
+        "pageName": "DEVICE",
+        "x": 2800,
+        "y": 2000,
+        "rotation": 0
+      }
+    ],
+    "flagPlan": [],
+    "wirePlan": [
+      {
+        "pageName": "DEVICE",
+        "net": "IMU_3V3",
+        "chains": [
+          [
+            2760,
+            2010,
+            2670,
+            1980
+          ]
+        ],
+        "hideLabel": true,
+        "source": "attach",
+        "side": "left"
+      },
+      {
+        "pageName": "DEVICE",
+        "net": "IMU_SCL",
+        "chains": [
+          [
+            2760,
+            2000,
+            2630,
+            2030
+          ]
+        ],
+        "hideLabel": true,
+        "source": "attach",
+        "side": "left"
+      },
+      {
+        "pageName": "DEVICE",
+        "net": "IMU_SDA",
+        "chains": [
+          [
+            2840,
+            2000,
+            2930,
+            1970
+          ]
+        ],
+        "hideLabel": true,
+        "source": "attach",
+        "side": "right"
+      },
+      {
+        "pageName": "DEVICE",
+        "net": "GND",
+        "chains": [
+          [
+            2840,
+            2010,
+            2970,
+            2040
+          ]
+        ],
+        "hideLabel": true,
+        "source": "attach",
+        "side": "right"
+      }
+    ],
+    "ncPlan": [
+      {
+        "designator": "U90",
+        "pins": [
+          "5"
+        ],
+        "pageName": "DEVICE"
+      }
+    ],
+    "autoLayout": false
+  },
+  "applyResult": {
+    "symbols": [
+      {
+        "ref": "U90",
+        "ok": true
+      }
+    ],
+    "flags": [],
+    "wires": [
+      {
+        "net": "IMU_3V3",
+        "ok": false,
+        "error": {
+          "code": "WIRE_GEOMETRY_INVALID",
+          "message": "导线第 1 段不是水平或垂直"
+        }
+      },
+      {
+        "net": "IMU_SCL",
+        "ok": false,
+        "error": {
+          "code": "WIRE_GEOMETRY_INVALID",
+          "message": "导线第 1 段不是水平或垂直"
+        }
+      },
+      {
+        "net": "IMU_SDA",
+        "ok": false,
+        "error": {
+          "code": "WIRE_GEOMETRY_INVALID",
+          "message": "导线第 1 段不是水平或垂直"
+        }
+      },
+      {
+        "net": "GND",
+        "ok": false,
+        "error": {
+          "code": "WIRE_GEOMETRY_INVALID",
+          "message": "导线第 1 段不是水平或垂直"
+        }
+      }
+    ],
+    "nc": {
+      "marked": [
+        {
+          "ref": "U90",
+          "pin": "5"
+        }
+      ],
+      "failed": []
+    },
+    "batches": 3,
+    "imported": false
+  }
+}

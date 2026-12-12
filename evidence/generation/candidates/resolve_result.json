@@ -1,0 +1,278 @@
+{
+  "schema": "device-resolve/1",
+  "resolvedAt": "2026-12-11T04:57:41.031Z",
+  "count": 5,
+  "okCount": 5,
+  "candidates": [
+    {
+      "key": "C25804",
+      "name": "0603WAF1002T5E",
+      "uuid": "b948db94476e4027ac8953235755ec96",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "designator": "R?",
+      "supplierId": "C25804",
+      "symbolName": "0603WAF1002T5E",
+      "footprintName": "R0603",
+      "pinCount": 2,
+      "pins": [
+        {
+          "pinNumber": "2",
+          "pinName": "2",
+          "side": "right"
+        },
+        {
+          "pinNumber": "1",
+          "pinName": "1",
+          "side": "left"
+        }
+      ]
+    },
+    {
+      "key": "C23162",
+      "name": "0603WAF4701T5E",
+      "uuid": "0f0661658cdd4f45888ea39caf7e9650",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "designator": "R?",
+      "supplierId": "C23162",
+      "symbolName": "0603WAF4701T5E",
+      "footprintName": "R0603",
+      "pinCount": 2,
+      "pins": [
+        {
+          "pinNumber": "2",
+          "pinName": "2",
+          "side": "right"
+        },
+        {
+          "pinNumber": "1",
+          "pinName": "1",
+          "side": "left"
+        }
+      ]
+    },
+    {
+      "key": "C14663",
+      "name": "CC0603KRX7R9BB104",
+      "uuid": "96b39256cc3f4d80bd3b503deb4f3328",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "designator": "C?",
+      "supplierId": "C14663",
+      "symbolName": "CC0603KRX7R9BB104",
+      "footprintName": "C0603",
+      "pinCount": 2,
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "1",
+          "side": "left"
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "2",
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "key": "C50278",
+      "name": "MPU-6500_C50278",
+      "uuid": "d384900cd76b4b9aab25cb1ce3e2f46e",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "designator": "U?",
+      "supplierId": "C50278",
+      "symbolName": "MPU6500",
+      "footprintName": "QFN-24_L3.0-W3.0-P0.40-BL-EP",
+      "pinCount": 25,
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "NC",
+          "side": "left"
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "NC",
+          "side": "left"
+        },
+        {
+          "pinNumber": "3",
+          "pinName": "NC",
+          "side": "left"
+        },
+        {
+          "pinNumber": "4",
+          "pinName": "NC",
+          "side": "left"
+        },
+        {
+          "pinNumber": "5",
+          "pinName": "NC",
+          "side": "left"
+        },
+        {
+          "pinNumber": "6",
+          "pinName": "NC",
+          "side": "left"
+        },
+        {
+          "pinNumber": "7",
+          "pinName": "AUX_CL",
+          "side": "left"
+        },
+        {
+          "pinNumber": "8",
+          "pinName": "VDDIO",
+          "side": "left"
+        },
+        {
+          "pinNumber": "9",
+          "pinName": "SDO/AD0",
+          "side": "left"
+        },
+        {
+          "pinNumber": "10",
+          "pinName": "REGOUT",
+          "side": "left"
+        },
+        {
+          "pinNumber": "11",
+          "pinName": "FSYNC",
+          "side": "left"
+        },
+        {
+          "pinNumber": "12",
+          "pinName": "INT",
+          "side": "left"
+        },
+        {
+          "pinNumber": "13",
+          "pinName": "VDD",
+          "side": "left"
+        },
+        {
+          "pinNumber": "14",
+          "pinName": "NC",
+          "side": "right"
+        },
+        {
+          "pinNumber": "15",
+          "pinName": "NC",
+          "side": "right"
+        },
+        {
+          "pinNumber": "16",
+          "pinName": "NC",
+          "side": "right"
+        },
+        {
+          "pinNumber": "17",
+          "pinName": "NC",
+          "side": "right"
+        },
+        {
+          "pinNumber": "18",
+          "pinName": "GND",
+          "side": "right"
+        },
+        {
+          "pinNumber": "19",
+          "pinName": "RESV",
+          "side": "right"
+        },
+        {
+          "pinNumber": "20",
+          "pinName": "RESV",
+          "side": "right"
+        },
+        {
+          "pinNumber": "21",
+          "pinName": "AUX_DA",
+          "side": "right"
+        },
+        {
+          "pinNumber": "22",
+          "pinName": "nCS",
+          "side": "right"
+        },
+        {
+          "pinNumber": "23",
+          "pinName": "SCL/SCLK",
+          "side": "right"
+        },
+        {
+          "pinNumber": "24",
+          "pinName": "SDA/SDI",
+          "side": "right"
+        },
+        {
+          "pinNumber": "25",
+          "pinName": "EP",
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "key": "C37593",
+      "name": "ADS1115IDGSR",
+      "uuid": "a22949b2acfa4098bd5b427b382a118c",
+      "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+      "designator": "U?",
+      "supplierId": "C37593",
+      "symbolName": "ADS1115IDGSR",
+      "footprintName": "MSOP-10_L3.0-W3.0-P0.50-LS5.0-BL",
+      "pinCount": 10,
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "ADDR",
+          "side": "left"
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "ALERT/RDY",
+          "side": "left"
+        },
+        {
+          "pinNumber": "3",
+          "pinName": "GND",
+          "side": "left"
+        },
+        {
+          "pinNumber": "4",
+          "pinName": "AIN0",
+          "side": "left"
+        },
+        {
+          "pinNumber": "5",
+          "pinName": "AIN1",
+          "side": "left"
+        },
+        {
+          "pinNumber": "6",
+          "pinName": "AIN2",
+          "side": "right"
+        },
+        {
+          "pinNumber": "7",
+          "pinName": "AIN3",
+          "side": "right"
+        },
+        {
+          "pinNumber": "8",
+          "pinName": "VDD",
+          "side": "right"
+        },
+        {
+          "pinNumber": "9",
+          "pinName": "SDA",
+          "side": "right"
+        },
+        {
+          "pinNumber": "10",
+          "pinName": "SCL",
+          "side": "right"
+        }
+      ]
+    }
+  ]
+}

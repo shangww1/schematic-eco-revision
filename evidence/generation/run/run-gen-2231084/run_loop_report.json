@@ -1,0 +1,75 @@
+{
+  "afterHash": "93cb2a5df9667419a0e7e34c4435fb1bfbfc666ff4db92d2b2cb9a600f4b46ae",
+  "beforeHash": "08b41d9360e9d3cb2f36f4ac995e2aad8a68c62c59c3f336d3e6dd4b5081322f",
+  "drcStructure": {
+    "countingRule": "只拦相对基线新增的错误（rule 去重）",
+    "drcBaselineCount": 1,
+    "drcNewCount": 0,
+    "structureBaselineCount": 726,
+    "structureNewCount": 0
+  },
+  "evidenceDir": "<REPO>\\evidence\\generation\\run\\run-gen-2231084",
+  "finishedAt": "2026-12-12T05:12:31.699817+00:00",
+  "guards": {
+    "A1": true,
+    "A2": true,
+    "B": true,
+    "C": true
+  },
+  "intent": "加一路 I2C 温湿度传感器",
+  "persisted": true,
+  "readbackHash": "93cb2a5df9667419a0e7e34c4435fb1bfbfc666ff4db92d2b2cb9a600f4b46ae",
+  "schema": "gen-run/1",
+  "startedAt": "2026-12-12T05:10:31.210415+00:00",
+  "steps": [
+    {
+      "nets": 176,
+      "ok": true,
+      "step": "export_before"
+    },
+    {
+      "ok": true,
+      "step": "resolve"
+    },
+    {
+      "errors": [],
+      "ok": true,
+      "step": "contract"
+    },
+    {
+      "failures": [
+        "A2",
+        "B"
+      ],
+      "ok": true,
+      "step": "non_circular"
+    },
+    {
+      "ok": true,
+      "returncode": 0,
+      "step": "apply"
+    },
+    {
+      "failures": [],
+      "ok": true,
+      "step": "guards"
+    },
+    {
+      "newDrc": 0,
+      "newStructure": 0,
+      "ok": true,
+      "step": "drc_structure"
+    },
+    {
+      "failures": [],
+      "ok": true,
+      "sameHash": true,
+      "step": "readback"
+    },
+    {
+      "ok": true,
+      "step": "persisted"
+    }
+  ],
+  "verdict": "COMMIT"
+}

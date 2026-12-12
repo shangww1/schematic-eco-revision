@@ -1,0 +1,525 @@
+{
+  "A1": {
+    "locked_nets": [
+      "$1N113",
+      "$1N117",
+      "$1N118",
+      "$1N140",
+      "$1N142",
+      "$1N144",
+      "$1N164",
+      "$1N220",
+      "$1N223",
+      "$1N246",
+      "$1N256",
+      "$1N270",
+      "$1N271",
+      "$1N272",
+      "$1N278",
+      "$1N280",
+      "$1N283",
+      "$3N130",
+      "$3N131",
+      "$3N132",
+      "$3N168",
+      "$3N169",
+      "$3N173",
+      "$3N260",
+      "$3N271",
+      "$3N279",
+      "$3N294",
+      "$3N295",
+      "$3N308",
+      "$3N312",
+      "$3N334",
+      "$3N353",
+      "$3N355",
+      "$3N361",
+      "$3N363",
+      "$3N366",
+      "$3N371",
+      "$3N375",
+      "$3N376",
+      "$3N377",
+      "$4N118",
+      "$4N122",
+      "$4N223",
+      "$4N224",
+      "$4N231",
+      "$4N232",
+      "$4N275",
+      "$4N277",
+      "$4N278",
+      "$5N190",
+      "$5N191",
+      "$5N192",
+      "$5N193",
+      "$5N194",
+      "$5N195",
+      "$5N196",
+      "$5N197",
+      "$5N198",
+      "$5N200",
+      "$5N201",
+      "$5N225",
+      "$5N227",
+      "$5N230",
+      "$5N231",
+      "$5N234",
+      "$5N235",
+      "$5N249",
+      "$5N88",
+      "$5N91",
+      "$5N92",
+      "$5N93",
+      "AD0",
+      "AD1",
+      "AGND",
+      "AUD_3V3",
+      "AUD_CTRL",
+      "AUD_SCL",
+      "AUD_SDA",
+      "BAT",
+      "BAT_ADC",
+      "BAT_CTRL",
+      "BOOT",
+      "CAM_2V8",
+      "CAM_CTRL",
+      "CAM_PWDN",
+      "CAM_RST",
+      "CAM_SCL",
+      "CAM_SDA",
+      "DTR",
+      "DVP_D0",
+      "DVP_D1",
+      "DVP_D2",
+      "DVP_D3",
+      "DVP_D4",
+      "DVP_D5",
+      "DVP_D6",
+      "DVP_D7",
+      "DVP_HREF",
+      "DVP_PCLK",
+      "DVP_VSYNC",
+      "DVP_XCLK",
+      "ESP_3V3",
+      "ESP_EN",
+      "GPIO0",
+      "GPIO1",
+      "GPIO2",
+      "GPIO3",
+      "GPIO33",
+      "GPIO34",
+      "GPIO35",
+      "GPIO37",
+      "GPIO38",
+      "GPIO39",
+      "GPIO42",
+      "GPIO43",
+      "GPIO45",
+      "GPIO46",
+      "GPIO47",
+      "GPIO49",
+      "GPIO50",
+      "GPIO51",
+      "GPIO52",
+      "GPIO53",
+      "GPIO55",
+      "GPIO60",
+      "LCD_3V3",
+      "LOUTN",
+      "LOUTP",
+      "LPAN",
+      "LPAP",
+      "MIC1N",
+      "MIC1P",
+      "MIC2N",
+      "MIC2P",
+      "PORT_3V3",
+      "PORT_5V",
+      "PORT_SCL",
+      "PORT_SDA",
+      "PRE_KEY",
+      "PWR_SW",
+      "RTS",
+      "RX0",
+      "SD_3V3",
+      "SD_CLK",
+      "SD_CMD",
+      "SD_D0",
+      "SD_D1",
+      "SD_D2",
+      "SD_D3",
+      "SPICLK",
+      "SPICS",
+      "SPID",
+      "SPIHD",
+      "SPIQ",
+      "SPIWP",
+      "TP_SCL",
+      "TP_SDA",
+      "TX0",
+      "USB0_DN",
+      "USB0_DP",
+      "VBAT",
+      "VBUS",
+      "VCC",
+      "VDD_LDO_1V8",
+      "VDD_SPI",
+      "VREF_ADC",
+      "VREF_TOUCH",
+      "XTAL_N",
+      "XTAL_P"
+    ],
+    "mismatches": [],
+    "passed": true
+  },
+  "A2": {
+    "mismatches": [
+      {
+        "extra": [
+          [
+            "C74",
+            "2",
+            "2"
+          ],
+          [
+            "C75",
+            "2",
+            "2"
+          ],
+          [
+            "C97",
+            "1",
+            "1"
+          ],
+          [
+            "Q4",
+            "2",
+            "G1"
+          ],
+          [
+            "Q4",
+            "5",
+            "G2"
+          ],
+          [
+            "U15",
+            "1",
+            "VOUT"
+          ],
+          [
+            "U8",
+            "2",
+            "SDX"
+          ],
+          [
+            "U8",
+            "3",
+            "SCX"
+          ],
+          [
+            "U8",
+            "5",
+            "VDDIO"
+          ],
+          [
+            "U8",
+            "8",
+            "VDD"
+          ],
+          [
+            "U90",
+            "1",
+            "VDD"
+          ]
+        ],
+        "missing": [],
+        "net": "GND"
+      },
+      {
+        "extra": [],
+        "missing": [
+          [
+            "C74",
+            "2",
+            "2"
+          ],
+          [
+            "C75",
+            "2",
+            "2"
+          ],
+          [
+            "C97",
+            "1",
+            "1"
+          ],
+          [
+            "Q4",
+            "2",
+            "G1"
+          ],
+          [
+            "Q4",
+            "5",
+            "G2"
+          ],
+          [
+            "U15",
+            "1",
+            "VOUT"
+          ],
+          [
+            "U8",
+            "2",
+            "SDX"
+          ],
+          [
+            "U8",
+            "3",
+            "SCX"
+          ],
+          [
+            "U8",
+            "5",
+            "VDDIO"
+          ],
+          [
+            "U8",
+            "8",
+            "VDD"
+          ]
+        ],
+        "net": "IMU_3V3"
+      },
+      {
+        "actualNet": "GND",
+        "net": "IMU_3V3",
+        "pin": "1",
+        "reason": "attached_to_wrong_net",
+        "ref": "U90"
+      },
+      {
+        "net": "IMU_SCL",
+        "pin": "2",
+        "reason": "endpoint_absent",
+        "ref": "U90"
+      },
+      {
+        "net": "IMU_SDA",
+        "pin": "3",
+        "reason": "endpoint_absent",
+        "ref": "U90"
+      }
+    ],
+    "passed": false
+  },
+  "B": {
+    "added": [],
+    "details": {
+      "absent_refs": [],
+      "collision": [],
+      "floating": [
+        [
+          "U90",
+          "2"
+        ],
+        [
+          "U90",
+          "3"
+        ]
+      ],
+      "missing": [],
+      "undersized": [],
+      "unexpected": []
+    },
+    "passed": false
+  },
+  "C": {
+    "declaredAttach": [
+      [
+        "U90",
+        "1",
+        "IMU_3V3"
+      ],
+      [
+        "U90",
+        "2",
+        "IMU_SCL"
+      ],
+      [
+        "U90",
+        "3",
+        "IMU_SDA"
+      ],
+      [
+        "U90",
+        "4",
+        "GND"
+      ]
+    ],
+    "missing_refs": [],
+    "passed": false,
+    "removed_nets": [
+      "IMU_3V3"
+    ],
+    "undeclaredAttach": [
+      {
+        "net": "GND",
+        "pin": "2",
+        "ref": "C74"
+      },
+      {
+        "net": "GND",
+        "pin": "2",
+        "ref": "C75"
+      },
+      {
+        "net": "GND",
+        "pin": "1",
+        "ref": "C97"
+      },
+      {
+        "net": "GND",
+        "pin": "2",
+        "ref": "Q4"
+      },
+      {
+        "net": "GND",
+        "pin": "5",
+        "ref": "Q4"
+      },
+      {
+        "net": "GND",
+        "pin": "1",
+        "ref": "U15"
+      },
+      {
+        "net": "GND",
+        "pin": "2",
+        "ref": "U8"
+      },
+      {
+        "net": "GND",
+        "pin": "3",
+        "ref": "U8"
+      },
+      {
+        "net": "GND",
+        "pin": "5",
+        "ref": "U8"
+      },
+      {
+        "net": "GND",
+        "pin": "8",
+        "ref": "U8"
+      },
+      {
+        "net": "GND",
+        "pin": "1",
+        "ref": "U90"
+      }
+    ]
+  },
+  "canSave": false,
+  "counts": {
+    "afterEndpoints": 686,
+    "afterNets": 172,
+    "attachedNets": 4,
+    "beforeEndpoints": 684,
+    "beforeNets": 173,
+    "declaredNewNets": 0,
+    "lockedNets": 169,
+    "newRefs": 1
+  },
+  "declaredAttach": [
+    [
+      "U90",
+      "1",
+      "IMU_3V3"
+    ],
+    [
+      "U90",
+      "2",
+      "IMU_SCL"
+    ],
+    [
+      "U90",
+      "3",
+      "IMU_SDA"
+    ],
+    [
+      "U90",
+      "4",
+      "GND"
+    ]
+  ],
+  "failures": [
+    "A2",
+    "B",
+    "C"
+  ],
+  "hashes": {
+    "after": "88146cd1c57d822c06b2b160f7f773b745b9a063758985074174a4c4cf2a6166",
+    "before": "c12ad533cb9ddf526f80bfa7f80cc7047d34eb2a43ab98353320dcf353d92e68"
+  },
+  "schema": "gen_guards/1",
+  "undeclaredAttach": [
+    {
+      "net": "GND",
+      "pin": "2",
+      "ref": "C74"
+    },
+    {
+      "net": "GND",
+      "pin": "2",
+      "ref": "C75"
+    },
+    {
+      "net": "GND",
+      "pin": "1",
+      "ref": "C97"
+    },
+    {
+      "net": "GND",
+      "pin": "2",
+      "ref": "Q4"
+    },
+    {
+      "net": "GND",
+      "pin": "5",
+      "ref": "Q4"
+    },
+    {
+      "net": "GND",
+      "pin": "1",
+      "ref": "U15"
+    },
+    {
+      "net": "GND",
+      "pin": "2",
+      "ref": "U8"
+    },
+    {
+      "net": "GND",
+      "pin": "3",
+      "ref": "U8"
+    },
+    {
+      "net": "GND",
+      "pin": "5",
+      "ref": "U8"
+    },
+    {
+      "net": "GND",
+      "pin": "8",
+      "ref": "U8"
+    },
+    {
+      "net": "GND",
+      "pin": "1",
+      "ref": "U90"
+    }
+  ]
+}

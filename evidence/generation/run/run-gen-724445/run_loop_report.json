@@ -1,0 +1,50 @@
+{
+  "beforeHash": "c12ad533cb9ddf526f80bfa7f80cc7047d34eb2a43ab98353320dcf353d92e68",
+  "guards": {
+    "A1": true,
+    "A2": false,
+    "B": false,
+    "C": true
+  },
+  "intent": "加一路 I2C 温湿度传感器",
+  "schema": "gen-run/1",
+  "startedAt": "2026-12-12T04:45:24.564946+00:00",
+  "steps": [
+    {
+      "nets": 173,
+      "ok": true,
+      "step": "export_before"
+    },
+    {
+      "ok": true,
+      "step": "resolve"
+    },
+    {
+      "errors": [],
+      "ok": true,
+      "step": "contract"
+    },
+    {
+      "failures": [
+        "A2",
+        "B"
+      ],
+      "ok": true,
+      "step": "non_circular"
+    },
+    {
+      "ok": true,
+      "returncode": 0,
+      "step": "apply"
+    },
+    {
+      "failures": [
+        "A2",
+        "B"
+      ],
+      "ok": false,
+      "step": "guards"
+    }
+  ],
+  "verdict": "REJECT_GUARD"
+}

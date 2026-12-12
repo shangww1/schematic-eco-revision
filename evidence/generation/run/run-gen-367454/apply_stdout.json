@@ -1,0 +1,5 @@
+{
+  "returncode": 1,
+  "stderr": "",
+  "stdout": "{\n  \"schema\": \"gen-apply/1\",\n  \"mode\": \"apply\",\n  \"contractSchema\": \"gen/1\",\n  \"page\": \"DEVICE\",\n  \"origin\": {\n    \"x\": 2800,\n    \"y\": 2000\n  },\n  \"sch\": [],\n  \"flagPlan\": [],\n  \"wirePlan\": [],\n  \"ncPlan\": [\n    {\n      \"designator\": \"U90\",\n      \"pins\": [\n        \"5\"\n      ],\n      \"pageName\": \"DEVICE\"\n    }\n  ],\n  \"pinTips\": {},\n  \"warnings\": [\n    \"device not resolved: C9900176667\",\n    \"attach pin not found: U90.1\",\n    \"attach pin not found: U90.2\",\n    \"attach pin not found: U90.3\",\n    \"attach pin not found: U90.4\"\n  ],\n  \"ok\": false,\n  \"placement\": {\n    \"schematicName\": \"DEVICE\",\n    \"sch\": [],\n    \"flagPlan\": [],\n    \"wirePlan\": [],\n    \"ncPlan\": [\n      {\n        \"designator\": \"U90\",\n        \"pins\": [\n          \"5\"\n        ],\n        \"pageName\": \"DEVICE\"\n      }\n    ],\n    \"autoLayout\": false\n  }\n}\n"
+}

@@ -1,0 +1,62 @@
+{
+  "afterHash": "851cab7eaa43118f609fcc0c37125c0f1f558a3bf3cdcdf85f4dee5d8fbc9012",
+  "beforeHash": "c12ad533cb9ddf526f80bfa7f80cc7047d34eb2a43ab98353320dcf353d92e68",
+  "evidenceDir": "<REPO>\\evidence\\generation\\run\\run-gen-911259",
+  "finishedAt": "2026-12-12T04:50:30.142060+00:00",
+  "guards": {
+    "A1": true,
+    "A2": true,
+    "B": true,
+    "C": true
+  },
+  "intent": "加一路 I2C 温湿度传感器",
+  "persisted": true,
+  "readbackHash": "851cab7eaa43118f609fcc0c37125c0f1f558a3bf3cdcdf85f4dee5d8fbc9012",
+  "schema": "gen-run/1",
+  "startedAt": "2026-12-12T04:48:31.346682+00:00",
+  "steps": [
+    {
+      "nets": 173,
+      "ok": true,
+      "step": "export_before"
+    },
+    {
+      "ok": true,
+      "step": "resolve"
+    },
+    {
+      "errors": [],
+      "ok": true,
+      "step": "contract"
+    },
+    {
+      "failures": [
+        "A2",
+        "B"
+      ],
+      "ok": true,
+      "step": "non_circular"
+    },
+    {
+      "ok": true,
+      "returncode": 0,
+      "step": "apply"
+    },
+    {
+      "failures": [],
+      "ok": true,
+      "step": "guards"
+    },
+    {
+      "failures": [],
+      "ok": true,
+      "sameHash": true,
+      "step": "readback"
+    },
+    {
+      "ok": true,
+      "step": "persisted"
+    }
+  ],
+  "verdict": "COMMIT"
+}

@@ -1,0 +1,29 @@
+{
+  "cases": [
+    {
+      "case": "nc_g1",
+      "failures": [
+        "A2"
+      ],
+      "gate": "A2",
+      "verdict": "GUARD_BLOCKED"
+    },
+    {
+      "case": "nc_g2",
+      "failures": [
+        "B"
+      ],
+      "gate": "B",
+      "verdict": "GUARD_BLOCKED"
+    },
+    {
+      "case": "nc_g3",
+      "failures": [
+        "B"
+      ],
+      "gate": "B",
+      "verdict": "GUARD_BLOCKED"
+    }
+  ],
+  "schema": "gen_guards_negative_controls/1"
+}

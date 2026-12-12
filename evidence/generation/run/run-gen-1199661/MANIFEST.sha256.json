@@ -1,0 +1,60 @@
+{
+  "countingRule": "files 的键是原始相对路径，sha256 针对原始内容",
+  "files": {
+    "logs/cli_export_after.json": {
+      "packed": "logs/cli_export_after.json.gz",
+      "packedBytes": 35323,
+      "rawBytes": 388787,
+      "sha256": "ade38110b828c33e48bbcd4353c2aea3987fe34f6252d53bc160ddd43172418e"
+    },
+    "logs/cli_export_before.json": {
+      "packed": "logs/cli_export_before.json.gz",
+      "packedBytes": 35090,
+      "rawBytes": 387402,
+      "sha256": "30808c874c5c94ea7ac15bc227fb51712d0f87fe607e3aef80768c26bdf6e957"
+    },
+    "logs/cli_export_readback.json": {
+      "packed": "logs/cli_export_readback.json.gz",
+      "packedBytes": 35323,
+      "rawBytes": 388787,
+      "sha256": "2cc91891b0e80ab2f3887a3cb2b99ec138b5bee41756a56cba42d2215b66aa43"
+    },
+    "logs/cli_open.json": {
+      "packed": "logs/cli_open.json.gz",
+      "packedBytes": 376,
+      "rawBytes": 538,
+      "sha256": "c1e27ba049fc8e27dce9928145f783f5bb9bf19b64dbaaf4ab578773703115b3"
+    },
+    "logs/cli_session_close.json": {
+      "packed": "logs/cli_session_close.json.gz",
+      "packedBytes": 339,
+      "rawBytes": 459,
+      "sha256": "e1dfe1e4a58a7ed2e607fe97c9464355cbd9a1aa721dc4738e701496eedcdf5c"
+    },
+    "logs/cli_session_list_after.json": {
+      "packed": "logs/cli_session_list_after.json.gz",
+      "packedBytes": 1317,
+      "rawBytes": 5048,
+      "sha256": "e177e9e50d0255d04f250a03a8f8cbc596641d009423a757fb264471c323b561"
+    },
+    "netlist_after.json": {
+      "packed": "netlist_after.json.gz",
+      "packedBytes": 39616,
+      "rawBytes": 647040,
+      "sha256": "fa3217e68da91de4265e8bdbba69fb8fa0f7f0c5bc79be477b7c6e75228f5b15"
+    },
+    "netlist_before.json": {
+      "packed": "netlist_before.json.gz",
+      "packedBytes": 39349,
+      "rawBytes": 644481,
+      "sha256": "d32ae97d88d334173350ac0702a8012278abe29cad54ad38c8d582122b5ab114"
+    },
+    "netlist_readback.json": {
+      "packed": "netlist_readback.json.gz",
+      "packedBytes": 39616,
+      "rawBytes": 647040,
+      "sha256": "fa3217e68da91de4265e8bdbba69fb8fa0f7f0c5bc79be477b7c6e75228f5b15"
+    }
+  },
+  "note": "原始网表与 CLI 日志已 gzip 压缩；sha256 为压缩前内容的哈希，无需解压即可核验。用 scripts/unpack_evidence.py 还原。"
+}

@@ -1,0 +1,270 @@
+# -*- coding: utf-8 -*-
+"""gen_compiler 离线测试：防编造器件 + 混合搜库 + 证据隔离。
+
+核心负对照：模型/调用方自报的 LCSC 未经验证**不得落地**。
+全部离线，resolver 注入 fake；真实搜库门单独放 test_real_cli_*。
+"""
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+import os
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+import gen_compiler as G  # noqa: E402
+from schema_check import GEN_SCHEMA_PATH, validate_record  # noqa: E402
+
+CANONICAL = ROOT / "evidence" / "llm_call.json"
+EXISTING_NETS = {"GND", "IMU_SCL", "ESP_3V3"}
+
+
+@pytest.fixture(autouse=True)
+def _force_offline(monkeypatch):
+    monkeypatch.setenv("LLM_ENABLED", "0")
+
+
+def _pool() -> dict:
+    return G.load_pool()
+
+
+def _ok_result(req: dict) -> dict:
+    lcsc = req.get("lcsc") or "C25804"
+    return {
+        "key": req["key"], "uuid": "runtime-uuid", "libraryUuid": "runtime-lib",
+        "supplierId": lcsc, "name": "resolved-name", "symbolName": "SYM",
+        "footprintName": "R0603", "pinCount": 2,
+    }
+
+
+def _miss_result(req: dict) -> dict:
+    return {"key": req["key"], "error": "not found", "name": req.get("name", "")}
+
+
+def _plan(rc: str = "C25804") -> dict:
+    return {
+        "schema": "gen/1",
+        "intent": "加一个电阻",
+        "devices": [{"key": rc, "want": "0603 10k resistor",
+                     "designator": "R90", "lcsc": rc}],
+        "newRefs": ["R90"],
+        "attach": [],
+        "newNets": [{"name": "TH_ALERT", "members": [{"ref": "R90", "pin": "1"},
+                                                     {"ref": "R90", "pin": "2"}]}],
+        "ncPlan": [],
+        "rationale": "test",
+    }
+
+
+def _compile(monkeypatch, tmp_path, *, resolver, plan=None, net_map=None):
+    """绕过 LLM 调用，直接把 plan 送进 select_devices + 校验管线。"""
+    from redact import redact
+
+    pool = _pool()
+    selected = G.select_devices(plan or _plan(), resolver, pool)
+    record = {
+        "schema": "gen/1", "intent": "test", "source": "rule",
+        "devices": selected["devices"],
+        "newRefs": (plan or _plan())["newRefs"],
+        "attach": (plan or _plan())["attach"],
+        "newNets": (plan or _plan())["newNets"],
+        "ncPlan": (plan or _plan())["ncPlan"],
+        "rationale": "test", "selectionMode": selected["selectionMode"],
+        "verification": {"verified": selected["allVerified"],
+                         "source": "resolver" if selected["selectionMode"] == "free" else "pool",
+                         "checkedAt": "2026-01-01T00:00:00+00:00"},
+        "verdict": "COMMIT",
+    }
+    errs = G.validate_gen_contract(
+        record,
+        verified={d["key"]: bool(d.get("verification")) for d in selected["devices"]},
+        pool=pool, existing_nets=EXISTING_NETS, existing_refs={"U8", "Q4"},
+    )
+    record["errors"] = errs
+    record["verdict"] = "COMMIT" if not errs else "REJECT"
+    record["evidencePath"] = str(tmp_path / "llm.json")
+    return record
+
+
+# ---------------------------------------------------------------------------
+# 核心：防编造
+# ---------------------------------------------------------------------------
+def test_gen_compiler_positive_free(tmp_path):
+    """自由选命中 → free / COMMIT，verification 来自 resolver。"""
+    r = _compile(None, tmp_path, resolver=lambda reqs: [_ok_result(x) for x in reqs])
+    assert r["verdict"] == "COMMIT"
+    assert r["selectionMode"] == "free"
+    assert r["devices"][0]["verification"]["source"] == "resolver"
+
+
+def test_gen_compiler_fabricated_lcsc_rejected(tmp_path):
+    """虚构 LCSC 且池里没有 → verified=false，REJECT，不落地。"""
+    r = _compile(None, tmp_path, resolver=lambda reqs: [_miss_result(x) for x in reqs],
+                 plan=_plan("C999999"))
+    assert r["verdict"] == "REJECT"
+    assert r["devices"][0]["verification"] is None
+    assert any("not verified" in e for e in r["errors"])
+
+
+def test_gen_compiler_fallback_marks_mode(tmp_path):
+    """自由选失败 → 池命中并复验成功 → fallback/source=pool。"""
+    calls = []
+
+    def resolver(reqs):
+        calls.append(list(reqs))
+        if len(calls) == 1:
+            return [_miss_result(x) for x in reqs]
+        return [_ok_result(x) for x in reqs]
+
+    r = _compile(None, tmp_path, resolver=resolver, plan=_plan("C14663"))
+    assert r["selectionMode"] == "fallback"
+    assert r["devices"][0]["verification"]["source"] == "pool"
+    assert r["devices"][0]["verification"]["supplierId"] == "C14663"
+    assert len(calls) == 2  # 自由选 + 池复验，都是批量一次
+
+
+def test_gen_compiler_pool_reverify_failure_rejected(tmp_path):
+    """池里存在但复验失败 → 仍 REJECT（池不是免检通道）。"""
+    def resolver(reqs):
+        return [_ok_result(x) for x in reqs] if len(reqs) == 0 else [_miss_result(x) for x in reqs]
+
+    r = _compile(None, tmp_path, resolver=resolver, plan=_plan("C25804"))
+    assert r["verdict"] == "REJECT"
+    assert r["devices"][0]["verification"] is None
+
+
+def test_gen_compiler_model_spoof_verification(monkeypatch, tmp_path):
+    """模型自报 verification/uuid/verdict → 编排入口必须剥离，伪值不进契约。"""
+    import llm_client
+
+    spoofed = _plan()
+    spoofed["verification"] = {"verified": True, "source": "resolver", "uuid": "spoofed-root"}
+    spoofed["selectionMode"] = "free"
+    spoofed["verdict"] = "COMMIT"
+    spoofed["uuid"] = "spoofed-root-uuid"
+    spoofed["devices"][0]["verification"] = {"verified": True, "uuid": "spoofed-dev"}
+    spoofed["devices"][0]["uuid"] = "spoofed-dev-uuid"
+
+    monkeypatch.setenv("LLM_ENABLED", "1")
+    monkeypatch.setattr(llm_client, "api_key", lambda: "dummy-for-test")
+    monkeypatch.setattr(
+        G, "compile_gen_llm",
+        lambda text, net_map: (copy.deepcopy(spoofed), {
+            "provider": "fake", "model": "fake", "timestamp": "t",
+            "success": True, "mode": "llm", "response_raw": "{}",
+        }),
+    )
+
+    record = G.compile_gen_intent(
+        "加个电阻", {}, resolver=lambda reqs: [_ok_result(x) for x in reqs],
+        pool=_pool(), evidence_path=tmp_path / "llm.json",
+    )
+    assert record["source"] == "llm"
+    assert record["verdict"] == "COMMIT"
+    assert "uuid" not in record
+    assert "uuid" not in record["devices"][0]
+    assert record["devices"][0]["verification"]["source"] == "resolver"
+    assert "spoofed" not in json.dumps(record, ensure_ascii=False)
+
+
+def test_gen_compiler_spoofed_supplier_mismatch():
+    """resolver 返回的 supplierId 与提示 LCSC 不等 → 不算命中。"""
+    def resolver(reqs):
+        return [{**_ok_result(x), "supplierId": "C000000"} for x in reqs]
+
+    sel = G.select_devices(_plan("C25804"), resolver, _pool())
+    assert sel["devices"][0]["verification"] is None or sel["devices"][0]["verification"]["source"] == "pool"
+
+
+# ---------------------------------------------------------------------------
+# 契约级规则
+# ---------------------------------------------------------------------------
+def test_gen_compiler_new_net_allowed_but_collision_rejected(tmp_path):
+    """新网名允许；与既有网 GND 撞名 → 错误。"""
+    r = _compile(None, tmp_path, resolver=lambda reqs: [_ok_result(x) for x in reqs])
+    assert r["verdict"] == "COMMIT"
+
+    plan = _plan()
+    plan["newNets"][0]["name"] = "GND"
+    r2 = _compile(None, tmp_path, resolver=lambda reqs: [_ok_result(x) for x in reqs], plan=plan)
+    assert r2["verdict"] == "REJECT"
+    assert any("collides" in e for e in r2["errors"])
+
+
+def test_gen_compiler_newref_collision(tmp_path):
+    """新位号与现有位号冲突 → REJECT。"""
+    plan = _plan()
+    plan["newRefs"] = ["U8"]
+    plan["devices"][0]["designator"] = "U8"
+    plan["newNets"][0]["members"][0]["ref"] = "U8"
+    plan["newNets"][0]["members"][1]["ref"] = "U8"
+    r = _compile(None, tmp_path, resolver=lambda reqs: [_ok_result(x) for x in reqs], plan=plan)
+    assert r["verdict"] == "REJECT"
+    assert any("collides" in e for e in r["errors"])
+
+
+def test_gen_compiler_attach_unknown_net(tmp_path):
+    """attach 指向既非现有也未声明的网络 → REJECT。"""
+    plan = _plan()
+    plan["attach"] = [{"ref": "R90", "pin": "1", "net": "NEVER_DECLARED"}]
+    r = _compile(None, tmp_path, resolver=lambda reqs: [_ok_result(x) for x in reqs], plan=plan)
+    assert r["verdict"] == "REJECT"
+    assert any("unknown net" in e for e in r["errors"])
+
+
+def test_gen_compiler_nc_coverage_contract():
+    """ncPlan 的位号必须在 newRefs（契约级 NC-G3）。"""
+    plan = _plan()
+    plan["ncPlan"] = [{"designator": "U99", "pins": ["3"]}]
+    selected = G.select_devices(plan, lambda reqs: [_ok_result(x) for x in reqs], _pool())
+    record = {
+        "schema": "gen/1", "intent": "t", "source": "rule", "devices": selected["devices"],
+        "newRefs": plan["newRefs"], "attach": plan["attach"], "newNets": plan["newNets"],
+        "ncPlan": plan["ncPlan"], "rationale": "t", "selectionMode": "free",
+        "verification": {"verified": True, "source": "resolver", "checkedAt": "t"},
+        "verdict": "COMMIT",
+    }
+    errs = G.validate_gen_contract(record, verified={"C25804": True}, pool=_pool(),
+                                   existing_nets=EXISTING_NETS, existing_refs={"U8"})
+    assert any("ncPlan" in e for e in errs)
+
+
+def test_gen_compiler_schema_parameterized():
+    """gen-schema 生效；eco-schema 默认路径未退化。"""
+    from schema_check import validate_record as eco_validate
+
+    good = {
+        "schema": "gen/1", "intent": "x", "source": "rule", "selectionMode": "free",
+        "devices": [{"key": "C25804", "want": "10k", "designator": "R90"}],
+        "newRefs": ["R90"], "attach": [], "newNets": [], "ncPlan": [],
+        "rationale": "x", "verification": {"verified": True, "source": "resolver"},
+        "verdict": "COMMIT",
+    }
+    assert validate_record(good, GEN_SCHEMA_PATH) == []
+    assert eco_validate({"schema": "not-eco"})  # ECO 默认仍会报错
+
+
+def test_gen_compiler_evidence_isolation(tmp_path):
+    """生成式证据不得写 canonical evidence/llm_call.json。"""
+    before = hashlib.sha256(CANONICAL.read_bytes()).hexdigest() if CANONICAL.is_file() else None
+    with pytest.raises(ValueError, match="canonical"):
+        G.compile_gen_intent("x", {}, resolver=lambda reqs: [_ok_result(r) for r in reqs],
+                             evidence_path=CANONICAL)
+    after = hashlib.sha256(CANONICAL.read_bytes()).hexdigest() if CANONICAL.is_file() else None
+    assert after == before
+
+
+def test_gen_compiler_rule_fallback(tmp_path):
+    """LLM_ENABLED=0 → 确定性兜底契约，仍能完成器件校验。"""
+    target = tmp_path / "llm.json"
+    r = G.compile_gen_intent("加一个上拉电阻", {}, resolver=lambda reqs: [_ok_result(x) for x in reqs],
+                             pool=_pool(), evidence_path=target)
+    assert r["source"] == "rule"
+    assert r["verdict"] == "COMMIT"
+    assert target.is_file() and (tmp_path / "llm_fallback.json").is_file()

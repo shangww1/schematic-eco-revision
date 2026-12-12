@@ -1,0 +1,130 @@
+{
+  "probe": "existing-net-attach",
+  "mode": "wire-with-flag",
+  "args": {
+    "page": "DEVICE",
+    "x": 2800,
+    "y": 2000,
+    "rotate": 0,
+    "wireLength": 90,
+    "lcsc": "C25804",
+    "name": "0603 10k",
+    "designator": "RPROBE2",
+    "net": "IMU_SCL",
+    "pin": "1"
+  },
+  "steps": [
+    {
+      "step": "resolve",
+      "ok": true,
+      "name": "0603WAF1002T5E",
+      "pinCount": 2
+    },
+    {
+      "step": "anchor",
+      "ok": true,
+      "pinNumber": "1",
+      "tip": {
+        "x": 2780,
+        "y": 2000
+      },
+      "endX": 2870,
+      "endY": 2000
+    },
+    {
+      "step": "placeInstances",
+      "ok": true,
+      "symbols": 1,
+      "wires": 1
+    }
+  ],
+  "resolved": {
+    "name": "0603WAF1002T5E",
+    "uuid": "b948db94476e4027ac8953235755ec96",
+    "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+    "designator": "R?",
+    "supplierId": "C25804",
+    "pinCount": 2
+  },
+  "pinTips": [
+    {
+      "pinNumber": "2",
+      "tip": {
+        "x": 2820,
+        "y": 2000
+      }
+    },
+    {
+      "pinNumber": "1",
+      "tip": {
+        "x": 2780,
+        "y": 2000
+      }
+    }
+  ],
+  "attach": {
+    "mode": "wire-with-flag",
+    "flagPlan": [
+      {
+        "pageName": "DEVICE",
+        "type": "Power",
+        "net": "IMU_SCL",
+        "x": 2870,
+        "y": 2000,
+        "rotation": 0
+      }
+    ],
+    "wirePlan": [
+      {
+        "pageName": "DEVICE",
+        "net": "IMU_SCL",
+        "chains": [
+          [
+            2780,
+            2000,
+            2870,
+            2000
+          ]
+        ],
+        "hideLabel": true
+      }
+    ],
+    "result": {
+      "symbols": [
+        {
+          "ref": "RPROBE2",
+          "ok": true
+        }
+      ],
+      "flags": [
+        {
+          "net": "IMU_SCL",
+          "ok": true,
+          "id": "d984c1e8ca581e3b"
+        }
+      ],
+      "wires": [
+        {
+          "net": "IMU_SCL",
+          "ok": true,
+          "id": "36644b8ef6d7084e"
+        }
+      ],
+      "batches": 3,
+      "imported": false
+    }
+  },
+  "anchor": {
+    "pinNumber": "1",
+    "tip": {
+      "x": 2780,
+      "y": 2000
+    },
+    "stub": {
+      "x": 2870,
+      "y": 2000
+    },
+    "net": "IMU_SCL"
+  },
+  "ok": true
+}

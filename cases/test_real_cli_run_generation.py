@@ -1,0 +1,91 @@
+# -*- coding: utf-8 -*-
+"""阶段三真实门：加一路 I2C 温湿度的完整闭环。
+
+运行：
+  EPRJ3_PRISTINE_DIR=<pristine> LCEDA_PRO_EXE=<cli> \
+  RUN_REAL_CLI=1 pytest cases/test_real_cli_run_generation.py -q
+
+verdict=COMMIT 才通过；任何 REJECT_* 都如实落证并保留工作副本供诊断。
+"""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from cli_bridge import CLIBridge  # noqa: E402
+from gen_compiler import load_pool, node_resolver  # noqa: E402
+from generation_chain import run_generation  # noqa: E402
+from project_paths import cli_exe, pristine_dir, project_index, run_workspace  # noqa: E402
+from workspace import reset_workspace  # noqa: E402
+
+REAL = os.environ.get("RUN_REAL_CLI") == "1"
+EV = ROOT / "evidence" / "generation" / "run"
+
+
+@pytest.mark.skipif(not REAL, reason="RUN_REAL_CLI not set")
+def test_real_cli_run_generation():
+    """真实闭环：SHTC3 接入 IMU I2C 总线，四门全过且落盘。"""
+    if not REAL:
+        pytest.skip()
+    try:
+        cli = cli_exe()
+        pristine = pristine_dir()
+    except RuntimeError as exc:
+        pytest.skip(str(exc))
+    if not cli.is_file() or not pristine.is_dir():
+        pytest.skip("CLI or pristine missing")
+
+    doctor = subprocess.run([str(cli), "doctor"], capture_output=True, text=True, timeout=60)
+    try:
+        if not json.loads(doctor.stdout)["value"]["connected"]:
+            pytest.skip("EDA not connected")
+    except Exception:  # noqa: BLE001
+        pytest.skip("doctor failed")
+
+    stamp = "run-gen-%d" % (int(time.time() * 1000) % 10_000_000)
+    work = run_workspace(stamp=stamp)
+    print("\nworkspace:", work)
+    reset_workspace(pristine, work)
+    project = project_index(work)
+    evidence = EV / stamp
+    evidence.mkdir(parents=True, exist_ok=True)
+    bridge = CLIBridge(cli, ROOT, evidence / "logs")
+
+    result = run_generation(
+        bridge, project,
+        intent_text="加一路 I2C 温湿度传感器",
+        resolver=node_resolver(cli=cli, timeout=300),
+        pool=load_pool(),
+        evidence_dir=evidence,
+    )
+    from redact import redact
+
+    report_path = evidence / "run_loop_report.json"
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(json.dumps(redact(result), ensure_ascii=False, indent=2,
+                                      sort_keys=True) + "\n", encoding="utf-8")
+    print("\nverdict:", result["verdict"])
+    print("guards:", result.get("guards"))
+    print("steps:", [(s["step"], s["ok"]) for s in result["steps"]])
+
+    assert result["verdict"] == "COMMIT", (
+        "闭环未通过: %s / steps=%s" % (
+            result["verdict"],
+            [(s["step"], s["ok"], s.get("failures")) for s in result["steps"]]))
+    assert all(result["guards"].values())
+    assert result.get("persisted") is True
+    assert result["afterHash"] == result["readbackHash"]
+    assert any(s["step"] == "non_circular" and not s["ok"] for s in result["steps"]) is False
+    # 非循环论证那一步的断言是「护栏必须失败」→ step(ok=False) 会被记为失败步骤，
+    # 但 run_generation 内部用 not self_check.can_save 判 ok=True。上面再确认一次：
+    nc = next(s for s in result["steps"] if s["step"] == "non_circular")
+    assert nc["ok"] is True, "非循环论证没有拦住同一份网表"

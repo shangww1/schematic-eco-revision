@@ -1,0 +1,47 @@
+{
+  "schema": "gen-apply/1",
+  "mode": "apply",
+  "contractSchema": "gen/1",
+  "page": "DEVICE",
+  "origin": {
+    "x": 2800,
+    "y": 2000
+  },
+  "sch": [],
+  "flagPlan": [],
+  "wirePlan": [],
+  "ncPlan": [
+    {
+      "designator": "U90",
+      "pins": [
+        "5"
+      ],
+      "pageName": "DEVICE"
+    }
+  ],
+  "pinTips": {},
+  "warnings": [
+    "device not resolved: C9900176667",
+    "attach pin not found: U90.1",
+    "attach pin not found: U90.2",
+    "attach pin not found: U90.3",
+    "attach pin not found: U90.4"
+  ],
+  "ok": false,
+  "placement": {
+    "schematicName": "DEVICE",
+    "sch": [],
+    "flagPlan": [],
+    "wirePlan": [],
+    "ncPlan": [
+      {
+        "designator": "U90",
+        "pins": [
+          "5"
+        ],
+        "pageName": "DEVICE"
+      }
+    ],
+    "autoLayout": false
+  }
+}

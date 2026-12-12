@@ -1,0 +1,42 @@
+[
+  {
+    "key": "TEMP_0",
+    "name": "SHT30"
+  },
+  {
+    "key": "TEMP_1",
+    "name": "SHT31"
+  },
+  {
+    "key": "TEMP_2",
+    "name": "SHT35"
+  },
+  {
+    "key": "TEMP_3",
+    "name": "SHTC3"
+  },
+  {
+    "key": "TEMP_4",
+    "name": "BME280"
+  },
+  {
+    "key": "TEMP_5",
+    "name": "BMP280"
+  },
+  {
+    "key": "TEMP_6",
+    "name": "AHT20"
+  },
+  {
+    "key": "TEMP_7",
+    "name": "AHT10"
+  },
+  {
+    "key": "TEMP_8",
+    "name": "HDC1080"
+  },
+  {
+    "key": "TEMP_9",
+    "name": "SHT4x"
+  }
+]

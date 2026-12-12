@@ -1,0 +1,78 @@
+{
+  "A1": {
+    "locked_nets": [
+      "GND"
+    ],
+    "mismatches": [],
+    "passed": true
+  },
+  "A2": {
+    "mismatches": [
+      {
+        "net": "IMU_SCL",
+        "pin": "1",
+        "reason": "endpoint_absent",
+        "ref": "U9"
+      }
+    ],
+    "passed": false
+  },
+  "B": {
+    "added": [
+      "TH_ALERT"
+    ],
+    "details": {
+      "absent_refs": [],
+      "collision": [],
+      "floating": [],
+      "missing": [],
+      "undersized": [],
+      "unexpected": []
+    },
+    "passed": true
+  },
+  "C": {
+    "declaredAttach": [
+      [
+        "U9",
+        "1",
+        "IMU_SCL"
+      ]
+    ],
+    "missing_refs": [],
+    "passed": true,
+    "removed_nets": [],
+    "undeclaredAttach": []
+  },
+  "canSave": false,
+  "case": "nc_g1",
+  "counts": {
+    "afterEndpoints": 5,
+    "afterNets": 3,
+    "attachedNets": 1,
+    "beforeEndpoints": 3,
+    "beforeNets": 2,
+    "declaredNewNets": 1,
+    "lockedNets": 1,
+    "newRefs": 2
+  },
+  "declaredAttach": [
+    [
+      "U9",
+      "1",
+      "IMU_SCL"
+    ]
+  ],
+  "expectation": "声明接 IMU_SCL 但实际未接 → A2 必须拦",
+  "expectedGate": "A2",
+  "failures": [
+    "A2"
+  ],
+  "hashes": {
+    "after": "b674e7c7d79716cf3f768212049ee2cf5b92395db047caa9d147f063725158b8",
+    "before": "a6676c90928d07b3031c9f7a330c7057d521e7289f6c8e8a73ae6da5395be3ad"
+  },
+  "schema": "gen_guards/1",
+  "undeclaredAttach": [],
+  "verdict": "GUARD_BLOCKED"
+}

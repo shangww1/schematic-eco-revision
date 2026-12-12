@@ -1,0 +1,73 @@
+{
+  "A1": {
+    "locked_nets": [
+      "GND"
+    ],
+    "mismatches": [],
+    "passed": true
+  },
+  "A2": {
+    "mismatches": [],
+    "passed": true
+  },
+  "B": {
+    "added": [
+      "TH_ALERT"
+    ],
+    "details": {
+      "absent_refs": [],
+      "collision": [],
+      "floating": [],
+      "missing": [],
+      "undersized": [
+        "TH_ALERT"
+      ],
+      "unexpected": []
+    },
+    "passed": false
+  },
+  "C": {
+    "declaredAttach": [
+      [
+        "U9",
+        "1",
+        "IMU_SCL"
+      ]
+    ],
+    "missing_refs": [],
+    "passed": true,
+    "removed_nets": [],
+    "undeclaredAttach": []
+  },
+  "canSave": false,
+  "case": "nc_g2",
+  "counts": {
+    "afterEndpoints": 5,
+    "afterNets": 3,
+    "attachedNets": 1,
+    "beforeEndpoints": 3,
+    "beforeNets": 2,
+    "declaredNewNets": 1,
+    "lockedNets": 1,
+    "newRefs": 2
+  },
+  "declaredAttach": [
+    [
+      "U9",
+      "1",
+      "IMU_SCL"
+    ]
+  ],
+  "expectation": "新网只有 1 个端点 → B 必须拦",
+  "expectedGate": "B",
+  "failures": [
+    "B"
+  ],
+  "hashes": {
+    "after": "35d4dc2f50a17739e7ee75e517555529293475ed7e1b069d2e09db8840a56867",
+    "before": "a6676c90928d07b3031c9f7a330c7057d521e7289f6c8e8a73ae6da5395be3ad"
+  },
+  "schema": "gen_guards/1",
+  "undeclaredAttach": [],
+  "verdict": "GUARD_BLOCKED"
+}
