@@ -44,8 +44,9 @@ GEN_SYSTEM_PROMPT = """你是硬件原理图「生成式设计」意图编译器
 
 硬性规则：
 1. devices[] 只能写 key / want（器件意图，如 "0603 10k resistor"）/ designator / role。
-2. **禁止输出 lcsc、uuid、libraryUuid、verification、selectionMode、source、verdict 等落地字段**——
-   这些字段必须由代码在真实搜库后回填。你可以写 lcsc 作为"提示"，但它不会被直接采信。
+2. 你可以写 lcsc 作为"提示"，但它**不会被直接采信**——器件必须经真实搜库校验，
+   且搜到的器件名要与 want 的型号一致。verification / selectionMode / uuid /
+   libraryUuid / source / verdict 等落地字段一律由代码回填，禁止自行填写。
 3. attach[] 的 net 必须是已有网络名，或本契约 newNets 中声明的名字。
 4. newNets[] 的 name 不得与已有网络重名；每个新网的 members 至少要能展开成 2 个物理端点。
 5. 新增元件的每个物理引脚必须落网，或在 ncPlan 中显式声明为 NC。
@@ -66,6 +67,53 @@ GEN_SYSTEM_PROMPT = """你是硬件原理图「生成式设计」意图编译器
 
 
 # ---------------------------------------------------------------------------
+# 型号 token 与器件名一致性
+# ---------------------------------------------------------------------------
+_MODEL_RE = re.compile(r"\b[A-Za-z][A-Za-z0-9_-]*\b")
+
+# 含数字但不是型号的通用词。不排除的话，want="SHTC3 I2C ..." 里的 i2c
+# 会命中 "SHT30 I2C ..." / "AHT20 I2C ..." / "ADS1115 I2C ADC"，
+# 等于把「防编造」变成「防君子」——已实测复现，故必须排除。
+_GENERIC_TOKENS = {"i2c", "i2s", "rs232", "rs485", "rs422",
+                   "sot23", "sot223", "to252", "to263"}
+
+# 池兜底匹配时要跳过的泛类词：category/tags 里的通用描述，
+# 否则任何含 "sensor" 的 want 都会先撞上池里排在前面的器件。
+_GENERIC_TAGS = {"sensor", "temperature", "humidity", "i2c", "adc", "imu",
+                 "motion", "pressure", "resistor", "capacitor"}
+
+
+def _norm(value: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", str(value or "").lower())
+
+
+def model_tokens(text: str) -> set[str]:
+    """提取型号 token：≥2 字母 + ≥1 数字，并排除通用总线/封装词。"""
+    out: set[str] = set()
+    for raw in _MODEL_RE.findall(str(text or "")):
+        n = _norm(raw)
+        if (len(n) >= 3 and sum(c.isalpha() for c in n) >= 2
+                and any(c.isdigit() for c in n) and n not in _GENERIC_TOKENS):
+            out.add(n)
+    return out
+
+
+def name_matches(want: str, resolved_name: str) -> bool:
+    """want 提不出型号 token 时放行（交给 hint / 池校验）；否则至少命中一个 token。
+
+    这是 hint 缺失时的唯一防线：LLM 路径按设计不输出 lcsc，
+    若这里不校验，模糊搜索的任意首个结果都会被当成「已验证器件」。
+    """
+    want_tokens = model_tokens(want)
+    if not want_tokens:
+        return True
+    name_tokens = model_tokens(resolved_name)
+    name_norm = _norm(resolved_name)
+    return any(t in name_tokens or (len(t) >= 4 and t in name_norm)
+               for t in want_tokens)
+
+
+# ---------------------------------------------------------------------------
 # 候选池
 # ---------------------------------------------------------------------------
 def load_pool(path: str | Path | None = None) -> dict[str, Any]:
@@ -79,18 +127,40 @@ def load_pool(path: str | Path | None = None) -> dict[str, Any]:
 
 
 def _pool_lookup(pool: dict[str, Any], want: str, hint: str | None) -> dict[str, Any] | None:
+    """四级优先级：料号 → query/resolvedName 整串 → 型号 token → 泛类兜底。
+
+    旧实现是「池 token ⊂ want」，want 里只要出现 "sensor" 就会先撞上
+    池里靠前的 MPU-6500，实测 want="SHTC3 I2C temperature humidity sensor"
+    无 hint 时返回 C50278 而非 C9900176667。
+    """
     devices = pool.get("devices", [])
+    # ① 料号精确
     if hint:
-        for d in devices:
-            if str(d.get("lcsc")) == str(hint):
-                return d
-    text = (want or "").lower()
+        hit = next((d for d in devices if str(d.get("lcsc")) == str(hint)), None)
+        if hit:
+            return hit
+    want_norm, want_tokens = _norm(want), model_tokens(want)
+    # ② query / resolvedName 整串归一化包含（不用短 value，避免 "10K" 误命中）
     for d in devices:
-        tokens = [str(d.get("query", "")), str(d.get("value", "")),
-                  str(d.get("category", "")), " ".join(d.get("tags", []))]
-        if any(t and t.lower() in text for t in tokens if t):
+        for field in ("query", "resolvedName"):
+            v = _norm(d.get(field))
+            if v and v in want_norm:
+                return d
+    # ③ 型号 token 命中
+    for d in devices:
+        text = " ".join([str(d.get("value", "")), str(d.get("resolvedName", "")),
+                         str(d.get("query", "")), " ".join(d.get("tags", []))])
+        if want_tokens & model_tokens(text):
+            return d
+    # ④ 泛类兜底（排除泛类词，避免 MPU-6500 抢 SHTC3）
+    for d in devices:
+        tokens = [str(d.get("category", ""))] + [
+            t for t in d.get("tags", [])
+            if len(str(t)) >= 4 and str(t).lower() not in _GENERIC_TAGS]
+        if any(_norm(t) in want_norm for t in tokens if t):
             return d
     return None
+
 
 
 # ---------------------------------------------------------------------------
@@ -145,14 +215,15 @@ def select_devices(
 
     first = {str(r.get("key")): r for r in resolver(requests)}
 
-    def _ok(result: dict[str, Any] | None, hint: str | None) -> bool:
+    def _ok(result: dict[str, Any] | None, hint: str | None, want: str) -> bool:
         if not result or result.get("error"):
             return False
         if not (result.get("uuid") and result.get("libraryUuid") and result.get("supplierId")):
             return False
         if hint and str(result.get("supplierId")) != str(hint):
             return False
-        return True
+        # hint 缺失时（LLM 路径的常态）名字一致性是唯一防线，不能省。
+        return name_matches(want, str(result.get("name", "")))
 
     verified_devices: list[dict[str, Any]] = []
     details: list[dict[str, Any]] = []
@@ -163,7 +234,7 @@ def select_devices(
         key = str(d["key"])
         hint = str(d["lcsc"]) if d.get("lcsc") else None
         result = first.get(key)
-        if _ok(result, hint):
+        if _ok(result, hint, str(d.get("want", ""))):
             v = {
                 "verified": True,
                 "source": "resolver",
@@ -188,6 +259,7 @@ def select_devices(
         fallback_requests.append({"key": key, "lcsc": lcsc, "name": str(candidate.get("query", ""))})
         fallback_meta[key] = candidate
 
+    second: dict[str, Any] = {}
     if fallback_requests:
         second = {str(r.get("key")): r for r in resolver(fallback_requests)}
         done = {d["key"] for d in verified_devices}
@@ -199,7 +271,10 @@ def select_devices(
             if candidate is None:
                 continue
             result = second.get(key)
-            if not _ok(result, str(candidate["lcsc"])):
+            # 复验要确认「再解析出的就是该候选型号」，故比对候选身份而非原始 want。
+            candidate_identity = str(
+                candidate.get("resolvedName") or candidate.get("query") or d.get("want", ""))
+            if not _ok(result, str(candidate["lcsc"]), candidate_identity):
                 verified_devices.append({**d, "verification": None})
                 details.append({"key": key, "source": "pool", "verified": False,
                                 "reason": "pool re-resolve failed"})
@@ -223,6 +298,11 @@ def select_devices(
         "details": details,
         "allVerified": all_verified,
         "selectionMode": "free" if all(x["source"] == "resolver" for x in details) else "fallback",
+        # 落盘用：两次搜库的请求与结果，供调用方做交叉校验与留证。
+        "requests": requests,
+        "resolved": first,
+        "fallbackRequests": fallback_requests,
+        "fallbackResolved": second,
     }
 
 

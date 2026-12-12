@@ -34,11 +34,19 @@ def _pool() -> dict:
     return G.load_pool()
 
 
-def _ok_result(req: dict) -> dict:
+def _ok_result(req: dict, name: str | None = None) -> dict:
+    """模拟真实搜库成功。
+
+    name 默认取池中该料号的 resolvedName，而不是恒定的 "resolved-name"——
+    否则无法模拟「搜到的器件名与请求对不上」这一真实场景。
+    """
     lcsc = req.get("lcsc") or "C25804"
+    if name is None:
+        hit = next((d for d in _pool()["devices"] if d["lcsc"] == lcsc), None)
+        name = hit["resolvedName"] if hit else "resolved-name"
     return {
         "key": req["key"], "uuid": "runtime-uuid", "libraryUuid": "runtime-lib",
-        "supplierId": lcsc, "name": "resolved-name", "symbolName": "SYM",
+        "supplierId": lcsc, "name": name, "symbolName": "SYM",
         "footprintName": "R0603", "pinCount": 2,
     }
 
@@ -268,3 +276,60 @@ def test_gen_compiler_rule_fallback(tmp_path):
     assert r["source"] == "rule"
     assert r["verdict"] == "COMMIT"
     assert target.is_file() and (tmp_path / "llm_fallback.json").is_file()
+
+
+# ---------------------------------------------------------------------------
+# 回归：防编造器件必须在「搜到的名字与请求不符」时失效
+# 背景：旧实现 hint 为 None 时跳过全部校验，want="SHTC3 I2C ..." 被
+# 模糊搜到的 DHT11 冒充，契约记 DHT11 而实际放置 SHTC3 仍 COMMIT。
+# ---------------------------------------------------------------------------
+def test_gen_compiler_model_tokens_and_name_match():
+    """型号 token 提取与名字一致性判定。"""
+    assert G.model_tokens("SHTC3 I2C temperature humidity sensor") == {"shtc3"}
+    assert G.model_tokens("MPU-6500 6-axis IMU") == {"mpu6500"}
+    # 纯数字/无字母前缀的不算型号；I2C 这类总线词必须排除
+    assert G.model_tokens("0603 10k resistor") == set()
+
+    assert G.name_matches("SHTC3 I2C temperature humidity sensor", "SHTC3") is True
+    assert G.name_matches("SHTC3 I2C temperature humidity sensor", "SHTC3_C9900176667") is True
+    assert G.name_matches("SHTC3 I2C temperature humidity sensor",
+                          "DHT11 Temperature-Humidity Sensor") is False
+    # i2c 不是型号 token，故同含 I2C 的兄弟型号不得被放行
+    assert G.name_matches("SHTC3 I2C temperature humidity sensor",
+                          "SHT30 I2C temperature humidity sensor") is False
+    assert G.name_matches("SHTC3 I2C temperature humidity sensor", "AHT20 I2C temperature humidity sensor") is False
+    assert G.name_matches("SHTC3 I2C temperature humidity sensor", "ADS1115 I2C ADC") is False
+    # want 提不出型号时放行（交给 hint / 池）
+    assert G.name_matches("0603 10k resistor", "0603WAF1002T5E") is True
+
+
+def test_gen_compiler_pool_lookup_prefers_exact_model():
+    """池匹配必须按型号精确命中，不能因 want 含 "sensor" 就返回靠前的 MPU-6500。"""
+    pool = _pool()
+    assert G._pool_lookup(pool, "SHTC3 I2C temperature humidity sensor", None)["lcsc"] == "C9900176667"
+    assert G._pool_lookup(pool, "SHT30 I2C temperature humidity sensor", None)["lcsc"] == "C7461831"
+    assert G._pool_lookup(pool, "0603 10k resistor", None)["lcsc"] == "C25804"
+    assert G._pool_lookup(pool, "MPU-6500 6-axis IMU", None)["lcsc"] == "C50278"
+    # 料号提示优先级最高
+    assert G._pool_lookup(pool, "whatever", "C14663")["lcsc"] == "C14663"
+
+
+def test_gen_compiler_resolved_name_mismatch_rejected(tmp_path):
+    """搜到的器件名与 want 型号不符 → 判未命中，绝不落地成 verified。"""
+    plan = {
+        "schema": "gen/1", "intent": "加一路 I2C 温湿度",
+        "devices": [{"key": "C9900176667", "want": "SHTC3 I2C temperature humidity sensor",
+                     "designator": "U90", "role": "sensor"}],  # 故意不带 lcsc，模拟 LLM 路径
+        "newRefs": ["U90"], "attach": [], "newNets": [],
+        "ncPlan": [], "rationale": "test",
+    }
+
+    def resolver(reqs):
+        # 模拟系统库模糊搜索返回 DHT11（旧实现会把它当成 SHTC3 的命中）
+        return [{"key": r["key"], "uuid": "u", "libraryUuid": "l",
+                 "supplierId": "C431941", "name": "DHT11 Temperature-Humidity Sensor",
+                 "pinCount": 1} for r in reqs]
+
+    sel = G.select_devices(plan, resolver, _pool())
+    assert sel["devices"][0]["verification"] is None
+    assert sel["allVerified"] is False

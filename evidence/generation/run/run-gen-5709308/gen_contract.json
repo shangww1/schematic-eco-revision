@@ -1,0 +1,68 @@
+{
+  "attach": [
+    {
+      "net": "IMU_3V3",
+      "pin": "1",
+      "ref": "U90"
+    },
+    {
+      "net": "IMU_SCL",
+      "pin": "2",
+      "ref": "U90"
+    },
+    {
+      "net": "IMU_SDA",
+      "pin": "3",
+      "ref": "U90"
+    },
+    {
+      "net": "GND",
+      "pin": "4",
+      "ref": "U90"
+    }
+  ],
+  "crossCheck": [],
+  "devices": [
+    {
+      "designator": "U90",
+      "key": "C9900176667",
+      "lcsc": "C9900176667",
+      "role": "sensor",
+      "verification": {
+        "checkedAt": "2026-12-12T11:43:00.882369+00:00",
+        "footprintName": "SENSORM-SMD_4P-L2.0-W2.0-P1.00",
+        "name": "SHTC3",
+        "pinCount": 5,
+        "source": "resolver",
+        "supplierId": "C9900176667",
+        "symbolName": "SHTC3_C9900176667",
+        "verified": true
+      },
+      "want": "SHTC3 I2C temperature humidity sensor"
+    }
+  ],
+  "errors": [],
+  "intent": "加一路 I2C 温湿度",
+  "ncPlan": [
+    {
+      "designator": "U90",
+      "pins": [
+        "5"
+      ]
+    }
+  ],
+  "newNets": [],
+  "newRefs": [
+    "U90"
+  ],
+  "rationale": "SHTC3 的 VDD/SCL/SDA/VSS 接 IMU 电源与 I2C 总线，其余脚 NC",
+  "schema": "gen/1",
+  "selectionMode": "free",
+  "source": "rule",
+  "verdict": "COMMIT",
+  "verification": {
+    "checkedAt": "2026-12-12T11:43:00.912807+00:00",
+    "source": "resolver",
+    "verified": true
+  }
+}

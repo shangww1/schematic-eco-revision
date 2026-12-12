@@ -100,6 +100,9 @@ def default_temp_humidity_plan(net_map: dict, resolved: list[dict], pool: dict) 
         "schema": "gen/1", "intent": "加一路 I2C 温湿度",
         "source": "rule", "selectionMode": "free",
         "devices": [{"key": str(dev.get("supplierId")), "want": "SHTC3 I2C temperature humidity sensor",
+                     # 带上料号，让 select_devices 的第二次搜库走精确路径；
+                     # 缺失时请求会退化为纯名字模糊搜索（旧实现因此配到 DHT11）。
+                     "lcsc": str(dev.get("supplierId")),
                      "designator": ref, "role": "sensor"}],
         "newRefs": [ref], "attach": attach, "newNets": [],
         "ncPlan": [{"designator": ref, "pins": nc}] if nc else [],
@@ -122,7 +125,7 @@ def run_generation(
 ) -> dict:
     """真实生成闭环：编译 → 解析 → 非循环论证 → 放置 → 读回 → 护栏 → 落盘。
 
-    verdict ∈ COMMIT / REJECT_GUARD / REJECT_PERSIST / REJECT_READBACK
+    verdict ∈ COMMIT / REJECT_CONTRACT / REJECT_GUARD / REJECT_PERSIST / REJECT_READBACK
     """
     from gen_guards import evaluate_gen_guards
     from gen_compiler import select_devices, validate_gen_contract
@@ -167,6 +170,15 @@ def run_generation(
 
     raw_plan = (plan_builder or default_temp_humidity_plan)(before_map, resolved, pool)
     selected = select_devices(raw_plan, resolver, pool)
+
+    # 第二次搜库的请求与结果落盘：此前只留第一次，契约里的器件因此无从核对。
+    _write_json(evidence_dir / "resolve_compiler.json", {
+        "schema": "device-resolve/1",
+        "requests": selected["requests"] + selected["fallbackRequests"],
+        "candidates": list(selected["resolved"].values())
+                      + list(selected["fallbackResolved"].values()),
+    })
+
     contract = dict(raw_plan)
     contract["devices"] = selected["devices"]
     contract["selectionMode"] = selected["selectionMode"]
@@ -175,6 +187,27 @@ def run_generation(
         "source": "resolver" if selected["selectionMode"] == "free" else "pool",
         "checkedAt": datetime.now(timezone.utc).isoformat(),
     }
+
+    # 交叉校验：契约 verification 必须等于放置实际消费的器件（第一次搜库结果）。
+    # 旧实现里两次搜库结果从不比较，契约记 DHT11、放置用 SHTC3 也能 COMMIT。
+    first_map: dict[str, dict] = {}
+    for d in resolved:
+        if isinstance(d, dict) and not d.get("error"):
+            for k in (d.get("key"), d.get("supplierId")):
+                if k:
+                    first_map[str(k)] = d
+    mismatches = []
+    for d in contract["devices"]:
+        v = d.get("verification") or {}
+        actual = first_map.get(str(d.get("key"))) or first_map.get(str(v.get("supplierId")))
+        if not actual or not v.get("supplierId"):
+            continue  # 找不到对应条目不直接 REJECT，避免 key 别名差异误判
+        if str(actual.get("supplierId")) != str(v["supplierId"]):
+            mismatches.append({"key": str(d.get("key")),
+                               "placement": actual.get("supplierId"),
+                               "contract": v["supplierId"]})
+    contract["crossCheck"] = mismatches
+
     errs = validate_gen_contract(
         contract,
         verified={d["key"]: bool(d.get("verification")) for d in selected["devices"]},
@@ -184,6 +217,9 @@ def run_generation(
     contract["errors"] = errs
     _write_json(evidence_dir / "gen_contract.json", contract)
     if not step("contract", not errs and selected["allVerified"], errors=errs[:5]):
+        return report
+    if not step("cross_check", not mismatches, mismatches=mismatches[:5]):
+        report["verdict"] = "REJECT_CONTRACT"
         return report
 
     # 3) 非循环论证：before 当 after 必须失败

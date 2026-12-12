@@ -102,6 +102,20 @@
     "verification": { "$ref": "#/$defs/verification" },
 
     "errors": { "type": "array", "items": { "type": "string" } },
+    "crossCheck": {
+      "type": "array",
+      "description": "契约 verification 与放置实际消费器件不一致的条目；非空即 REJECT_CONTRACT",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": { "type": "string" },
+          "placement": { "type": "string" },
+          "contract": { "type": "string" }
+        },
+        "required": ["key"],
+        "additionalProperties": false
+      }
+    },
     "evidencePath": { "type": "string" }
   },
 
