@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "gen-schema/1",
+  "title": "生成式契约（许愿式硬件开发前半段）",
+  "description": "模型只输出意图；器件验证字段、选择模式、uuid 等由代码回填。禁止模型自报 LCSC 直接落地。",
+  "type": "object",
+  "required": [
+    "schema", "intent", "devices", "newRefs", "attach", "newNets",
+    "ncPlan", "rationale", "source", "selectionMode", "verification", "verdict"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "gen/1" },
+    "intent": { "type": "string", "minLength": 1 },
+    "source": { "enum": ["llm", "rule"] },
+    "selectionMode": { "enum": ["free", "fallback"] },
+    "verdict": { "enum": ["COMMIT", "REJECT"] },
+    "rationale": { "type": "string", "maxLength": 200 },
+    "targetPage": { "type": "string", "minLength": 1 },
+    "placement": { "type": "object", "additionalProperties": true },
+
+    "devices": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["key", "want", "designator"],
+        "additionalProperties": false,
+        "properties": {
+          "key": { "type": "string", "minLength": 1 },
+          "want": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "lcsc": { "type": "string", "minLength": 1 },
+          "footprintHint": { "type": "string", "maxLength": 80 },
+          "role": { "type": "string", "maxLength": 80 },
+          "designator": { "type": "string", "pattern": "^[A-Za-z]+[0-9]+$" },
+          "verification": { "$ref": "#/$defs/verification" }
+        }
+      }
+    },
+
+    "newRefs": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[A-Za-z]+[0-9]+$" },
+      "uniqueItems": true
+    },
+
+    "attach": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ref", "pin", "net"],
+        "additionalProperties": false,
+        "properties": {
+          "ref": { "type": "string", "minLength": 1 },
+          "pin": { "type": ["string", "integer"] },
+          "net": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+
+    "newNets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "members"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "members": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["ref", "pin"],
+              "additionalProperties": false,
+              "properties": {
+                "ref": { "type": "string", "minLength": 1 },
+                "pin": { "type": ["string", "integer"] }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "ncPlan": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["designator", "pins"],
+        "additionalProperties": false,
+        "properties": {
+          "designator": { "type": "string", "minLength": 1 },
+          "pins": {
+            "type": "array",
+            "items": { "type": ["string", "integer"] }
+          }
+        }
+      }
+    },
+
+    "verification": { "$ref": "#/$defs/verification" },
+
+    "errors": { "type": "array", "items": { "type": "string" } },
+    "evidencePath": { "type": "string" }
+  },
+
+  "$defs": {
+    "verification": {
+      "type": "object",
+      "required": ["verified", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "verified": { "const": true },
+        "source": { "enum": ["resolver", "pool"] },
+        "supplierId": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "symbolName": { "type": "string" },
+        "footprintName": { "type": "string" },
+        "pinCount": { "type": "integer", "minimum": 1 },
+        "checkedAt": { "type": "string", "minLength": 1 },
+        "selectionMode": { "enum": ["free", "fallback"] }
+      }
+    }
+  }
+}

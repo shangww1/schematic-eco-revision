@@ -1,0 +1,199 @@
+{
+  "count": 9,
+  "description": "经系统库真实搜库验证的候选器件池；不存 uuid/libraryUuid（随客户端与库版本变化），落地前按 LCSC 复验。",
+  "devices": [
+    {
+      "category": "resistor",
+      "evidenceRef": "evidence/generation/candidates/resolve_result.json",
+      "expectedDesignator": "R",
+      "footprintHint": "R0603",
+      "lcsc": "C25804",
+      "minPins": 2,
+      "pinCount": 2,
+      "query": "0603 10k resistor",
+      "resolvedName": "0603WAF1002T5E",
+      "supplierIdMatched": true,
+      "tags": [
+        "resistor",
+        "pullup",
+        "series",
+        "0603"
+      ],
+      "value": "10K",
+      "verified": true,
+      "verifiedAt": "2026-12-11T04:57:41.031Z"
+    },
+    {
+      "category": "resistor",
+      "evidenceRef": "evidence/generation/candidates/resolve_result.json",
+      "expectedDesignator": "R",
+      "footprintHint": "R0603",
+      "lcsc": "C23162",
+      "minPins": 2,
+      "pinCount": 2,
+      "query": "0603 4.7k resistor",
+      "resolvedName": "0603WAF4701T5E",
+      "supplierIdMatched": true,
+      "tags": [
+        "resistor",
+        "i2c-pullup",
+        "0603"
+      ],
+      "value": "4.7K",
+      "verified": true,
+      "verifiedAt": "2026-12-11T04:57:41.031Z"
+    },
+    {
+      "category": "capacitor",
+      "evidenceRef": "evidence/generation/candidates/resolve_result.json",
+      "expectedDesignator": "C",
+      "footprintHint": "C0603",
+      "lcsc": "C14663",
+      "minPins": 2,
+      "pinCount": 2,
+      "query": "0603 100nF ceramic capacitor",
+      "resolvedName": "CC0603KRX7R9BB104",
+      "supplierIdMatched": true,
+      "tags": [
+        "capacitor",
+        "decoupling",
+        "0603"
+      ],
+      "value": "100nF",
+      "verified": true,
+      "verifiedAt": "2026-12-11T04:57:41.031Z"
+    },
+    {
+      "category": "sensor",
+      "evidenceRef": "evidence/generation/candidates/resolve_result.json",
+      "expectedDesignator": "U",
+      "footprintHint": "QFN-24",
+      "lcsc": "C50278",
+      "minPins": 24,
+      "pinCount": 25,
+      "query": "MPU-6500 6-axis IMU",
+      "resolvedName": "MPU-6500_C50278",
+      "supplierIdMatched": true,
+      "tags": [
+        "sensor",
+        "imu",
+        "i2c",
+        "motion"
+      ],
+      "value": "MPU-6500",
+      "verified": true,
+      "verifiedAt": "2026-12-11T04:57:41.031Z"
+    },
+    {
+      "category": "sensor",
+      "evidenceRef": "evidence/generation/candidates/resolve_result.json",
+      "expectedDesignator": "U",
+      "footprintHint": "MSOP-10",
+      "lcsc": "C37593",
+      "minPins": 10,
+      "pinCount": 10,
+      "query": "ADS1115 I2C ADC",
+      "resolvedName": "ADS1115IDGSR",
+      "supplierIdMatched": true,
+      "tags": [
+        "sensor",
+        "adc",
+        "i2c",
+        "analog"
+      ],
+      "value": "ADS1115",
+      "verified": true,
+      "verifiedAt": "2026-12-11T04:57:41.031Z"
+    },
+    {
+      "category": "sensor",
+      "evidenceRef": "evidence/generation/candidates/temp_humidity_resolve.json",
+      "expectedDesignator": "U",
+      "footprintHint": "DFN",
+      "lcsc": "C7461831",
+      "minPins": 8,
+      "pinCount": 9,
+      "query": "SHT30 I2C temperature humidity sensor",
+      "resolvedName": "SHT30-ARP-B10kS",
+      "supplierIdMatched": true,
+      "tags": [
+        "sensor",
+        "temperature",
+        "humidity",
+        "i2c",
+        "sht30"
+      ],
+      "value": "SHT30",
+      "verified": true,
+      "verifiedAt": "2026-12-11T05:28:25.480Z"
+    },
+    {
+      "category": "sensor",
+      "evidenceRef": "evidence/generation/candidates/temp_humidity_resolve.json",
+      "expectedDesignator": "U",
+      "footprintHint": "DFN",
+      "lcsc": "C9900176667",
+      "minPins": 5,
+      "pinCount": 5,
+      "query": "SHTC3 I2C temperature humidity sensor",
+      "resolvedName": "SHTC3",
+      "supplierIdMatched": true,
+      "tags": [
+        "sensor",
+        "temperature",
+        "humidity",
+        "i2c",
+        "shtc3"
+      ],
+      "value": "SHTC3",
+      "verified": true,
+      "verifiedAt": "2026-12-11T05:28:25.480Z"
+    },
+    {
+      "category": "sensor",
+      "evidenceRef": "evidence/generation/candidates/temp_humidity_resolve.json",
+      "expectedDesignator": "U",
+      "footprintHint": "LGA",
+      "lcsc": "C92489",
+      "minPins": 8,
+      "pinCount": 8,
+      "query": "BME280 I2C temperature humidity pressure sensor",
+      "resolvedName": "BME280",
+      "supplierIdMatched": true,
+      "tags": [
+        "sensor",
+        "temperature",
+        "humidity",
+        "pressure",
+        "i2c",
+        "bme280"
+      ],
+      "value": "BME280",
+      "verified": true,
+      "verifiedAt": "2026-12-11T05:28:25.480Z"
+    },
+    {
+      "category": "sensor",
+      "evidenceRef": "evidence/generation/candidates/temp_humidity_resolve.json",
+      "expectedDesignator": "U",
+      "footprintHint": "DFN",
+      "lcsc": "C2757850",
+      "minPins": 6,
+      "pinCount": 6,
+      "query": "AHT20 I2C temperature humidity sensor",
+      "resolvedName": "AHT20",
+      "supplierIdMatched": true,
+      "tags": [
+        "sensor",
+        "temperature",
+        "humidity",
+        "i2c",
+        "aht20"
+      ],
+      "value": "AHT20",
+      "verified": true,
+      "verifiedAt": "2026-12-11T05:28:25.480Z"
+    }
+  ],
+  "schema": "device-pool/1"
+}
