@@ -37,7 +37,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG = Path.home() / ".workbuddy" / "models.json"
 
-SKIP_DIRS = {".git", ".work", "__pycache__", ".pytest_cache", "node_modules", ".venv", "venv"}
+SKIP_DIRS = {".git", ".work", "__pycache__", ".pytest_cache", "node_modules", ".venv", "venv", "tmp"}
 SKIP_SUFFIX = {".pyc", ".pyo", ".zip", ".gz", ".png", ".jpg", ".jpeg", ".ico", ".pdf", ".exe", ".dll"}
 MAX_FILE_BYTES = 4_000_000
 

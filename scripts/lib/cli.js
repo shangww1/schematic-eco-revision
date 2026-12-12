@@ -23,6 +23,14 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
+// invoke 源文件的兜底清理集合：即使异常/超时也要移出仓库。
+const SCRATCH_FILES = new Set();
+process.on('exit', () => {
+  for (const file of SCRATCH_FILES) {
+    try { fs.unlinkSync(file); } catch (e) { /* best effort */ }
+  }
+});
+
 const MIN_VERSION = '4.1.94';
 
 const WIN_CANDIDATES = [
@@ -268,9 +276,12 @@ function closeSession(bin, sessionId) {
   run(bin, ['session', 'close', '--session', String(sessionId), '--destroy', 'true'], { timeout: 30000 });
 }
 
-/** Scratch dir for invoke sources (inside the skill's tmp/, per project rules). */
+/** Scratch dir for invoke sources.
+ *  Never inside the repository: failed invokes used to leave run-*.js under
+ *  <repo>/tmp/eda. Prefer explicit LCEDA_SCRATCH_DIR, else OS temp. */
 function scratchDir() {
-  const dir = path.join(__dirname, '..', '..', 'tmp', 'eda');
+  const dir = process.env.LCEDA_SCRATCH_DIR
+    || path.join(os.tmpdir(), 'schematic-revision-skill-eda');
   fs.mkdirSync(dir, { recursive: true });
   return dir;
 }
@@ -283,16 +294,21 @@ function invoke(bin, sessionId, code, opts) {
   const o = opts || {};
   const file = path.join(scratchDir(), `run-${process.pid}-${Date.now()}.js`);
   fs.writeFileSync(file, `'use strict';\n${code}\n`);
-  const args = ['invoke', '--session', String(sessionId), '--code-file', file, '--timeout', String(o.timeout || 120000)];
-  if (o.args !== undefined) args.push('--args', JSON.stringify(o.args));
-  const res = run(bin, args, { timeout: (o.timeout || 120000) + 30000 });
-  try { fs.unlinkSync(file); } catch (e) { /* best effort */ }
-  if (!res.ok) {
-    const e = new Error(`invoke failed: ${JSON.stringify(res.error).slice(0, 800)}`);
-    e.code = 'INVOKE_FAILED';
-    throw e;
+  SCRATCH_FILES.add(file);
+  try {
+    const args = ['invoke', '--session', String(sessionId), '--code-file', file, '--timeout', String(o.timeout || 120000)];
+    if (o.args !== undefined) args.push('--args', JSON.stringify(o.args));
+    const res = run(bin, args, { timeout: (o.timeout || 120000) + 30000 });
+    if (!res.ok) {
+      const e = new Error(`invoke failed: ${JSON.stringify(res.error).slice(0, 800)}`);
+      e.code = 'INVOKE_FAILED';
+      throw e;
+    }
+    return res.value;
+  } finally {
+    SCRATCH_FILES.delete(file);
+    try { fs.unlinkSync(file); } catch (e) { /* best effort */ }
   }
-  return res.value;
 }
 
 /** Decode the base64 an invoked snippet returned for a File/Blob. */

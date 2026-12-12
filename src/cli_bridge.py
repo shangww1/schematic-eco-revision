@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import tempfile
 import time
 from pathlib import Path
 from typing import Any
@@ -53,6 +54,7 @@ class CLIBridge:
                 encoding="utf-8",
                 errors="replace",
                 timeout=timeout_ms / 1000 + 30,
+                cwd=tempfile.gettempdir(),
             )
         except subprocess.TimeoutExpired as exc:
             raise CLIError("CLI timeout: %s" % " ".join(argv[:3])) from exc
@@ -224,6 +226,7 @@ class CLIBridge:
             encoding="utf-8",
             errors="replace",
             timeout=120,
+            cwd=tempfile.gettempdir(),
         )
         out_path = Path(out)
         out_path.parent.mkdir(parents=True, exist_ok=True)
