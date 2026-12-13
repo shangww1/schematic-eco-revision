@@ -66,7 +66,13 @@ async function pcbsOf() {
 
 /** Resolve device geometry for a batch of library references.
  *  requests: [{ key, name?, lcsc? }] -> [{key, name, uuid, libraryUuid,
- *  designator, symbol:{bbox,pins}, footprint:{bbox,pads}}] */
+ *  designator, symbol:{bbox,pins}, footprint:{bbox,pads}}]
+ *
+ *  双路检索（EDA 4.1.103+）：
+ *    - 带 lcsc 的请求 → getByLcscIds 一次批量精确查（保证 supplierId == 料号）
+ *    - 只有关键字的请求 → batchSearchDevices 模糊搜（官方推荐的 AI 选型路径）
+ *  两条路都失败才回退旧的 searchByProperties / search。
+ *  返回仍是数组（3 个调用方按数组消费），检索元信息挂在非枚举属性 __meta 上。 */
 function resolveDevices(requests, opts) {
   const info = CLI.requireCli(opts);
   const session = CLI.openProject(info.bin, null);
@@ -75,36 +81,237 @@ function resolveDevices(requests, opts) {
 ${GEOMETRY_HELPER}
 const sys = await eda.lib_LibrariesList.getSystemLibraryUuid();
 await eda.lib_LibrariesList.getAllLibrariesList().catch(() => {});
-try { await eda.lib_Device.searchByProperties({ supplierId: 'C7950' }, sys, undefined, undefined, 1, 1); } catch (e) { /* warm-up */ }
 const reqs = __CLI__.args.reqs;
-const out = [];
-for (const r of reqs) {
-  let items = [];
-  if (r.lcsc) items = await try2(() => eda.lib_Device.searchByProperties({ supplierId: r.lcsc }, sys, undefined, undefined, 5, 1));
-  if ((!items || !items.length) && r.name) items = await try2(() => eda.lib_Device.search(r.name, sys, undefined, undefined, 10, 1));
-  const exact = (items || []).find((x) => String(x.name || '').toLowerCase() === String(r.name || '').toLowerCase());
-  const d = exact || (items && items[0]) || null;
-  if (!d) { out.push({ key: r.key, error: 'not found', name: r.name || r.lcsc }); continue; }
-  const symUuid = (d.symbol && d.symbol.uuid) || d.symbolUuid;
-  const fpUuid = (d.footprint && d.footprint.uuid) || d.footprintUuid;
-  const sym = symUuid ? await try2(() => eda.lib_Symbol.getGeometry(symUuid, sys)) : null;
-  const fp = fpUuid ? await try2(() => eda.lib_Footprint.getGeometry(fpUuid, sys)) : null;
-  out.push({
-    key: r.key,
-    name: d.name,
-    uuid: d.uuid,
-    libraryUuid: sys,
-    designator: (d.otherProperty && d.otherProperty.Designator) || 'U?',
-    supplierId: (d.otherProperty && d.otherProperty['Supplier Part']) || d.supplierId || null,
+
+// 归一化：去空白/下划线/连字符并转小写，用于 wd 与属性键的宽松比对
+const norm = (s) => String(s === null || s === undefined ? '' : s)
+  .trim().toLowerCase().replace(/[\\s_-]/g, '');
+// 泛词：描述品类或封装，不构成型号标识，命中也不算匹配
+const GENERIC = new Set(['i2c', 'i2s', 'spi', 'uart', 'usb', 'rs232', 'rs485',
+  'rs422', 'sot23', 'sot223', 'sot89', 'to252', 'to263', 'qfn', 'dfn', 'sop',
+  'msop', 'tssop', 'sensor', 'temperature', 'humidity', 'pressure', 'adc', 'imu',
+  'motion', 'resistor', 'capacitor', 'inductor', 'diode', 'led', 'mcu', 'ldo',
+  'regulator', 'with', 'for', 'and', 'the', 'smd', 'basic', 'extended', 'rohs']);
+function tokens(s) {
+  const out = new Set();
+  const re = /[A-Za-z][A-Za-z0-9]*/g;
+  let m;
+  while ((m = re.exec(String(s === null || s === undefined ? '' : s)))) {
+    const n = norm(m[0]);
+    // 型号特征：≥3 字符、既有字母又有数字、非泛词（如 SHTC3 / SHT30 / ADS1115）
+    if (n.length >= 3 && /[0-9]/.test(n) && /[a-z]/.test(n) && !GENERIC.has(n)) out.add(n);
+  }
+  return out;
+}
+function pickAttr(attrs, names) {
+  if (!attrs || typeof attrs !== 'object') return undefined;
+  for (const n of names) {
+    const v = attrs[n];
+    if (v !== undefined && v !== null && v !== '') return v;
+  }
+  const lowered = {};
+  for (const k of Object.keys(attrs)) lowered[norm(k)] = attrs[k];
+  for (const n of names) {
+    const v = lowered[norm(n)];
+    if (v !== undefined && v !== null && v !== '' && v !== false && v !== 0) return v;
+  }
+  return undefined;
+}
+function asId(v) {
+  if (v === undefined || v === null || v === '' || v === 0 || v === false) return null;
+  const s = String(v).trim();
+  return s || null;
+}
+function supplierOf(c) {
+  // batch 走 attributes['Supplier Part']；search/getByLcscIds 走 otherProperty
+  return asId(pickAttr(c.attrs, ['Supplier Part', 'SupplierPart', 'LCSC', 'lcsc', 'Supplier ID']))
+    || asId(c.supplierId);
+}
+function fromBatchItem(d) {
+  const attrs = d.attributes || {};
+  return {
+    uuid: d.uuid || null,
+    name: d.displayTitle || d.title || asId(attrs['LCSC Part Name']) || null,
+    attrs: attrs,
+    supplierId: null,
+    symbolUuid: (d.symbol && d.symbol.uuid) || null,
+    footprintUuid: (d.footprint && d.footprint.uuid) || null,
+    symbolName: (d.symbol && (d.symbol.displayTitle || d.symbol.title)) || null,
+    footprintName: (d.footprint && (d.footprint.displayTitle || d.footprint.title)) || null,
+    designatorHint: null,
+    score: 0
+  };
+}
+function fromSearchItem(d) {
+  const op = d.otherProperty || {};
+  // 料号优先从 otherProperty['Supplier Part'] 取：getByLcscIds 顶层 supplierId 实测为 null
+  const supId = asId(pickAttr(op, ['Supplier Part', 'SupplierPart'])) || asId(d.supplierId);
+  return {
+    uuid: d.uuid || null,
+    name: d.name || asId(op['LCSC Part Name']) || null,
+    attrs: op,
+    supplierId: supId,
+    symbolUuid: (d.symbol && d.symbol.uuid) || d.symbolUuid || null,
+    footprintUuid: (d.footprint && d.footprint.uuid) || d.footprintUuid || null,
     symbolName: d.symbolName || (d.symbol && d.symbol.name) || null,
     footprintName: d.footprintName || (d.footprint && d.footprint.name) || null,
+    designatorHint: asId(op['Designator']),
+    score: 0
+  };
+}
+function scoreCandidate(req, c) {
+  const wantTokens = tokens(req.name);
+  const titleText = [c.name, c.attrs && c.attrs['LCSC Part Name'],
+    c.attrs && c.attrs['Manufacturer Part'], c.attrs && c.attrs['Supplier Footprint']]
+    .filter(Boolean).join(' ');
+  const candTokens = tokens(titleText);
+  const candNorm = norm(titleText);
+  let s = 0;
+  for (const t of wantTokens) {
+    if (candTokens.has(t)) s += 10;
+    else if (t.length >= 4 && candNorm.indexOf(t) >= 0) s += 3;
+  }
+  if (req.lcsc && c.supplierId && String(c.supplierId) === String(req.lcsc)) s += 100;
+  return s;
+}
+const perReq = {};
+for (const r of reqs) perReq[String(r.key)] = [];
+const push = (key, cand) => { if (perReq[String(key)]) perReq[String(key)].push(cand); };
+
+let batchUsed = 0;
+let batchError = null;
+
+// 路一：料号精确，一次批量（不依赖库列表就绪，冷启动可用）
+const lcscReqs = reqs.filter((r) => r.lcsc);
+if (lcscReqs.length && typeof eda.lib_Device.getByLcscIds === 'function') {
+  try {
+    const items = await eda.lib_Device.getByLcscIds(
+      lcscReqs.map((r) => String(r.lcsc)), sys, false);
+    const byLcsc = {};
+    for (const it of (items || [])) {
+      const c = fromSearchItem(it);
+      if (c.supplierId) byLcsc[String(c.supplierId)] = c;
+    }
+    for (const r of lcscReqs) {
+      const hit = byLcsc[String(r.lcsc)];
+      if (hit) push(r.key, hit);
+    }
+  } catch (e) {
+    batchError = 'getByLcscIds: ' + String((e && e.message) || e).slice(0, 160);
+  }
+}
+
+// 路二：关键字模糊，批量搜（queries 上限 100，分批）
+// 关键：不要把整句 want 直接丢给商城。实测「SHTC3 I2C temperature humidity sensor」
+// 命中 301 条、前 5 条全是 DHT11/DHT22 之类同品类器件，真正的 SHTC3 排不进来；
+// 而用抽出的型号 token「SHTC3」查，命中 6 条且第 1 条就是 C9900176667。
+// 故查询词优先用型号 token 拼接，无型号时才退回整句。
+function buildQuery(r) {
+  const raw = String(r.name || '').trim();
+  const toks = Array.from(tokens(raw));
+  if (toks.length) return toks.slice(0, 3).join(' ');
+  return raw.slice(0, 256);
+}
+const kwReqs = reqs.filter((r) => !r.lcsc && r.name);
+if (kwReqs.length && typeof eda.lib_Device.batchSearchDevices === 'function') {
+  const queries = kwReqs.map((r) => ({ wd: buildQuery(r).slice(0, 256), limit: 10 }));
+  const byWd = {};
+  for (let i = 0; i < queries.length; i += 100) {
+    try {
+      const groups = await eda.lib_Device.batchSearchDevices(
+        { queries: queries.slice(i, i + 100) });
+      batchUsed += 1;
+      for (const g of (groups || [])) {
+        const k = norm(g.wd);
+        // 无命中的词不出现在返回数组里，必须按 wd 回填，不能按下标
+        if (!byWd[k]) byWd[k] = g.devices || [];
+      }
+    } catch (e) {
+      batchError = 'batchSearchDevices: ' + String((e && e.message) || e).slice(0, 160);
+      break;
+    }
+  }
+  for (const r of kwReqs) {
+    for (const d of (byWd[norm(buildQuery(r))] || [])) push(r.key, fromBatchItem(d));
+  }
+}
+
+// 两路都空的请求，回退旧的单请求搜索路径
+let fallbackCount = 0;
+for (const r of reqs) {
+  if ((perReq[String(r.key)] || []).length) continue;
+  fallbackCount += 1;
+  let items = [];
+  if (r.lcsc) {
+    items = await try2(() => eda.lib_Device.searchByProperties(
+      { supplierId: r.lcsc }, sys, undefined, undefined, 5, 1)) || [];
+  }
+  if ((!items || !items.length) && r.name) {
+    items = await try2(() => eda.lib_Device.search(
+      r.name, sys, undefined, undefined, 10, 1)) || [];
+  }
+  for (const it of (items || [])) push(r.key, fromSearchItem(it));
+}
+
+const out = [];
+for (const r of reqs) {
+  const cands = perReq[String(r.key)] || [];
+  if (!cands.length) {
+    out.push({ key: r.key, error: 'not found', name: r.name || r.lcsc });
+    continue;
+  }
+  for (const c of cands) c.score = scoreCandidate(r, c);
+  // 稳定排序：分数优先，同分保持后端得分序
+  const ranked = cands
+    .map((c, idx) => ({ c: c, idx: idx }))
+    .sort((a, b) => (b.c.score - a.c.score) || (a.idx - b.idx))
+    .map((x) => x.c);
+  const best = ranked[0];
+  if (!best.symbolUuid) {
+    out.push({ key: r.key, error: 'no symbol', name: best.name || r.name });
+    continue;
+  }
+  const sym = await try2(() => eda.lib_Symbol.getGeometry(best.symbolUuid, sys));
+  const fp = best.footprintUuid
+    ? await try2(() => eda.lib_Footprint.getGeometry(best.footprintUuid, sys))
+    : null;
+  out.push({
+    key: r.key,
+    name: best.name,
+    uuid: best.uuid,
+    libraryUuid: sys,
+    designator: best.designatorHint
+      || asId(pickAttr(best.attrs, ['Designator'])) || 'U?',
+    supplierId: supplierOf(best),
+    symbolName: best.symbolName,
+    footprintName: best.footprintName,
     symbol: sym,
-    footprint: fp
+    footprint: fp,
+    candidateCount: cands.length,
+    candidateScore: best.score
   });
 }
-return out;
+return { results: out, meta: {
+  searchMode: batchError ? (batchUsed ? 'mixed' : 'search-fallback')
+    : (batchUsed ? 'batch+lcsc' : 'lcsc-only'),
+  batchUsed: batchUsed,
+  lcscRequests: lcscReqs.length,
+  keywordRequests: kwReqs.length,
+  fallbackRequests: fallbackCount,
+  fallbackReason: batchError
+} };
 `;
-    return CLI.invoke(info.bin, session, code, { args: { reqs: requests }, timeout: Number((opts && opts.timeout) || 180000) });
+    const raw = CLI.invoke(info.bin, session, code, { args: { reqs: requests }, timeout: Number((opts && opts.timeout) || 180000) });
+    // 兼容既有 3 个调用方：它们都按数组消费，故仍返回数组，meta 走非枚举属性
+    if (Array.isArray(raw)) return raw;
+    const list = (raw && raw.results) || [];
+    const meta = (raw && raw.meta) || {};
+    try {
+      Object.defineProperty(list, '__meta', { value: meta, enumerable: false });
+    } catch (e) {
+      list.__meta = meta;
+    }
+    return list;
   } finally {
     CLI.closeSession(info.bin, session);
   }

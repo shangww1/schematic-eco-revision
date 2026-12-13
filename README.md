@@ -49,6 +49,7 @@ python scripts/load_models_env.py --provider kimi-k3.1-pro -- pytest cases/ -q
 3. **反循环论证**：before/after 网表全部由真实 CLI 导出；负对照（真实改位号）必须使 diff≠0，证明 diff 不是"构造上恒为 0"。
 4. **护栏真实执行**：端点保持、写后读回、意图断言、落盘门禁在真实路径逐项执行并留证；危险布局改动被正确 ROLLBACK。
 5. **全程留证**：快照 → 意图 → 规划 → 护栏 → 执行 → 读回 → diff → 通过/回滚，每步有证据文件。
+6. **决策边界清晰**：AI 只把用户已想好的设计意图编译成受约束的变更并落地；拓扑结构与芯片/器件选型由人决定，AI 不替人做选型决策。
 
 ## 测试与证据分层
 
@@ -104,6 +105,7 @@ ACCEPTANCE.md            逐项验收表
 
 ## 已知限制
 
+- **决策边界与搜库字段边界**：本项目不做拓扑/芯片选型决策；器件必须来自用户给定型号并由真实商城搜库核验，搜不到即 REJECT。搜库结构化字段只有 `uuid / title / displayTitle / description / attributes / symbol / footprint`，`attributes` 含 `Supplier Part`（料号）、`Value`、`Package`，但**不含电压/容值/精度/库存/价格**，因此选型权衡无法从结构化字段自证。
 - Mode B（ECO）本轮未实现：schema 已设计，`test_eco_revision.py` / `evidence/eco/*.json` / G10–G12 为下一轮。
 - 离线测试基于历史快照验证逻辑，不能替代真实 EDA 联调。
 - 多模型：本轮已实测 **8 个 model id** 的完整真实闭环 —— **4 家厂商官方网关直连**（DeepSeek `deepseek-flash`、Kimi `kimi-k3.1-pro`、智谱 `glm-5.3`、MiniMax `MiniMax-M3.1-Flash`）+ **火山方舟聚合网关** 4 个 model id（`doubao-seed-2.1-pro` / `glm-5.4` / `kimi-k3.1-pro` / `minimax-m4`）。逐条记录见 `evidence/cross_model.md`。

@@ -43,14 +43,27 @@ GEN_SYSTEM_PROMPT = """你是硬件原理图「生成式设计」意图编译器
 与改版任务不同：你**可以**提出新的位号和网络名，但必须全部在 newRefs / newNets 中声明。
 
 硬性规则：
-1. devices[] 只能写 key / want（器件意图，如 "0603 10k resistor"）/ designator / role。
+0. **边界声明**：你负责把用户已想好的设计意图编译成受约束的变更并落地。
+   - **拓扑结构由用户决定**：不得新增电源/信号架构，不得改动既有网络成员。
+   - **器件层面**：用户给了具体型号，就必须用该型号；用户只给品类（如"温湿度传感器"）时，
+     你可以从真实商城挑选符合该品类与约束的具体型号，但**必须写成可搜库核验的具体型号**。
+   - 既不能只写品类泛词（无法核验），也不能编造商城里不存在的型号；
+     信息不足时宁可让校验失败并说明缺什么，不要"猜一个能搜到的型号"。
+1. devices[] 只能写 key / want / designator / role。want 必须含「**具体型号 + 关键规格 + 封装**」
+   （如 "SHTC3 I2C 温湿度传感器 DFN-6"、"10kΩ 0603 电阻"）；
+   只写 "温湿度传感器" / "sensor" 这类泛词不算型号，会被判为无法核验。
 2. 你可以写 lcsc 作为"提示"，但它**不会被直接采信**——器件必须经真实搜库校验，
    且搜到的器件名要与 want 的型号一致。verification / selectionMode / uuid /
    libraryUuid / source / verdict 等落地字段一律由代码回填，禁止自行填写。
 3. attach[] 的 net 必须是已有网络名，或本契约 newNets 中声明的名字。
 4. newNets[] 的 name 不得与已有网络重名；每个新网的 members 至少要能展开成 2 个物理端点。
-5. 新增元件的每个物理引脚必须落网，或在 ncPlan 中显式声明为 NC。
+5. 新增元件的每个物理引脚必须落网，或在 ncPlan 中显式声明为 NC（**含 EP / 散热焊盘等隐藏脚**）。
+   attach[].pin 可写引脚号，也可写**引脚名**（如 VDD / SCL / SDA / VSS / EP）——
+   你不掌握库里的实际编号时，**请优先写引脚名**，系统会按真实库引脚名映射成编号。
 6. intent 必须原样回显用户输入；rationale 不超过 200 字。
+7. 你只声明「选型意图」与「连接意图」，不做拓扑/电气参数决策：不新增电源或信号拓扑、
+   不改既有网络成员；newNets 仅承载新器件的最小必要连接。不要臆造电压、容值、精度、
+   库存、价格等契约里没有的字段。
 
 输出结构：
 {
@@ -380,30 +393,13 @@ def validate_gen_contract(
 # ---------------------------------------------------------------------------
 # LLM 编译 / 确定性兜底
 # ---------------------------------------------------------------------------
-def _pool_brief(pool: dict[str, Any] | None) -> list[dict[str, Any]]:
-    """给模型看的候选池清单（只列已由真实搜库验证过的字段）。
+def compile_gen_llm(text: str, net_map: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+    """LLM 生成契约编译。
 
-    为什么要给：模型不知道库里有什么，只能凭训练记忆写型号（如 SHT40），
-    而实测库里没有 SHT40（搜 SHT40 返回的是 1 脚 DHT11）。把已验证候选
-    摆到模型面前，它才能在选择空间内自主选型，而不是猜一个搜不到的型号。
+    这里**不**把器件池塞给模型：池只在搜不到时兜底（见 select_devices 的
+    _pool_lookup）。把 9 个预制器件摆到 prompt 里等于把搜索空间从整个商城
+    收窄成 9 个，与「真实商城选型」的定位相反。
     """
-    out: list[dict[str, Any]] = []
-    for d in (pool or {}).get("devices", []):
-        if not d.get("verified"):
-            continue
-        out.append({
-            "lcsc": d.get("lcsc"),
-            "model": d.get("resolvedName") or d.get("value"),
-            "category": d.get("category"),
-            "pins": d.get("pinCount"),
-            "footprint": d.get("footprintHint"),
-            "match": d.get("query"),
-        })
-    return out
-
-
-def compile_gen_llm(text: str, net_map: dict[str, Any],
-                    pool: dict[str, Any] | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
     import time as _time
     from llm_client import chat
 
@@ -411,11 +407,6 @@ def compile_gen_llm(text: str, net_map: dict[str, Any],
     context = {"nets": sorted(net_map.keys()), "refs": refs[:120],
                "truncatedRefs": max(0, len(refs) - 120)}
     user_msg = "用户构想：\n" + text
-    candidates = _pool_brief(pool)
-    if candidates:
-        user_msg += ("\n\n可用候选器件（均已由系统库真实搜库验证；优先从中选型，"
-                     "写 lcsc 可走精确命中）：\n"
-                     + json.dumps(candidates, ensure_ascii=False))
     user_msg += "\n\n现有网络与位号（JSON）：\n" + json.dumps(context, ensure_ascii=False)
     messages = [
         {"role": "system", "content": GEN_SYSTEM_PROMPT},
@@ -541,8 +532,12 @@ def compile_gen_intent(
             raise RuntimeError("LLM_ENABLED=0")
         if not api_key():
             raise RuntimeError("no LLM api key")
-        plan, evidence = compile_gen_llm(text, net_map, pool)
+        plan, evidence = compile_gen_llm(text, net_map)
         evidence["compiled"] = redact(plan)
+        # 空 devices 视为编译失败：否则会在 select_devices 抛出 ValueError，
+        # 而那里已在 try 之外，导致证据没落盘、事后无从诊断（实测踩到）。
+        if not plan.get("devices"):
+            raise RuntimeError("模型未给出任何器件（devices 为空）")
     except Exception as exc:  # noqa: BLE001
         reason = "%s: %s" % (type(exc).__name__, str(exc)[:200])
         if not allow_fallback:

@@ -74,8 +74,18 @@ def test_real_cli_resolve_pool(tmp_path):
         assert cand["uuid"] and cand["libraryUuid"], key
         assert cand["pinCount"] >= pool[key]["minPins"], (key, cand["pinCount"])
 
-    # canonical 证据不写；只校验现有证据清单与文件一致
+    # canonical 证据不写；只校验现有证据清单与文件一致。
+    # 换行口径：Windows 上 core.autocrlf=true 会把检出内容转成 CRLF，而清单里两个
+    # 文件的历史快照并不统一（requests.json 记的是 CRLF 版、resolve_result.json 记的
+    # 是 LF 版）。因此按「原始字节」与「LF 归一化」两种形式各算一次，任一命中即视为
+    # 内容未变——这才是清单要表达的意思，换行差异属检出产物而非篡改。
     manifest = json.loads((EV / "sha256.json").read_text(encoding="utf-8"))
     for name, expected in manifest["files"].items():
-        actual = hashlib.sha256((EV / name).read_bytes()).hexdigest()
-        assert actual == expected, "canonical evidence sha256 不匹配: %s" % name
+        raw = (EV / name).read_bytes()
+        variants = {
+            hashlib.sha256(raw).hexdigest(),
+            hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest(),
+        }
+        assert expected in variants, (
+            "canonical evidence sha256 不匹配: %s（清单=%s，实际=%s）"
+            % (name, expected[:16], sorted(variants)))

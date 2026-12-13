@@ -137,6 +137,120 @@ def _resolve_artifacts(selected: dict) -> tuple[list[dict], dict[str, dict]]:
     return resolve_list, first_map
 
 
+def _pin_name_map(resolve_list: list[dict]) -> dict[str, dict[str, str]]:
+    """key -> {引脚名(大写): 引脚号}。用于把契约里按名字写的连接落到真实编号。
+
+    为什么需要：模型看不到库里的引脚编号，按封装直觉猜号会接错（实测 SHTC3
+    pin3=SDA、pin4=VSS，模型却按 DFN-4 顺序把 pin3 当 GND）。让模型按**引脚名**
+    声明连接、由系统用真实库引脚名映射到编号，既尊重「拓扑由人定」，又不靠猜编号。
+    """
+    out: dict[str, dict[str, str]] = {}
+    for d in resolve_list:
+        if not isinstance(d, dict) or d.get("error"):
+            continue
+        m: dict[str, str] = {}
+        for p in d.get("pins") or []:
+            name = str(p.get("pinName") or "").strip().upper()
+            num = str(p.get("pinNumber") or "").strip()
+            if name and num:
+                m[name] = num
+        if m:
+            out[str(d.get("key"))] = m
+    return out
+
+
+def _normalize_pins(contract: dict, resolve_list: list[dict]) -> list[str]:
+    """把 attach / ncPlan 里按引脚名写的 pin 换成真实引脚号；返回无法解析的项。
+
+    只做「名字 → 编号」的等价替换，不新增也不删除任何连接，因此不构成拓扑决策。
+    """
+    name_maps = _pin_name_map(resolve_list)
+    by_designator = {str(d.get("designator")): str(d.get("key"))
+                     for d in contract.get("devices", [])}
+    problems: list[str] = []
+
+    def resolve_pin(ref: str, pin: str) -> str | None:
+        pin_s = str(pin).strip()
+        if not pin_s:
+            return None
+        key = by_designator.get(str(ref))
+        m = name_maps.get(key or "", {})
+        # 已是数字且在该器件引脚集合里 → 原样
+        if pin_s.isdigit() and (not m or pin_s in set(m.values())):
+            return pin_s
+        hit = m.get(pin_s.upper())
+        if hit:
+            return hit
+        if pin_s.isdigit():
+            return pin_s  # 无引脚信息时保守原样，交给护栏判定
+        return None
+
+    for a in contract.get("attach", []):
+        new_pin = resolve_pin(a.get("ref"), a.get("pin"))
+        if new_pin is None:
+            problems.append("attach: unknown pin %r on %r" % (a.get("pin"), a.get("ref")))
+        else:
+            a["pin"] = new_pin
+
+    for nc in contract.get("ncPlan", []):
+        fixed = []
+        for pin in nc.get("pins", []) or []:
+            new_pin = resolve_pin(nc.get("designator"), pin)
+            if new_pin is None:
+                problems.append("ncPlan: unknown pin %r on %r"
+                                % (pin, nc.get("designator")))
+            else:
+                fixed.append(new_pin)
+        nc["pins"] = fixed
+    return problems
+
+
+def _ensure_free_refs(contract: dict, existing_refs: set[str]) -> list[dict]:
+    """契约里的新位号若与母本冲突，改为空闲位号，并同步所有引用。
+
+    为什么由系统做：模型看不到母本已用哪些位号，只能按直觉写 U9，而母本里
+    U9x 段已被占用。位号分配是记账而非拓扑决策，交给代码做才可靠。
+    返回重映射记录，便于证据追溯。
+    """
+    used = {str(r) for r in existing_refs}
+    remap: list[dict] = []
+    for d in contract.get("devices", []):
+        old = str(d.get("designator") or "").strip()
+        if not old or old not in used:
+            if old:
+                used.add(old)
+            continue
+        prefix = "".join(ch for ch in old if ch.isalpha()) or "U"
+        n = 90
+        new = "%s%d" % (prefix, n)
+        while new in used:
+            n += 1
+            new = "%s%d" % (prefix, n)
+        used.add(new)
+        d["designator"] = new
+        remap.append({"from": old, "to": new})
+
+    if not remap:
+        return remap
+
+    def fix_ref(r: str) -> str:
+        for m in remap:
+            if str(r) == m["from"]:
+                return m["to"]
+        return str(r)
+
+    if isinstance(contract.get("newRefs"), list):
+        contract["newRefs"] = [fix_ref(x) for x in contract["newRefs"]]
+    for a in contract.get("attach", []) or []:
+        a["ref"] = fix_ref(a.get("ref"))
+    for nc in contract.get("ncPlan", []) or []:
+        nc["designator"] = fix_ref(nc.get("designator"))
+    for nn in contract.get("newNets", []) or []:
+        for mem in nn.get("members", []) or []:
+            mem["ref"] = fix_ref(mem.get("ref"))
+    return remap
+
+
 def run_generation(
     bridge,
     project: Path,
@@ -242,6 +356,22 @@ def run_generation(
         "requests": selected["requests"] + selected["fallbackRequests"],
         "candidates": resolve_list,
     })
+
+    # 位号由系统分配：契约写的位号若与母本冲突，改空闲位号并同步引用。
+    existing_refs = {d for eps in before_map.values() for (d, _, _) in eps}
+    ref_remap = _ensure_free_refs(contract, existing_refs)
+    if ref_remap:
+        step("ref_alloc", True, remap=ref_remap[:5])
+
+    # 契约里若按引脚名声明连接（VDD/SCL/…），按真实库引脚名映射成编号。
+    # 只做等价替换，不增删任何连接——拓扑仍是用户/模型声明的那一套。
+    pin_problems = _normalize_pins(contract, resolve_list)
+    if pin_problems:
+        step("pin_map", False, problems=pin_problems[:5])
+        report["verdict"] = "REJECT_CONTRACT"
+        _write_json(evidence_dir / "gen_contract.json", contract)
+        return report
+    step("pin_map", True)
 
     # 交叉校验：契约 verification 必须等于放置实际消费的器件。
     # first_map 与 resolve.json 出自同一份 resolve_list，保证校验与放置同源。

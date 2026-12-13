@@ -85,6 +85,10 @@ function main() {
       symbolName: d.symbolName,
       footprintName: d.footprintName,
       pinCount: pins.length,
+      // 候选池里排第几、得分多少：用于判断「是不是靠打分选出来的」，
+      // 也便于排查「为什么选中了这颗」
+      candidateCount: (d.candidateCount === undefined ? null : d.candidateCount),
+      candidateScore: (d.candidateScore === undefined ? null : d.candidateScore),
       // 引脚几何是 gen_apply 算 pinTip 的必需输入，不是个人信息；
       // 真正要防的是 CLI 绝对路径与器件 bbox 里的目录信息。
       pins: pins.map((p) => ({
@@ -98,11 +102,20 @@ function main() {
     };
   });
 
+  // 检索路径元信息：batch / lcsc / fallback 各走了多少条，降级原因是什么。
+  // 不写这段的话，「有没有真用上批量检索」只能靠猜。
+  const meta = (resolved && resolved.__meta) || {};
   const report = {
     schema: 'device-resolve/1',
     resolvedAt: new Date().toISOString(),
     count: candidates.length,
     okCount: candidates.filter((c) => !c.error && c.uuid && c.libraryUuid && c.supplierId).length,
+    searchMode: meta.searchMode || null,
+    batchUsed: meta.batchUsed || 0,
+    lcscRequests: meta.lcscRequests || 0,
+    keywordRequests: meta.keywordRequests || 0,
+    fallbackRequests: meta.fallbackRequests || 0,
+    fallbackReason: meta.fallbackReason || null,
     candidates
   };
   fs.mkdirSync(require('path').dirname(a.out), { recursive: true });

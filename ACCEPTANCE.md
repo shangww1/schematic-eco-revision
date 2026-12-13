@@ -28,6 +28,8 @@
 > `structure.dedupBaselineErrorCount`（726）是"规则+对象"去重后的基线集合，**只用于判定新增错误**。
 > 两者不是同一口径，不能互相替代。DRC 同理由 `drc.baselineErrorCount` 与 `drc.newErrors` 分开记录。
 
+> **决策边界口径**：AI 仅执行"已想好方案 → 受约束变更"的编译与落地；拓扑结构与芯片/器件选型属人的决策，不在本项目的自动化范围内。G18 中的器件由用户给定型号，经真实商城搜库（`getByLcscIds` 料号精确 / `batchSearchDevices` 关键字）核验后才落地，**不是** AI 自主选型。
+
 ## 验收方法
 
 1. 离线案例由独立 pytest 文件驱动，命令见 README；真实 CLI/LLM 案例需 `RUN_REAL_CLI=1` / `RUN_REAL_LLM=1`，否则 skip 并标注 BLOCKED，**不得用离线结果冒充**。

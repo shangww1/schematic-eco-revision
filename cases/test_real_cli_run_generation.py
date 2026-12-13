@@ -33,7 +33,13 @@ EV = ROOT / "evidence" / "generation" / "run"
 
 @pytest.mark.skipif(not REAL, reason="RUN_REAL_CLI not set")
 def test_real_cli_run_generation():
-    """真实闭环：SHTC3 接入 IMU I2C 总线，四门全过且落盘。"""
+    """真实闭环：SHTC3 接入 IMU I2C 总线，四门全过且落盘。
+
+    意图里**显式给出型号（SHTC3）**，这是决策边界的要求：拓扑与型号由人定，
+    AI 负责编译成受约束变更并做真实搜库核验。若只写"加一路温湿度传感器"，
+    模型会自行猜型号（实测猜 SHT40-AD1B-R2，而商城无此料），resolve 必然失败并
+    REJECT——那是边界生效的正确表现，但不是本用例要验证的 COMMIT 路径。
+    """
     if not REAL:
         pytest.skip()
     try:
@@ -62,7 +68,10 @@ def test_real_cli_run_generation():
 
     result = run_generation(
         bridge, project,
-        intent_text="加一路 I2C 温湿度传感器",
+        intent_text=(
+            "加一路 SHTC3 I2C 温湿度传感器：VDD 接 IMU_3V3、SCL 接 IMU_SCL、"
+            "SDA 接 IMU_SDA、VSS 接 GND、EP 接 GND"
+        ),
         resolver=node_resolver(cli=cli, timeout=300),
         pool=load_pool(),
         evidence_dir=evidence,
@@ -135,7 +144,10 @@ def test_real_cli_run_generation_no_llm_rejects(monkeypatch):
 
     result = run_generation(
         bridge, project,
-        intent_text="加一路 I2C 温湿度传感器",
+        intent_text=(
+            "加一路 SHTC3 I2C 温湿度传感器：VDD 接 IMU_3V3、SCL 接 IMU_SCL、"
+            "SDA 接 IMU_SDA、VSS 接 GND、EP 接 GND"
+        ),
         resolver=node_resolver(cli=cli, timeout=300),
         pool=load_pool(),
         evidence_dir=evidence,

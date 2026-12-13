@@ -79,16 +79,27 @@ if (!report.groups) { report.reason = 'EMPTY_GROUPS'; return report; }
 const g0 = groups[0] || {};
 report.total = (g0.total === undefined ? null : g0.total);
 const d0 = (g0.devices && g0.devices[0]) || null;
-if (d0) report.deviceKeys = Object.keys(d0);
+if (d0) {
+  report.deviceKeys = Object.keys(d0);
+  // attributes 是独立器件属性包，键名与后端一致（Value / Package / Supplier Part …）
+  report.attributeKeys = (d0.attributes && Object.keys(d0.attributes)) || [];
+  report.supplierPartFromAttributes =
+    (d0.attributes && d0.attributes['Supplier Part']) || null;
+}
 
-// supplierId 必须靠 get() 补；顺带看新版本是否带价格/库存字段
+// supplierId 亦可从 get() 的 property 里取；顺带看新版本是否带价格/库存字段
 if (d0 && report.hasGet && d0.uuid) {
   try {
     const det = await eda.lib_Device.get(d0.uuid);
     const full = (det && det.value) || det || {};
     report.detailKeys = Object.keys(full);
-    const op = full.otherProperty || {};
-    report.supplierPart = op['Supplier Part'] || null;
+    const prop = full.property || {};
+    report.detailPropertyKeys = Object.keys(prop);
+    report.supplierIdFromProperty = prop.supplierId || null;
+    report.supplierPartFromProperty =
+      (prop.otherProperty && prop.otherProperty['Supplier Part']) || null;
+    report.supplierPart = report.supplierPartFromAttributes
+      || report.supplierIdFromProperty || report.supplierPartFromProperty || null;
     const blob = JSON.stringify(full).toLowerCase();
     for (const kw of ['price', 'stock', 'popular', 'priceunit', 'inventory']) {
       if (blob.indexOf(kw) >= 0) report.priceFields.push(kw);

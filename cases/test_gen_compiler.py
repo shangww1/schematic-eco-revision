@@ -163,7 +163,7 @@ def test_gen_compiler_model_spoof_verification(monkeypatch, tmp_path):
     monkeypatch.setattr(llm_client, "api_key", lambda: "dummy-for-test")
     monkeypatch.setattr(
         G, "compile_gen_llm",
-        lambda text, net_map, pool=None: (copy.deepcopy(spoofed), {
+        lambda text, net_map: (copy.deepcopy(spoofed), {
             "provider": "fake", "model": "fake", "timestamp": "t",
             "success": True, "mode": "llm", "response_raw": "{}",
         }),
@@ -364,7 +364,7 @@ def test_compile_gen_intent_exposes_selection(monkeypatch, tmp_path):
 
     monkeypatch.setenv("LLM_ENABLED", "1")
     monkeypatch.setattr(llm_client, "api_key", lambda: "dummy-key-for-test")
-    monkeypatch.setattr(G, "compile_gen_llm", lambda text, net_map, pool=None: (
+    monkeypatch.setattr(G, "compile_gen_llm", lambda text, net_map: (
         copy.deepcopy(_plan()),
         {"provider": "fake", "model": "fake", "success": True,
          "mode": "llm", "response_raw": "{}"},
@@ -429,3 +429,30 @@ def test_pool_lookup_category_does_not_bypass_generic_filter():
     for want, lcsc in hits.items():
         got = G._pool_lookup(pool, want, None)
         assert got is not None and got["lcsc"] == lcsc, "%s 应命中 %s" % (want, lcsc)
+
+
+def test_pool_not_injected_into_llm_prompt():
+    """池不得再被塞进 LLM prompt：那会把搜索空间从整个商城收窄成 9 个器件。
+
+    真实踩点：喂池后模型只在池内选；而业界做法是让模型给型号关键字、
+    由商城真实返回候选。池只保留「搜不到时兜底」的角色。
+    """
+    src = (ROOT / "src" / "gen_compiler.py").read_text(encoding="utf-8")
+    assert "_pool_brief" not in src, "_pool_brief 应已删除"
+    assert "优先从中选型" not in src
+    assert "可用候选器件" not in src
+    # compile_gen_llm 不应再接收 pool
+    assert "def compile_gen_llm(text: str, net_map: dict[str, Any])" in src
+
+
+def test_prompt_declares_decision_boundary_and_want_requirement():
+    """prompt 必须声明决策边界：拓扑由用户定，器件须写可核验的具体型号。"""
+    p = G.GEN_SYSTEM_PROMPT
+    assert "边界声明" in p
+    assert "拓扑结构由用户决定" in p
+    assert "不得新增电源" in p
+    assert "具体型号 + 关键规格 + 封装" in p
+    # 泛词必须被明确排除，否则模型会写「温湿度传感器」这种搜不准的意图
+    assert "泛词" in p
+    # 但也不能因为「不该替用户决定」就干脆不给器件（实测踩到：devices 为空）
+    assert "必须写成可搜库核验的具体型号" in p

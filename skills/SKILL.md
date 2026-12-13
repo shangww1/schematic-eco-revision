@@ -27,6 +27,7 @@
 8. **离线夹具只用于单元测试**：不得作为真实 EDA 联调证据。
 9. **密钥只进环境变量**：`DEEPSEEK_API_KEY` / `KIMI_API_KEY` / `ZHIPU_API_KEY` / `MINIMAX_API_KEY` 等绝不写入项目文件或证据。
 10. **不依赖先进模型能力**：本项目面向通用模型，禁止要求结构化输出、reasoning_effort 调档、tool calling 等只有顶尖模型才有的能力；参数不兼容时走 `chat()` 的自动降级阶梯（上限 4 步，记入证据 `adaptations`）。
+11. **不替人做选型决策**：只把用户已定的设计意图编译成受约束变更；拓扑与型号由用户给定，`want` 须含「型号+规格+封装」，缺型号或搜库无法核验时 REJECT，不自行"挑一颗能搜到的"。
 
 ## 工作流（真实 CLI）
 
@@ -72,6 +73,7 @@ pytest cases/test_no_secrets.py -q
 
 ## 已知限制
 
+- 边界：不做拓扑与芯片选型决策；器件必须由真实商城搜库（`batchSearchDevices` / `getByLcscIds`）核验，搜不到即 REJECT。搜库结构化字段不含电压/容值/精度/库存/价格。
 - Mode B（ECO）本轮未实现。
 - 多模型：8 个 model id 已完成真实闭环 —— 4 家厂商官方网关直连（DeepSeek / Kimi / 智谱 / MiniMax）+ 方舟聚合网关 4 个 model id。口径：按独立厂商官方网关计 4、按 model id 计 8，聚合网关 model id 不与厂商网关混算。逐条记录见 `evidence/cross_model.md`。
 - 刻意选用非最先进型号：验证目标是"通用模型能否被护栏接住"，不依赖先进能力。
