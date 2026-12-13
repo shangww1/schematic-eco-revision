@@ -16,8 +16,19 @@ def _valid_record() -> dict:
         "mode": "B",
         "reason": "schema test",
         "source_refs": ["U1"],
-        "component_changes": [{"action": "replace", "ref": "U1", "new_part": "X"}],
-        "pin_map": [{"net": "SDA", "from": "U1.1", "to": "U1.2", "electrical_match": True}],
+        "identityPreserved": True,
+        # replace 必须同时给出原器件（part/lcsc）与目标器件（new_part/new_lcsc），
+        # 否则「换型」无法核验"从什么换成什么"——这条由业务校验强制。
+        "component_changes": [{
+            "action": "replace", "ref": "U1",
+            "part": "OLD-PART", "lcsc": "C1",
+            "new_part": "X", "new_lcsc": "C2",
+        }],
+        # pin_map 每行必须带 ref：护栏要按位号回到实测网表逐脚核对落点。
+        "pin_map": [{
+            "ref": "U1", "net": "SDA", "from": "1(SDA)", "to": "2",
+            "electrical_match": True, "basis": "pin-name-semantic",
+        }],
         "net_changes": {"removed": [], "added": [], "member_changed": []},
         "bom_delta": {"removed": 1, "added": 1, "cost_delta_note": "none"},
         "verification": {

@@ -1,0 +1,73 @@
+{
+  "schema": "probe-component/1",
+  "found": true,
+  "ref": "C47",
+  "pagesProbed": [
+    {
+      "page": "OVERVIEW",
+      "schematicName": "Schematic2",
+      "hit": false
+    },
+    {
+      "page": "ESP32-S31",
+      "schematicName": "Schematic2",
+      "hit": false
+    },
+    {
+      "page": "AUDIO",
+      "schematicName": "Schematic2",
+      "hit": true
+    }
+  ],
+  "pins": [
+    {
+      "pinId": "bb9016550f581f21-e4",
+      "pinNumber": "2",
+      "pinName": "2",
+      "direction": null
+    },
+    {
+      "pinId": "bb9016550f581f21-e10",
+      "pinNumber": "1",
+      "pinName": "1",
+      "direction": null
+    }
+  ],
+  "properties": {
+    "LCSC Part Name": "100nF ±10% 16V",
+    "Supplier Part": "C1525",
+    "Manufacturer": "SAMSUNG(三星)",
+    "Manufacturer Part": "CL05B104KO5NNNC",
+    "Supplier Footprint": "0402",
+    "JLCPCB Part Class": "Basic Part",
+    "Datasheet": "https://item.szlcsc.com/datasheet/CL05B104KO5NNNC/1877.html",
+    "Supplier": "LCSC",
+    "Add into BOM": "yes",
+    "Convert to PCB": "yes",
+    "Symbol": "f621b5cfc274d9fd",
+    "Designator": "C47",
+    "Footprint": "9a146d511b4d87b3",
+    "3D Model": "36a51122f27c49738f86b3bfa98863e0|0819f05c4eef4c71ace90d822a990e87",
+    "3D Model Title": "C0402_L1.0-W0.5-H0.5",
+    "3D Model Transform": "39.37,19.685,0,0,0,0,0,0,0",
+    "Value": "100nF",
+    "Tolerance": "±10%",
+    "Voltage Rating": "16V",
+    "Temperature Coefficient": "X7R",
+    "Name": "={Value}",
+    "Description": "容值:100nF;精度:±10%;额定电压:16V;温度系数:X7R;",
+    "Device": "6337de56b8f7d542",
+    "Unique ID": "gge837",
+    "Reuse Block": "",
+    "Group ID": "",
+    "Channel ID": ""
+  },
+  "error": null,
+  "projectId": "d83ab738c7090a9089c6f53c20fa393956fee68e257f25059c9af8e0d70d887f",
+  "pageName": "AUDIO",
+  "schematicName": "Schematic2",
+  "primitiveId": "bb9016550f581f21",
+  "designator": "C47",
+  "device": "6337de56b8f7d542",
+  "supplierPart": "C1525"
+}

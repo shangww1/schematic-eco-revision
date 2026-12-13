@@ -251,3 +251,40 @@ class CLIBridge:
         except Exception as exc:  # noqa: BLE001
             raise CLIError("validate.js JSON parse failed: %s" % exc) from exc
         return obj
+
+    def apply_eco(self, project: str | Path, contract: dict[str, Any],
+                  *, timeout_ms: int = 600000) -> dict[str, Any]:
+        """执行 eco/1 契约：把契约里的器件换成新器件。
+
+        走 `scripts/eco_apply.js`（removePinWires/replace/rewire 的编排都在里面）。
+        与 `gen_apply.js` 分开是刻意的：前者只做新增，后者只做同站替换，
+        两者语义相反，合并会让已验证的生成路径出现 add/replace 双语义。
+        """
+        session = self.open_project(project)
+        try:
+            # 走渲染侧执行体（invoke --code-file）：渲染沙箱无 CommonJS，
+            # 带 require 的 eco_apply.js 只能在 node 宿主里跑，不能当 code-file。
+            out = self.invoke(session, "eco_apply_invoke.js",
+                              args={"contract": contract}, timeout_ms=timeout_ms,
+                              log_name="cli_eco_apply.json")
+        finally:
+            self.close_session(session)
+        return out
+
+    def probe_component(self, project: str | Path, ref: str,
+                        *, timeout_ms: int = 180000) -> dict[str, Any]:
+        """按位号读工程实测的器件引脚几何（老器件的唯一可信来源）。
+
+        为什么不走搜库：ECO 要换的老器件是工程里已经放着的那一颗，
+        它的引脚名/引脚号只以工程为准。实测踩到过——LLM 把 part 写成
+        "100nF 0402" 这类描述，搜库会解析成另一颗器件，
+        拿它算引脚映射等于「用错器件的引脚」。
+        """
+        session = self.open_project(project)
+        try:
+            out = self.invoke(session, "probe_component.js",
+                              args={"ref": ref}, timeout_ms=timeout_ms,
+                              log_name="cli_probe_component_%s.json" % ref)
+        finally:
+            self.close_session(session)
+        return out

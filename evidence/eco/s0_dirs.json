@@ -1,0 +1,247 @@
+{
+  "items": [
+    {
+      "name": "AO3401A",
+      "lcsc": null,
+      "ok": true,
+      "error": null,
+      "title": "AO3401A",
+      "uuid": "9fd977bc293a4799a4669dbc7302ef99",
+      "pinCount": 3,
+      "pinNumbers": [
+        "1",
+        "2",
+        "3"
+      ],
+      "pinNames": [
+        {
+          "n": "3",
+          "name": "D",
+          "dir": "Undefined"
+        },
+        {
+          "n": "1",
+          "name": "G",
+          "dir": "Undefined"
+        },
+        {
+          "n": "2",
+          "name": "S",
+          "dir": "Undefined"
+        }
+      ],
+      "bbox": {
+        "body": {
+          "minX": -12.5,
+          "minY": -10.5,
+          "maxX": 13.5,
+          "maxY": 10.5
+        },
+        "full": {
+          "minX": -20,
+          "minY": -20,
+          "maxX": 13.5,
+          "maxY": 20
+        }
+      }
+    },
+    {
+      "name": "CL05B104KO5NNNC",
+      "lcsc": null,
+      "ok": true,
+      "error": null,
+      "title": "CL05B104KO5NNNC",
+      "uuid": "87bb635d0b2f489a9f60e7cd225beb3c",
+      "pinCount": 2,
+      "pinNumbers": [
+        "1",
+        "2"
+      ],
+      "pinNames": [
+        {
+          "n": "2",
+          "name": "2",
+          "dir": "Undefined"
+        },
+        {
+          "n": "1",
+          "name": "1",
+          "dir": "Undefined"
+        }
+      ],
+      "bbox": {
+        "body": {
+          "minX": -10.5,
+          "minY": -8.5,
+          "maxX": 10.5,
+          "maxY": 8.5
+        },
+        "full": {
+          "minX": -20,
+          "minY": -8.5,
+          "maxX": 20,
+          "maxY": 8.5
+        }
+      }
+    },
+    {
+      "name": "LESD8D5",
+      "lcsc": null,
+      "ok": true,
+      "error": null,
+      "title": "S-LESD8D5.0CB1T5G",
+      "uuid": "a4e0f505a6624c919d2727158dd378db",
+      "pinCount": 2,
+      "pinNumbers": [
+        "1",
+        "2"
+      ],
+      "pinNames": [
+        {
+          "n": "1",
+          "name": "1",
+          "dir": "Undefined"
+        },
+        {
+          "n": "2",
+          "name": "2",
+          "dir": "Undefined"
+        }
+      ],
+      "bbox": {
+        "body": {
+          "minX": -10.5,
+          "minY": -7.5,
+          "maxX": 10.5,
+          "maxY": 7.5
+        },
+        "full": {
+          "minX": -20,
+          "minY": -7.5,
+          "maxX": 20,
+          "maxY": 7.5
+        }
+      }
+    },
+    {
+      "name": "MT9700-N",
+      "lcsc": null,
+      "ok": true,
+      "error": null,
+      "title": "MT9700-N",
+      "uuid": "7653f0d3201e4a79b8d2643f331a8cbd",
+      "pinCount": 5,
+      "pinNumbers": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "pinNames": [
+        {
+          "n": "1",
+          "name": "VOUT",
+          "dir": "Undefined"
+        },
+        {
+          "n": "2",
+          "name": "GND",
+          "dir": "Undefined"
+        },
+        {
+          "n": "3",
+          "name": "SET",
+          "dir": "Undefined"
+        },
+        {
+          "n": "4",
+          "name": "EN",
+          "dir": "Undefined"
+        },
+        {
+          "n": "5",
+          "name": "VIN",
+          "dir": "Undefined"
+        }
+      ],
+      "bbox": {
+        "body": {
+          "minX": -30,
+          "minY": -20,
+          "maxX": 30,
+          "maxY": 20
+        },
+        "full": {
+          "minX": -40,
+          "minY": -20,
+          "maxX": 40,
+          "maxY": 20
+        }
+      }
+    },
+    {
+      "name": "NTZD3154NT1G",
+      "lcsc": null,
+      "ok": true,
+      "error": null,
+      "title": "NTZD3154NT1G",
+      "uuid": "712dbed4578e431db6b10ef915569faf",
+      "pinCount": 6,
+      "pinNumbers": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "pinNames": [
+        {
+          "n": "1",
+          "name": "S1",
+          "dir": "Undefined"
+        },
+        {
+          "n": "2",
+          "name": "G1",
+          "dir": "Undefined"
+        },
+        {
+          "n": "3",
+          "name": "D2",
+          "dir": "Undefined"
+        },
+        {
+          "n": "4",
+          "name": "S2",
+          "dir": "Undefined"
+        },
+        {
+          "n": "5",
+          "name": "G2",
+          "dir": "Undefined"
+        },
+        {
+          "n": "6",
+          "name": "D1",
+          "dir": "Undefined"
+        }
+      ],
+      "bbox": {
+        "body": {
+          "minX": -20,
+          "minY": -20,
+          "maxX": 20,
+          "maxY": 20
+        },
+        "full": {
+          "minX": -30,
+          "minY": -20,
+          "maxX": 30,
+          "maxY": 20
+        }
+      }
+    }
+  ]
+}

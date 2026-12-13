@@ -1,0 +1,56 @@
+{
+  "schema": "eco-guards/1",
+  "G10": {
+    "gate": "G10",
+    "passed": true,
+    "rows": 2,
+    "mismatched": [],
+    "unresolved": [],
+    "land_mismatch": [],
+    "basis": [
+      "pin-name-semantic"
+    ],
+    "note": "按引脚名语义判定 + 对照实测网表核验落点；库符号 pins[].direction 全为 Undefined，故未声称电气类型匹配"
+  },
+  "G11": {
+    "gate": "G11",
+    "passed": true,
+    "equivalent": true,
+    "actual": {
+      "removed": [],
+      "added": [],
+      "member_changed": []
+    },
+    "planned": {
+      "removed": [],
+      "added": [],
+      "member_changed": []
+    },
+    "missing": [],
+    "unexpected": [],
+    "counts": {
+      "nets_before": 176,
+      "nets_after": 176,
+      "endpoints_before": 759,
+      "endpoints_after": 759
+    }
+  },
+  "G12": {
+    "gate": "G12",
+    "passed": true,
+    "declared": {
+      "removed": 1,
+      "added": 1
+    },
+    "expected": {
+      "removed": 1,
+      "added": 1
+    },
+    "refs_lost": [],
+    "refs_absent_before": [],
+    "count_changes": [],
+    "note": "同封装替料净变化应为 0（一换一），位号必须不变"
+  },
+  "all_passed": true,
+  "verdict": "COMMIT"
+}

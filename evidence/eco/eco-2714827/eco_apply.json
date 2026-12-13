@@ -1,0 +1,40 @@
+{
+  "steps": [
+    {
+      "step": "replace",
+      "ref": "C47",
+      "ok": true,
+      "error": null
+    }
+  ],
+  "changes": [
+    {
+      "ref": "C47",
+      "action": "replace",
+      "ok": true,
+      "before": {
+        "primitiveId": "bb9016550f581f21",
+        "device": "6337de56b8f7d542",
+        "supplierPart": "C1525",
+        "pinCount": 2
+      },
+      "raw": {
+        "ok": true,
+        "code": null,
+        "error": null
+      },
+      "after": {
+        "primitiveId": "bb9016550f581f21",
+        "device": "dd165e9494ea163f",
+        "supplierPart": "C52923",
+        "pinCount": 2
+      },
+      "identityPreserved": true
+    }
+  ],
+  "pinChecks": [],
+  "identityPreserved": true,
+  "error": null,
+  "saved": true,
+  "ok": true
+}

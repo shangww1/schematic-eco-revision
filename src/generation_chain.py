@@ -35,11 +35,26 @@ def _write_json(path: Path, obj: Any) -> None:
                                sort_keys=True) + "\n", encoding="utf-8")
 
 
-def _export(bridge, session, out: Path, tag: str) -> Path:
-    bridge.invoke(session, "export_netlist.js",
-                  args={"requirePageCount": 5},
-                  log_name="cli_export_%s.json" % tag, out=out)
-    return out
+def _export(bridge, session, out: Path, tag: str, *, timeout_ms: int = 420000) -> Path:
+    """导出实测网表。
+
+    超时给到 420s 并重试一次：EDA 冷启动（刚打开工程、页还没渲染完）时
+    渲染侧可能 180s 内不返回，实测在 deepseek/kimi 两轮都踩到过。
+    这只是「等得更久」，不放宽任何判定。
+    """
+    last: Exception | None = None
+    for attempt in (1, 2):
+        try:
+            bridge.invoke(session, "export_netlist.js",
+                          args={"requirePageCount": 5},
+                          timeout_ms=timeout_ms,
+                          log_name="cli_export_%s.json" % tag, out=out)
+            return out
+        except Exception as exc:  # noqa: BLE001
+            last = exc
+            if "REQUEST_TIMEOUT" not in str(exc) or attempt == 2:
+                raise
+    raise last  # pragma: no cover
 
 
 def _nets(path: Path) -> dict:

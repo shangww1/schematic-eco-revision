@@ -1,0 +1,913 @@
+{
+  "items": [
+    {
+      "name": "ICM-42688-P",
+      "lcsc": null,
+      "ok": true,
+      "error": null,
+      "title": "ICM_42688_P",
+      "uuid": "208c380dc70b4392b9335bc417e3a5ea",
+      "pinCount": 14,
+      "pinNumbers": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14"
+      ],
+      "pinNames": [
+        {
+          "n": "1",
+          "name": "AP_SDO/AP_AD0",
+          "dir": "Undefined"
+        },
+        {
+          "n": "2",
+          "name": "RESV",
+          "dir": "Undefined"
+        },
+        {
+          "n": "3",
+          "name": "RESV",
+          "dir": "Undefined"
+        },
+        {
+          "n": "4",
+          "name": "INT1/INT",
+          "dir": "Undefined"
+        },
+        {
+          "n": "5",
+          "name": "VDDIO",
+          "dir": "Undefined"
+        },
+        {
+          "n": "6",
+          "name": "GND",
+          "dir": "Undefined"
+        },
+        {
+          "n": "7",
+          "name": "RESV",
+          "dir": "Undefined"
+        },
+        {
+          "n": "8",
+          "name": "VDD",
+          "dir": "Undefined"
+        },
+        {
+          "n": "9",
+          "name": "INT2/FSYNC/CLKIN",
+          "dir": "Undefined"
+        },
+        {
+          "n": "10",
+          "name": "RESV",
+          "dir": "Undefined"
+        },
+        {
+          "n": "11",
+          "name": "RESV",
+          "dir": "Undefined"
+        },
+        {
+          "n": "12",
+          "name": "AP_CS",
+          "dir": "Undefined"
+        },
+        {
+          "n": "13",
+          "name": "AP_SCL/AP_SCLK",
+          "dir": "Undefined"
+        },
+        {
+          "n": "14",
+          "name": "AP_SDA/AP_SDIO/AP_SDI",
+          "dir": "Undefined"
+        }
+      ],
+      "bbox": {
+        "body": {
+          "minX": -125,
+          "minY": -40,
+          "maxX": 125,
+          "maxY": 40
+        },
+        "full": {
+          "minX": -135,
+          "minY": -40,
+          "maxX": 135,
+          "maxY": 40
+        }
+      }
+    },
+    {
+      "name": "LSM6DSO",
+      "lcsc": null,
+      "ok": true,
+      "error": null,
+      "title": "LSM6DSV80X",
+      "uuid": "663b2d04bc394c829974cbfcee77d704",
+      "pinCount": 14,
+      "pinNumbers": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14"
+      ],
+      "pinNames": [
+        {
+          "n": "1",
+          "name": "SDO/TA0",
+          "dir": "Undefined"
+        },
+        {
+          "n": "2",
+          "name": "SDx",
+          "dir": "Undefined"
+        },
+        {
+          "n": "3",
+          "name": "SCx",
+          "dir": "Undefined"
+        },
+        {
+          "n": "4",
+          "name": "INT1",
+          "dir": "Undefined"
+        },
+        {
+          "n": "5",
+          "name": "VDDIO",
+          "dir": "Undefined"
+        },
+        {
+          "n": "6",
+          "name": "GND",
+          "dir": "Undefined"
+        },
+        {
+          "n": "7",
+          "name": "GND",
+          "dir": "Undefined"
+        },
+        {
+          "n": "8",
+          "name": "VDD",
+          "dir": "Undefined"
+        },
+        {
+          "n": "9",
+          "name": "INT2",
+          "dir": "Undefined"
+        },
+        {
+          "n": "10",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "11",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "12",
+          "name": "CS",
+          "dir": "Undefined"
+        },
+        {
+          "n": "13",
+          "name": "SCL",
+          "dir": "Undefined"
+        },
+        {
+          "n": "14",
+          "name": "SDA",
+          "dir": "Undefined"
+        }
+      ],
+      "bbox": {
+        "body": {
+          "minX": -45,
+          "minY": -40,
+          "maxX": 45,
+          "maxY": 40
+        },
+        "full": {
+          "minX": -55,
+          "minY": -40,
+          "maxX": 55,
+          "maxY": 40
+        }
+      }
+    },
+    {
+      "name": "ICM-20689",
+      "lcsc": null,
+      "ok": true,
+      "error": null,
+      "title": "ICM-20689",
+      "uuid": "ca01b8a315cd4cb5ba68ed0221eb1b8e",
+      "pinCount": 25,
+      "pinNumbers": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25"
+      ],
+      "pinNames": [
+        {
+          "n": "1",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "2",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "3",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "4",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "5",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "6",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "7",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "8",
+          "name": "VDDIO",
+          "dir": "Undefined"
+        },
+        {
+          "n": "9",
+          "name": "AD0/SDO",
+          "dir": "Undefined"
+        },
+        {
+          "n": "10",
+          "name": "REGOUT",
+          "dir": "Undefined"
+        },
+        {
+          "n": "11",
+          "name": "FSYNC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "12",
+          "name": "INT",
+          "dir": "Undefined"
+        },
+        {
+          "n": "13",
+          "name": "VDD",
+          "dir": "Undefined"
+        },
+        {
+          "n": "14",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "15",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "16",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "17",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "18",
+          "name": "GND",
+          "dir": "Undefined"
+        },
+        {
+          "n": "19",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "20",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "21",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "22",
+          "name": "nCS",
+          "dir": "Undefined"
+        },
+        {
+          "n": "23",
+          "name": "SCL/SCLK",
+          "dir": "Undefined"
+        },
+        {
+          "n": "24",
+          "name": "SDA/SDI",
+          "dir": "Undefined"
+        },
+        {
+          "n": "25",
+          "name": "EP",
+          "dir": "Undefined"
+        }
+      ],
+      "bbox": {
+        "body": {
+          "minX": -60,
+          "minY": -75,
+          "maxX": 60,
+          "maxY": 65
+        },
+        "full": {
+          "minX": -70,
+          "minY": -75,
+          "maxX": 70,
+          "maxY": 65
+        }
+      }
+    },
+    {
+      "name": "ICM-20948",
+      "lcsc": null,
+      "ok": true,
+      "error": null,
+      "title": "ICM-20948",
+      "uuid": "2abeaf78dce545f4ba4b0add60aaa96e",
+      "pinCount": 25,
+      "pinNumbers": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25"
+      ],
+      "pinNames": [
+        {
+          "n": "1",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "2",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "3",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "4",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "5",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "6",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "7",
+          "name": "AUX_CL",
+          "dir": "Undefined"
+        },
+        {
+          "n": "8",
+          "name": "VDDIO",
+          "dir": "Undefined"
+        },
+        {
+          "n": "9",
+          "name": "SDO/AD0",
+          "dir": "Undefined"
+        },
+        {
+          "n": "10",
+          "name": "REGOUT",
+          "dir": "Undefined"
+        },
+        {
+          "n": "11",
+          "name": "FSYNC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "12",
+          "name": "INT1",
+          "dir": "Undefined"
+        },
+        {
+          "n": "13",
+          "name": "VDD",
+          "dir": "Undefined"
+        },
+        {
+          "n": "14",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "15",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "16",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "17",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "18",
+          "name": "GND",
+          "dir": "Undefined"
+        },
+        {
+          "n": "19",
+          "name": "RESV",
+          "dir": "Undefined"
+        },
+        {
+          "n": "20",
+          "name": "RESV",
+          "dir": "Undefined"
+        },
+        {
+          "n": "21",
+          "name": "AUX_DA",
+          "dir": "Undefined"
+        },
+        {
+          "n": "22",
+          "name": "nCS",
+          "dir": "Undefined"
+        },
+        {
+          "n": "23",
+          "name": "SCL/SCLK",
+          "dir": "Undefined"
+        },
+        {
+          "n": "24",
+          "name": "SDA/SDI",
+          "dir": "Undefined"
+        },
+        {
+          "n": "25",
+          "name": "EP",
+          "dir": "Undefined"
+        }
+      ],
+      "bbox": {
+        "body": {
+          "minX": -40,
+          "minY": -85,
+          "maxX": 40,
+          "maxY": 85
+        },
+        "full": {
+          "minX": -50,
+          "minY": -95,
+          "maxX": 50,
+          "maxY": 95
+        }
+      }
+    },
+    {
+      "name": "BMI160",
+      "lcsc": null,
+      "ok": true,
+      "error": null,
+      "title": "BMI160",
+      "uuid": "ba8ce1d62ca24585b4db2cd231ad5131",
+      "pinCount": 14,
+      "pinNumbers": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14"
+      ],
+      "pinNames": [
+        {
+          "n": "1",
+          "name": "SDO",
+          "dir": "Undefined"
+        },
+        {
+          "n": "2",
+          "name": "ASDX",
+          "dir": "Undefined"
+        },
+        {
+          "n": "3",
+          "name": "ASCX",
+          "dir": "Undefined"
+        },
+        {
+          "n": "4",
+          "name": "INT1",
+          "dir": "Undefined"
+        },
+        {
+          "n": "5",
+          "name": "VDDIO",
+          "dir": "Undefined"
+        },
+        {
+          "n": "6",
+          "name": "GNDIO",
+          "dir": "Undefined"
+        },
+        {
+          "n": "7",
+          "name": "GND",
+          "dir": "Undefined"
+        },
+        {
+          "n": "8",
+          "name": "VDD",
+          "dir": "Undefined"
+        },
+        {
+          "n": "9",
+          "name": "INT2",
+          "dir": "Undefined"
+        },
+        {
+          "n": "10",
+          "name": "OCSB",
+          "dir": "Undefined"
+        },
+        {
+          "n": "11",
+          "name": "OSDO",
+          "dir": "Undefined"
+        },
+        {
+          "n": "12",
+          "name": "CSB",
+          "dir": "Undefined"
+        },
+        {
+          "n": "13",
+          "name": "SCX",
+          "dir": "Undefined"
+        },
+        {
+          "n": "14",
+          "name": "SDX",
+          "dir": "Undefined"
+        }
+      ],
+      "bbox": {
+        "body": {
+          "minX": -40,
+          "minY": -42,
+          "maxX": 40,
+          "maxY": 42
+        },
+        "full": {
+          "minX": -50,
+          "minY": -42,
+          "maxX": 50,
+          "maxY": 42
+        }
+      }
+    },
+    {
+      "name": "LSM6DSL",
+      "lcsc": null,
+      "ok": true,
+      "error": null,
+      "title": "LSM6DSLTR",
+      "uuid": "6ff32cc75a9747e19c711a449d930c8b",
+      "pinCount": 14,
+      "pinNumbers": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14"
+      ],
+      "pinNames": [
+        {
+          "n": "1",
+          "name": "SDO/SA0",
+          "dir": "Undefined"
+        },
+        {
+          "n": "2",
+          "name": "SDX",
+          "dir": "Undefined"
+        },
+        {
+          "n": "3",
+          "name": "SCX",
+          "dir": "Undefined"
+        },
+        {
+          "n": "4",
+          "name": "INT1",
+          "dir": "Undefined"
+        },
+        {
+          "n": "5",
+          "name": "VDDIO",
+          "dir": "Undefined"
+        },
+        {
+          "n": "6",
+          "name": "GND",
+          "dir": "Undefined"
+        },
+        {
+          "n": "7",
+          "name": "GND",
+          "dir": "Undefined"
+        },
+        {
+          "n": "8",
+          "name": "VDD",
+          "dir": "Undefined"
+        },
+        {
+          "n": "9",
+          "name": "INT2",
+          "dir": "Undefined"
+        },
+        {
+          "n": "10",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "11",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "12",
+          "name": "CS",
+          "dir": "Undefined"
+        },
+        {
+          "n": "13",
+          "name": "SCL",
+          "dir": "Undefined"
+        },
+        {
+          "n": "14",
+          "name": "SDA",
+          "dir": "Undefined"
+        }
+      ],
+      "bbox": {
+        "body": {
+          "minX": -50,
+          "minY": -42,
+          "maxX": 50,
+          "maxY": 42
+        },
+        "full": {
+          "minX": -60,
+          "minY": -42,
+          "maxX": 60,
+          "maxY": 42
+        }
+      }
+    },
+    {
+      "name": "QMI8658C",
+      "lcsc": null,
+      "ok": true,
+      "error": null,
+      "title": "QMI8658C",
+      "uuid": "5ffd914996ee4fb39fbec2deb641d8f3",
+      "pinCount": 14,
+      "pinNumbers": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14"
+      ],
+      "pinNames": [
+        {
+          "n": "1",
+          "name": "SDO/SA0",
+          "dir": "Undefined"
+        },
+        {
+          "n": "2",
+          "name": "SDX",
+          "dir": "Undefined"
+        },
+        {
+          "n": "3",
+          "name": "SCX",
+          "dir": "Undefined"
+        },
+        {
+          "n": "4",
+          "name": "INT1",
+          "dir": "Undefined"
+        },
+        {
+          "n": "5",
+          "name": "VDDIO",
+          "dir": "Undefined"
+        },
+        {
+          "n": "6",
+          "name": "GND",
+          "dir": "Undefined"
+        },
+        {
+          "n": "7",
+          "name": "GND",
+          "dir": "Undefined"
+        },
+        {
+          "n": "8",
+          "name": "VDD",
+          "dir": "Undefined"
+        },
+        {
+          "n": "9",
+          "name": "INT2",
+          "dir": "Undefined"
+        },
+        {
+          "n": "10",
+          "name": "CS-AUX",
+          "dir": "Undefined"
+        },
+        {
+          "n": "11",
+          "name": "SDO-SUX",
+          "dir": "Undefined"
+        },
+        {
+          "n": "12",
+          "name": "CS",
+          "dir": "Undefined"
+        },
+        {
+          "n": "13",
+          "name": "SCL",
+          "dir": "Undefined"
+        },
+        {
+          "n": "14",
+          "name": "SDA",
+          "dir": "Undefined"
+        }
+      ],
+      "bbox": {
+        "body": {
+          "minX": -55,
+          "minY": -50,
+          "maxX": 55,
+          "maxY": 50
+        },
+        "full": {
+          "minX": -65,
+          "minY": -60,
+          "maxX": 65,
+          "maxY": 60
+        }
+      }
+    }
+  ]
+}

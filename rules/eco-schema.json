@@ -1,19 +1,23 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "ECO 变更记录 schema/1",
-  "description": "Mode B 受控电气变更的完整工程变更记录。逐项核验规则：net_changes 与 diff_nets 实测输出一一对应；pin_map 与官方引脚表逐引脚核对；bom_delta 与元件变更一致。",
+  "description": "Mode B 受控电气变更的完整工程变更记录。逐项核验规则：net_changes 与 diff_nets 实测输出一一对应；pin_map 按真实库引脚名逐脚核对（见 basis 字段说明）；bom_delta 与元件变更一致。",
   "type": "object",
+  "additionalProperties": false,
   "required": ["schema", "case", "mode", "reason", "component_changes", "pin_map", "net_changes", "bom_delta", "verification", "verdict"],
   "properties": {
     "schema": { "const": "eco/1" },
-    "case": { "type": "string", "description": "案例标识，如 ads1115_to_internal_adc" },
+    "case": { "type": "string", "description": "案例标识，如 cap_100n_to_1u_swap" },
     "mode": { "const": "B" },
     "reason": { "type": "string", "description": "变更原因（降本/换型/断供替代）" },
     "source_refs": { "type": "array", "items": { "type": "string" }, "description": "涉及改动的元件位号" },
+    "identityPreserved": { "type": "boolean", "description": "replace 是否保住 primitiveId（true=保持器件身份；false=走 remove+add 降级）" },
     "component_changes": {
       "type": "array",
+      "minItems": 1,
       "items": {
         "type": "object",
+        "additionalProperties": false,
         "required": ["action", "ref"],
         "properties": {
           "action": { "enum": ["remove", "add", "replace"] },
@@ -27,21 +31,25 @@
     },
     "pin_map": {
       "type": "array",
-      "description": "引脚重映射表，每条含网络、源引脚（位号.引脚号(名称,电气属性)）、目标引脚",
+      "description": "引脚重映射表，每条含网络、源引脚（引脚号(名称)）、目标引脚号",
       "items": {
         "type": "object",
-        "required": ["net", "from", "to"],
+        "additionalProperties": false,
+        "required": ["ref", "net", "from", "to"],
         "properties": {
+          "ref": { "type": "string", "description": "该行所属元件位号（多器件变更时必需）" },
           "net": { "type": "string" },
           "from": { "type": "string" },
           "to": { "type": "string" },
-          "electrical_match": { "type": "boolean", "description": "电气方向/类型匹配校验结果" }
+          "electrical_match": { "type": "boolean", "description": "按 basis 声明的判据得出的匹配结果" },
+          "basis": { "enum": ["pin-name-semantic", "electrical-type"], "description": "判据来源。库符号 pins[].direction 实测全为 Undefined，故默认 pin-name-semantic" }
         }
       }
     },
     "net_changes": {
       "type": "object",
-      "required": ["removed", "member_changed"],
+      "additionalProperties": false,
+      "required": ["removed", "added", "member_changed"],
       "properties": {
         "removed": { "type": "array", "items": { "type": "string" }, "description": "整网移除清单" },
         "added": { "type": "array", "items": { "type": "string" } },
@@ -50,6 +58,7 @@
     },
     "bom_delta": {
       "type": "object",
+      "additionalProperties": false,
       "required": ["removed", "added"],
       "properties": {
         "removed": { "type": "integer" },
@@ -59,7 +68,8 @@
     },
     "verification": {
       "type": "object",
-      "required": ["guard_pin", "diff_match", "sch_drc"],
+      "additionalProperties": false,
+      "required": ["guard_pin", "diff_match", "sch_drc", "netcheck", "format_validate"],
       "properties": {
         "guard_pin": { "enum": ["PASS", "FAIL"], "description": "引脚属性/短路/悬空确定性校验" },
         "diff_match": { "type": "boolean", "description": "实测 diff == 计划 ECO diff" },

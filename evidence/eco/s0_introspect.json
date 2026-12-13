@@ -1,0 +1,157 @@
+{
+  "capabilities": {
+    "component_get": true,
+    "component_replace": true,
+    "component_remove": true,
+    "wire_removePinWires": true,
+    "wire_add": true,
+    "waitForPersistReady": true,
+    "waitForAllDocsConsistent": true
+  },
+  "target": {
+    "designator": "U8",
+    "primitiveId": "f62adedfc502a25c",
+    "pageName": "DEVICE",
+    "schematicName": "Schematic2",
+    "propKeys": [
+      "LCSC Part Name",
+      "Supplier Part",
+      "Manufacturer",
+      "Manufacturer Part",
+      "Supplier Footprint",
+      "JLCPCB Part Class",
+      "Datasheet",
+      "Supplier",
+      "Add into BOM",
+      "Convert to PCB",
+      "Symbol",
+      "Designator",
+      "Footprint",
+      "3D Model",
+      "3D Model Title",
+      "3D Model Transform",
+      "Accelerometer Sensing Axis",
+      "Acceleration Measurement Range (MAX)",
+      "Gyroscope Sensing Axis",
+      "Gyroscope Measurement Range (MAX)",
+      "Sensor Type",
+      "Output Bits",
+      "Interface",
+      "Voltage - Supply",
+      "Cache Size",
+      "Standby Current",
+      "Operating Temperature",
+      "Name",
+      "Description",
+      "Device",
+      "Unique ID",
+      "Reuse Block",
+      "Group ID",
+      "Channel ID"
+    ],
+    "device": "4e150dbec19e745e",
+    "supplierPart": "C3021082",
+    "pins": [
+      {
+        "pinId": "f62adedfc502a25c-e5",
+        "pinNumber": "1",
+        "pinName": "SDO/SA0"
+      },
+      {
+        "pinId": "f62adedfc502a25c-e9",
+        "pinNumber": "2",
+        "pinName": "SDX"
+      },
+      {
+        "pinId": "f62adedfc502a25c-e13",
+        "pinNumber": "3",
+        "pinName": "SCX"
+      },
+      {
+        "pinId": "f62adedfc502a25c-e17",
+        "pinNumber": "4",
+        "pinName": "INT1"
+      },
+      {
+        "pinId": "f62adedfc502a25c-e21",
+        "pinNumber": "5",
+        "pinName": "VDDIO"
+      },
+      {
+        "pinId": "f62adedfc502a25c-e25",
+        "pinNumber": "6",
+        "pinName": "GND"
+      },
+      {
+        "pinId": "f62adedfc502a25c-e29",
+        "pinNumber": "7",
+        "pinName": "GND"
+      },
+      {
+        "pinId": "f62adedfc502a25c-e33",
+        "pinNumber": "8",
+        "pinName": "VDD"
+      },
+      {
+        "pinId": "f62adedfc502a25c-e37",
+        "pinNumber": "9",
+        "pinName": "INT2"
+      },
+      {
+        "pinId": "f62adedfc502a25c-e41",
+        "pinNumber": "10",
+        "pinName": "CS-AUX"
+      },
+      {
+        "pinId": "f62adedfc502a25c-e45",
+        "pinNumber": "11",
+        "pinName": "SDO-AUX"
+      },
+      {
+        "pinId": "f62adedfc502a25c-e49",
+        "pinNumber": "12",
+        "pinName": "CS"
+      },
+      {
+        "pinId": "f62adedfc502a25c-e53",
+        "pinNumber": "13",
+        "pinName": "SCL"
+      },
+      {
+        "pinId": "f62adedfc502a25c-e57",
+        "pinNumber": "14",
+        "pinName": "SDA"
+      }
+    ]
+  },
+  "pagesProbed": [
+    {
+      "page": "OVERVIEW",
+      "sch": "Schematic2",
+      "ok": false
+    },
+    {
+      "page": "ESP32-S31",
+      "sch": "Schematic2",
+      "ok": false
+    },
+    {
+      "page": "AUDIO",
+      "sch": "Schematic2",
+      "ok": false
+    },
+    {
+      "page": "DEVICE",
+      "sch": "Schematic2",
+      "ok": true
+    }
+  ],
+  "replace": null,
+  "after": null,
+  "error": null,
+  "projectId": "e5665e4c367dadd24bfbf6e7f1b9e74bfa7448afdad748eae26f5b4aa3346d1b",
+  "schematicNames": [
+    "Schematic2"
+  ],
+  "mode": "introspect"
+}

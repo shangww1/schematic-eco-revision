@@ -1,0 +1,72 @@
+{
+  "countingRule": "files 的键是原始相对路径，sha256 针对原始内容",
+  "files": {
+    "logs/cli_doctor.json": {
+      "packed": "logs/cli_doctor.json.gz",
+      "packedBytes": 337,
+      "rawBytes": 430,
+      "sha256": "1a8182d5a2d153cddd4f57599bb80ffa136474729c09367ebc935fbe7981afa6"
+    },
+    "logs/cli_drc_after.json": {
+      "packed": "logs/cli_drc_after.json.gz",
+      "packedBytes": 1004,
+      "rawBytes": 2721,
+      "sha256": "4155d634a1b5cb58a50ba3edb5baf6e0577ef8d1caf7d0a14af5730442b5fe5f"
+    },
+    "logs/cli_eco_apply.json": {
+      "packed": "logs/cli_eco_apply.json.gz",
+      "packedBytes": 1085,
+      "rawBytes": 1865,
+      "sha256": "18d82985a54817f83e58c69f90203ce3f5fe056e7ae46dd66a6b05c5e5fa2df6"
+    },
+    "logs/cli_export_after.json": {
+      "packed": "logs/cli_export_after.json.gz",
+      "packedBytes": 35098,
+      "rawBytes": 387398,
+      "sha256": "60dde659b2b499e9d3d68e9add492477a7077768db660032c3efde17b2a0d4dc"
+    },
+    "logs/cli_export_before.json": {
+      "packed": "logs/cli_export_before.json.gz",
+      "packedBytes": 35090,
+      "rawBytes": 387402,
+      "sha256": "c513f9cb23f2d5e756cebc4f01b85d3647cd163011fa1588363ea23a8a3385be"
+    },
+    "logs/cli_open.json": {
+      "packed": "logs/cli_open.json.gz",
+      "packedBytes": 404,
+      "rawBytes": 595,
+      "sha256": "5b06ba20bcdc863bb5fed28bd4acd64df39d1569ce0a5aca042e67e86f4bac64"
+    },
+    "logs/cli_probe_component_C47.json": {
+      "packed": "logs/cli_probe_component_C47.json.gz",
+      "packedBytes": 1177,
+      "rawBytes": 1973,
+      "sha256": "c88d4e2bd95bd96c16ae37975768bb610e65e137140a9f114e2ad1069430544f"
+    },
+    "logs/cli_session_close.json": {
+      "packed": "logs/cli_session_close.json.gz",
+      "packedBytes": 339,
+      "rawBytes": 459,
+      "sha256": "68edf3ddf7f7dee0c38d8e90af79a3cd559119b7e53697fa393a0100508c57fd"
+    },
+    "logs/cli_session_list_after.json": {
+      "packed": "logs/cli_session_list_after.json.gz",
+      "packedBytes": 2545,
+      "rawBytes": 11859,
+      "sha256": "d7fd9e159a283822729f9837adfa132d9146e7b2f1d5629659b1e3f6fb0f770a"
+    },
+    "netlist_after.json": {
+      "packed": "netlist_after.json.gz",
+      "packedBytes": 39505,
+      "rawBytes": 644477,
+      "sha256": "d4c19d4913e7c02afd0f1ecfc6b5256490daa4c59d97796e5b237cc0c2041d46"
+    },
+    "netlist_before.json": {
+      "packed": "netlist_before.json.gz",
+      "packedBytes": 39348,
+      "rawBytes": 644481,
+      "sha256": "13158902890f625824d20fcd4af4aa8f93f70473a6e206ee355d0dcc7222f14b"
+    }
+  },
+  "note": "原始网表与 CLI 日志已 gzip 压缩；sha256 为压缩前内容的哈希，无需解压即可核验。用 scripts/unpack_evidence.py 还原。"
+}

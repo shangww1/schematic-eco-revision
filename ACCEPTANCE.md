@@ -14,9 +14,9 @@
 | G7 | 端到端可编辑 | `validate.js` 与 DRC **不得新增错误**（基线问题如实记录，口径见下注） | `evidence/logs/cli_validate_structure*.json`、`evidence/logs/cli_drc*.json`、`evidence/real_loop_report.json` | 已验证（本轮） |
 | G8 | 可复现 | `pytest cases/ -q` 全绿（真实用例按 env gate 运行或 skip 记 BLOCKED） | `pytest -q` 输出 | 单元测试 |
 | G9 | 多模型 | ≥2 个 model id 驱动同一流程，全部通过案例 1–6 与真实闭环；含**厂商官方网关直连** | `evidence/cross_model.md`、`evidence/multimodel/*/real_loop_report.json` | 已验证（本轮，8 个 model id / 4 家官方网关） |
-| G10 | 受控电气变更（ECO） | 器件重选+引脚重映射，引脚电气属性匹配 100% | `evidence/eco/*.json` | 下一轮 |
-| G11 | ECO 记录逐项核验 | 实测网表 diff 与 ECO 计划变更一一对应 | `evidence/eco/*.json` | 下一轮 |
-| G12 | BOM 联动 | bom_delta 与元件变更一致 | `evidence/eco/*.json` | 下一轮 |
+| G10 | 受控电气变更（ECO） | 器件重选+引脚重映射，引脚映射逐脚落到实测网表 | `evidence/eco/*/eco_guards.json` | 已验证（本轮，C47 100nF→1µF 同封装替料） |
+| G11 | ECO 记录逐项核验 | 实测网表 diff 与 ECO 计划变更一一对应 | `evidence/eco/*/eco_guards.json` | 已验证（本轮，176 网/759 端零变化，`diff_match=true`） |
+| G12 | BOM 联动 | bom_delta 与元件变更一致 | `evidence/eco/*/eco_contract_final.json` | 已验证（本轮，replace 记 1 出 1 进） |
 | G13 | 真实 CLI 接入 | doctor / open headless / invoke 导出 / 可逆负对照 / 读回 / DRC / 结构校验 / session destroy 全流程 | `evidence/logs/cli_*.json`、`evidence/real_loop_report.json` | 已验证（本轮） |
 | G14 | LLM 进核心链路 | 真实闭环 `intentSource=llm`；`llm_call.json` 为 `mode=llm/success=true`；无密钥泄漏 | `evidence/llm_call.json`、`cases/test_llm_client.py` | 已验证（本轮） |
 | G15 | 落盘可核验 | `persisted=true` 且 `differsFromPristine` 非空（母本 sha256 差异） | `evidence/disk_persistence.json` | 已验证（本轮） |
@@ -28,7 +28,24 @@
 > `structure.dedupBaselineErrorCount`（726）是"规则+对象"去重后的基线集合，**只用于判定新增错误**。
 > 两者不是同一口径，不能互相替代。DRC 同理由 `drc.baselineErrorCount` 与 `drc.newErrors` 分开记录。
 
-> **决策边界口径**：AI 仅执行"已想好方案 → 受约束变更"的编译与落地；拓扑结构与芯片/器件选型属人的决策，不在本项目的自动化范围内。G18 中的器件由用户给定型号，经真实商城搜库（`getByLcscIds` 料号精确 / `batchSearchDevices` 关键字）核验后才落地，**不是** AI 自主选型。
+> **G10–G12 口径（本轮实测边界，不夸大）**：
+> 1. **`replace` 的真实语义是「同封装替料」，不是「跨封装换型」**。实测容差为三条硬规则：
+>    引脚号集合完全一致、符号体宽度偏差 ≤5%、符号体高度偏差 ≤5%。测了 7 个 14 脚 IMU，
+>    **没有一个**能同时满足后两条（如 QMI8658C 宽偏差 0%、高偏差 25%），故本轮案例
+>    落在同封装无源件上（C47 100nF→1µF，均 0402 / 2 脚 / body 21×17）。
+> 2. **G10 的「电气属性匹配」按引脚名语义判定，未声称电气类型匹配**。实测所有器件
+>    `pins[].direction` 均为 `Undefined`（含三极管、电容、二极管、LDO），电气类型数据源
+>    为空，因此判据是「引脚名语义 + 别名表（`rules/eco-pin-rule.json`）+ 对照实测网表核验落点」，
+>    证据里逐行标 `basis: pin-name-semantic`。
+> 3. **`replace` 保留走线**：实测替换后 176 网 / 759 端一字不变，定位脚网络归属不变，
+>    因此同封装替料**不需要断线重接**，规避了「先断线再接线」的错连风险。
+> 4. **身份保持**：`replace` 后 `primitiveId` 与位号均不变（`identityPreserved=true`），
+>    优于会丢 Unique ID 的 `remove+add` 降级路径。
+> 5. **型号/料号冲突即拒**：实测模型曾写 `new_part=CL05A105KA5NQNC`（1µF）却把料号写成
+>    `C19702`（实为 10µF），搜库按料号精确查会静默换错料。已在 resolve 后加独立校验
+>    `resolve_identity`，冲突一律 REJECT，不做「二选一碰运气」。
+
+> **决策边界口径**：AI 仅执行"已想好方案 → 受约束变更"的编译与落地；拓扑结构与芯片/器件选型属人的决策，不在本项目的自动化范围内。G18 中的器件由用户给定型号，经真实商城搜库（`getByLcscIds` 料号精确 / `batchSearchDevices` 关键字）核验后才落地，**不是** AI 自主选型。ECO（Mode B）同理：换哪个型号由用户给定，AI 只做契约编译、引脚映射自动求解与落地核验。
 
 > **G9 脚注（口径不叠加）**：上表 G9 的「8 个 model id / 4 家官方网关」专指**改版闭环**口径，计数不变。
 > 另有两组**独立**的多模型证据，各自计数、**不并入上述 8 个**：

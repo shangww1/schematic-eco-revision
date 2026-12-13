@@ -91,9 +91,13 @@ function main() {
       candidateScore: (d.candidateScore === undefined ? null : d.candidateScore),
       // 引脚几何是 gen_apply 算 pinTip 的必需输入，不是个人信息；
       // 真正要防的是 CLI 绝对路径与器件 bbox 里的目录信息。
+      // direction 是 ECO(G10) 的电气判据来源：lib_Symbol.getGeometry 会返回它，
+      // 但实测绝大多数符号的值为 "Undefined"（见 evidence/eco/S0_FINDINGS.md §7），
+      // 所以 ECO 侧主判据是引脚名语义，direction 仅在有值时作为二次校验。
       pins: pins.map((p) => ({
         pinNumber: String(p.pinNumber !== undefined ? p.pinNumber : (p.num || '')),
         pinName: String(p.pinName !== undefined ? p.pinName : (p.name || '')),
+        direction: (p.direction === undefined ? null : p.direction),
         side: p.side || null,
         x: (typeof p.x === 'number' ? p.x : null),
         y: (typeof p.y === 'number' ? p.y : null),

@@ -1,0 +1,56 @@
+{
+  "schema": "eco/1",
+  "case": "eco_swap",
+  "mode": "B",
+  "reason": "将C47由100nF更换为1uF（CL05A105KA5NQNC），原因为提升去耦余量；两者均为0402封装，可直接替换，不改动网络拓扑。",
+  "source_refs": [
+    "C47"
+  ],
+  "identityPreserved": true,
+  "component_changes": [
+    {
+      "action": "replace",
+      "ref": "C47",
+      "part": "CL05B104KO5NNNC",
+      "lcsc": "C1525",
+      "new_part": "CL05A105KA5NQNC",
+      "new_lcsc": "C52923"
+    }
+  ],
+  "pin_map": [
+    {
+      "ref": "C47",
+      "net": "AGND",
+      "from": "2(2)",
+      "to": "2",
+      "electrical_match": true,
+      "basis": "pin-name-semantic"
+    },
+    {
+      "ref": "C47",
+      "net": "$5N231",
+      "from": "1(1)",
+      "to": "1",
+      "electrical_match": true,
+      "basis": "pin-name-semantic"
+    }
+  ],
+  "net_changes": {
+    "removed": [],
+    "added": [],
+    "member_changed": []
+  },
+  "bom_delta": {
+    "removed": 1,
+    "added": 1,
+    "cost_delta_note": ""
+  },
+  "verification": {
+    "guard_pin": "FAIL",
+    "diff_match": false,
+    "sch_drc": "FAIL",
+    "netcheck": "SKIP",
+    "format_validate": "SKIP"
+  },
+  "verdict": "ROLLBACK"
+}

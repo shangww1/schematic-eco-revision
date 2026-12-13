@@ -74,7 +74,7 @@ pytest cases/test_no_secrets.py -q
 ## 已知限制
 
 - 边界：不做拓扑与芯片选型决策；器件必须由真实商城搜库（`batchSearchDevices` / `getByLcscIds`）核验，搜不到即 REJECT。搜库结构化字段不含电压/容值/精度/库存/价格。
-- Mode B（ECO）本轮未实现。
+- Mode B（ECO）已实现并通过真实闭环：`replace` 同站替换保持位号与 Unique ID，引脚映射由代码按真实引脚名求解。**边界是同封装替料**——容差为「引脚号集合一致 + 符号体宽/高偏差各 ≤5%」，跨封装换型会被 `REPLACE_REJECTED`；引脚方向实测全为 `Undefined`，故按引脚名语义判定，不声称电气类型匹配。用例：`eco_cases/test_eco_guards.py`（离线 21 例）+ `eco_cases/test_real_cli_eco.py`（真实门，`RUN_REAL_CLI_ECO=1`）。
 - 多模型：8 个 model id 已完成真实闭环 —— 4 家厂商官方网关直连（DeepSeek / Kimi / 智谱 / MiniMax）+ 方舟聚合网关 4 个 model id。口径：按独立厂商官方网关计 4、按 model id 计 8，聚合网关 model id 不与厂商网关混算。逐条记录见 `evidence/cross_model.md`。
 - 刻意选用非最先进型号：验证目标是"通用模型能否被护栏接住"，不依赖先进能力。
 - 示例工程自带 DRC/结构基线问题，门禁口径为"不得新增错误"。

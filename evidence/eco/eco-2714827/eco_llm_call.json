@@ -1,0 +1,24 @@
+{
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "api_version": "openai-compatible-chat-completions",
+  "endpoint": "https://api.deepseek.com/chat/completions",
+  "latency_ms": 2414,
+  "success": true,
+  "mode": "llm",
+  "finish_reason": "stop",
+  "compiled": {
+    "schema": "eco/1",
+    "reason": "将C47由100nF更换为1uF（CL05A105KA5NQNC），原因为提升去耦余量；两者均为0402封装，可直接替换，不改动网络拓扑。",
+    "component_changes": [
+      {
+        "action": "replace",
+        "ref": "C47",
+        "part": "100nF",
+        "lcsc": "",
+        "new_part": "CL05A105KA5NQNC",
+        "new_lcsc": ""
+      }
+    ]
+  }
+}

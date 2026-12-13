@@ -1,0 +1,304 @@
+{
+  "items": [
+    {
+      "name": "100k0402",
+      "lcsc": "0402WGF1003TCE",
+      "ok": false,
+      "error": "NOT_FOUND"
+    },
+    {
+      "name": "10k0402",
+      "lcsc": "0402WGF1002TCE",
+      "ok": false,
+      "error": "NOT_FOUND"
+    },
+    {
+      "name": "QMI8658A",
+      "lcsc": "C3021082",
+      "ok": true,
+      "error": null,
+      "title": "QMI8658A_C3021082",
+      "uuid": "a7a7434fb7694ac3afd3430aee728743",
+      "pinCount": 14,
+      "pinNumbers": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14"
+      ],
+      "pinNames": [
+        {
+          "n": "1",
+          "name": "SDO/SA0",
+          "dir": "Undefined"
+        },
+        {
+          "n": "2",
+          "name": "SDX",
+          "dir": "Undefined"
+        },
+        {
+          "n": "3",
+          "name": "SCX",
+          "dir": "Undefined"
+        },
+        {
+          "n": "4",
+          "name": "INT1",
+          "dir": "Undefined"
+        },
+        {
+          "n": "5",
+          "name": "VDDIO",
+          "dir": "Undefined"
+        },
+        {
+          "n": "6",
+          "name": "GND",
+          "dir": "Undefined"
+        },
+        {
+          "n": "7",
+          "name": "GND",
+          "dir": "Undefined"
+        },
+        {
+          "n": "8",
+          "name": "VDD",
+          "dir": "Undefined"
+        },
+        {
+          "n": "9",
+          "name": "INT2",
+          "dir": "Undefined"
+        },
+        {
+          "n": "10",
+          "name": "CS-AUX",
+          "dir": "Undefined"
+        },
+        {
+          "n": "11",
+          "name": "SDO-AUX",
+          "dir": "Undefined"
+        },
+        {
+          "n": "12",
+          "name": "CS",
+          "dir": "Undefined"
+        },
+        {
+          "n": "13",
+          "name": "SCL",
+          "dir": "Undefined"
+        },
+        {
+          "n": "14",
+          "name": "SDA",
+          "dir": "Undefined"
+        }
+      ],
+      "bbox": {
+        "body": {
+          "minX": -55,
+          "minY": -40,
+          "maxX": 55,
+          "maxY": 40
+        },
+        "full": {
+          "minX": -65,
+          "minY": -40,
+          "maxX": 65,
+          "maxY": 40
+        }
+      }
+    },
+    {
+      "name": "MPU-6500",
+      "lcsc": "C50278",
+      "ok": true,
+      "error": null,
+      "title": "MPU-6500_C50278",
+      "uuid": "d384900cd76b4b9aab25cb1ce3e2f46e",
+      "pinCount": 25,
+      "pinNumbers": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25"
+      ],
+      "pinNames": [
+        {
+          "n": "1",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "2",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "3",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "4",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "5",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "6",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "7",
+          "name": "AUX_CL",
+          "dir": "Undefined"
+        },
+        {
+          "n": "8",
+          "name": "VDDIO",
+          "dir": "Undefined"
+        },
+        {
+          "n": "9",
+          "name": "SDO/AD0",
+          "dir": "Undefined"
+        },
+        {
+          "n": "10",
+          "name": "REGOUT",
+          "dir": "Undefined"
+        },
+        {
+          "n": "11",
+          "name": "FSYNC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "12",
+          "name": "INT",
+          "dir": "Undefined"
+        },
+        {
+          "n": "13",
+          "name": "VDD",
+          "dir": "Undefined"
+        },
+        {
+          "n": "14",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "15",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "16",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "17",
+          "name": "NC",
+          "dir": "Undefined"
+        },
+        {
+          "n": "18",
+          "name": "GND",
+          "dir": "Undefined"
+        },
+        {
+          "n": "19",
+          "name": "RESV",
+          "dir": "Undefined"
+        },
+        {
+          "n": "20",
+          "name": "RESV",
+          "dir": "Undefined"
+        },
+        {
+          "n": "21",
+          "name": "AUX_DA",
+          "dir": "Undefined"
+        },
+        {
+          "n": "22",
+          "name": "nCS",
+          "dir": "Undefined"
+        },
+        {
+          "n": "23",
+          "name": "SCL/SCLK",
+          "dir": "Undefined"
+        },
+        {
+          "n": "24",
+          "name": "SDA/SDI",
+          "dir": "Undefined"
+        },
+        {
+          "n": "25",
+          "name": "EP",
+          "dir": "Undefined"
+        }
+      ],
+      "bbox": {
+        "body": {
+          "minX": -60,
+          "minY": -70,
+          "maxX": 60,
+          "maxY": 70
+        },
+        "full": {
+          "minX": -70,
+          "minY": -70,
+          "maxX": 70,
+          "maxY": 70
+        }
+      }
+    }
+  ]
+}

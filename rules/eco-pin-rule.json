@@ -1,0 +1,16 @@
+{
+  "_comment": "ECO 引脚名语义别名（人工审定表）。G10 的判据是「引脚名语义等价」，不是「电气类型匹配」——实测所有器件库符号的 pins[].direction 均为 Undefined，无法据电气类型自动判定（见 evidence/eco/S0_FINDINGS.md §7）。本表每条由人工确认后加入，代码只按表执行，不让模型猜。",
+  "_reviewed": "2026-12-13",
+  "SCX": "SCL",
+  "SCLK": "SCL",
+  "SDX": "SDA",
+  "SDI": "SDA",
+  "VDDIO": "VDD",
+  "VCC": "VDD",
+  "VIN": "VDD",
+  "VSS": "GND",
+  "EP": "GND",
+  "AGND": "GND",
+  "DGND": "GND",
+  "CSB": "CS"
+}

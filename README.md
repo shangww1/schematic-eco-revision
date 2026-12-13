@@ -7,7 +7,7 @@
 面向已有原理图工程的两种改版场景，全程输出可逐项核验的证据链：
 
 - **Mode A 电气等价改版（安全网）**：用自然语言提出布局改版意图（如"把 I²C 相关器件聚拢，其它别动"），Agent 只改布局/走线/标注，改版前后网表成员级 diff=0——杜绝"改版改坏电气"。
-- **Mode B 受控电气变更（ECO）**：针对降本换型等需求（如"ADS1115 外置 ADC 换成 MCU 内置 ADC"），LLM 推理器件候选与引脚重映射（JSON Schema 强制输出 + 确定性校验兜底），联动更新原理图与 BOM，输出完整 **ECO 变更记录**，逐项可核验。本轮未实现，见"已知限制"。
+- **Mode B 受控电气变更（ECO）**：针对降本替料等需求（如"100nF 换 1µF"），LLM 只编译换型契约骨架（**禁止输出引脚编号**），引脚映射由代码按真实库引脚名自动求解并与实测网表核验，经 `sch_SourcePrimitiveComponent.replace` 同站替换（保持位号与 Unique ID），输出完整 **ECO 变更记录**并联动 BOM，逐项可核验。本轮已实现并通过真实闭环（G10–G12），案例为 `C47` 100nF→1µF 同封装替料。
 
 ## 真实工程与真实联调
 
@@ -106,7 +106,7 @@ ACCEPTANCE.md            逐项验收表
 ## 已知限制
 
 - **决策边界与搜库字段边界**：本项目不做拓扑/芯片选型决策；器件必须来自用户给定型号并由真实商城搜库核验，搜不到即 REJECT。搜库结构化字段只有 `uuid / title / displayTitle / description / attributes / symbol / footprint`，`attributes` 含 `Supplier Part`（料号）、`Value`、`Package`，但**不含电压/容值/精度/库存/价格**，因此选型权衡无法从结构化字段自证。
-- Mode B（ECO）本轮未实现：schema 已设计，`test_eco_revision.py` / `evidence/eco/*.json` / G10–G12 为下一轮。
+- **Mode B（ECO）的真实边界是「同封装替料」，不是「跨封装换型」**：`replace` 的容差为「引脚号集合完全一致 + 符号体宽/高偏差各 ≤5%」。实测 7 个 14 脚 IMU 无一同时满足（如 QMI8658C 高偏差 25%），跨封装（14 脚→25 脚）一律 `REPLACE_REJECTED`。本轮案例因此落在同封装无源件（C47 100nF→1µF，0402/2 脚）。另：所有器件 `pins[].direction` 实测均为 `Undefined`，故 G10 按引脚名语义 + 别名表判定，**未声称电气类型匹配**。证据见 `evidence/eco/`（`S0_FINDINGS.md` 记录容差实测过程）。
 - 离线测试基于历史快照验证逻辑，不能替代真实 EDA 联调。
 - 多模型：本轮已实测 **8 个 model id** 的完整真实闭环 —— **4 家厂商官方网关直连**（DeepSeek `deepseek-flash`、Kimi `kimi-k3.1-pro`、智谱 `glm-5.3`、MiniMax `MiniMax-M3.1-Flash`）+ **火山方舟聚合网关** 4 个 model id（`doubao-seed-2.1-pro` / `glm-5.4` / `kimi-k3.1-pro` / `minimax-m4`）。逐条记录见 `evidence/cross_model.md`。
   **口径**：按独立厂商官方网关计 **4**，按 model id 计 **8**；聚合网关的 model id 单独列示，不与厂商网关混算。

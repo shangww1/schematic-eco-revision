@@ -1,0 +1,11 @@
+{
+  "gate": "negative_control",
+  "blocked": true,
+  "tampered": {
+    "row": 0,
+    "from_net": "AGND",
+    "to_net": "$1N113"
+  },
+  "verdict": "ROLLBACK",
+  "note": "错配被打回 = 护栏有效；若仍 COMMIT，说明护栏恒真，不得据此宣称 G10–G12"
+}

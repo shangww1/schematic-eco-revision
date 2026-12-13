@@ -1,0 +1,211 @@
+{
+  "items": [
+    {
+      "name": "0402WGF1003TCE",
+      "lcsc": null,
+      "ok": true,
+      "error": null,
+      "title": "0402WGF1003TCE",
+      "uuid": "acc294b6661948399f609b41c77ed19f",
+      "pinCount": 0,
+      "pinNumbers": [],
+      "pinNames": [],
+      "bbox": null
+    },
+    {
+      "name": "0402WGF1002TCE",
+      "lcsc": null,
+      "ok": true,
+      "error": null,
+      "title": "0402WGF1002TCE",
+      "uuid": "c3b9baa5ef2e4070a4c0f9e9cd04fe6e",
+      "pinCount": 2,
+      "pinNumbers": [
+        "1",
+        "2"
+      ],
+      "pinNames": [
+        {
+          "n": "2",
+          "name": "2",
+          "dir": "IN"
+        },
+        {
+          "n": "1",
+          "name": "1",
+          "dir": "IN"
+        }
+      ],
+      "bbox": {
+        "body": {
+          "minX": -10,
+          "minY": -4,
+          "maxX": 10,
+          "maxY": 4
+        },
+        "full": {
+          "minX": -20,
+          "minY": -4,
+          "maxX": 20,
+          "maxY": 4
+        }
+      }
+    },
+    {
+      "name": "CL05B104KO5NNNC",
+      "lcsc": null,
+      "ok": true,
+      "error": null,
+      "title": "CL05B104KO5NNNC",
+      "uuid": "87bb635d0b2f489a9f60e7cd225beb3c",
+      "pinCount": 2,
+      "pinNumbers": [
+        "1",
+        "2"
+      ],
+      "pinNames": [
+        {
+          "n": "2",
+          "name": "2",
+          "dir": "Undefined"
+        },
+        {
+          "n": "1",
+          "name": "1",
+          "dir": "Undefined"
+        }
+      ],
+      "bbox": {
+        "body": {
+          "minX": -10.5,
+          "minY": -8.5,
+          "maxX": 10.5,
+          "maxY": 8.5
+        },
+        "full": {
+          "minX": -20,
+          "minY": -8.5,
+          "maxX": 20,
+          "maxY": 8.5
+        }
+      }
+    },
+    {
+      "name": "CL05A105KA5NQNC",
+      "lcsc": null,
+      "ok": true,
+      "error": null,
+      "title": "CL05A105KA5NQNC",
+      "uuid": "992c7b7e1330424dbc2a0bbf52aedab3",
+      "pinCount": 2,
+      "pinNumbers": [
+        "1",
+        "2"
+      ],
+      "pinNames": [
+        {
+          "n": "1",
+          "name": "1",
+          "dir": "Undefined"
+        },
+        {
+          "n": "2",
+          "name": "2",
+          "dir": "Undefined"
+        }
+      ],
+      "bbox": {
+        "body": {
+          "minX": -10.5,
+          "minY": -8.5,
+          "maxX": 10.5,
+          "maxY": 8.5
+        },
+        "full": {
+          "minX": -20,
+          "minY": -8.5,
+          "maxX": 20,
+          "maxY": 8.5
+        }
+      }
+    },
+    {
+      "name": "CL05A106MQ5NUNC",
+      "lcsc": null,
+      "ok": true,
+      "error": null,
+      "title": "CL05A106MQ5NUNC",
+      "uuid": "8fc1b66c312c42fbaa07a9acaed84b5b",
+      "pinCount": 2,
+      "pinNumbers": [
+        "1",
+        "2"
+      ],
+      "pinNames": [
+        {
+          "n": "1",
+          "name": "1",
+          "dir": "IN"
+        },
+        {
+          "n": "2",
+          "name": "2",
+          "dir": "IN"
+        }
+      ],
+      "bbox": {
+        "body": {
+          "minX": -5.5,
+          "minY": -8.5,
+          "maxX": 5.5,
+          "maxY": 8.5
+        },
+        "full": {
+          "minX": -15,
+          "minY": -8.5,
+          "maxX": 15,
+          "maxY": 8.5
+        }
+      }
+    },
+    {
+      "name": "LESD8D5",
+      "lcsc": null,
+      "ok": true,
+      "error": null,
+      "title": "S-LESD8D5.0CB1T5G",
+      "uuid": "a4e0f505a6624c919d2727158dd378db",
+      "pinCount": 2,
+      "pinNumbers": [
+        "1",
+        "2"
+      ],
+      "pinNames": [
+        {
+          "n": "1",
+          "name": "1",
+          "dir": "Undefined"
+        },
+        {
+          "n": "2",
+          "name": "2",
+          "dir": "Undefined"
+        }
+      ],
+      "bbox": {
+        "body": {
+          "minX": -10.5,
+          "minY": -7.5,
+          "maxX": 10.5,
+          "maxY": 7.5
+        },
+        "full": {
+          "minX": -20,
+          "minY": -7.5,
+          "maxX": 20,
+          "maxY": 7.5
+        }
+      }
+    }
+  ]
+}
