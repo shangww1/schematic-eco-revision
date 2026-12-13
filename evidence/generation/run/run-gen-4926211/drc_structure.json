@@ -1,0 +1,7 @@
+{
+  "countingRule": "只拦相对基线新增的错误（rule 去重）",
+  "drcBaselineCount": 1,
+  "drcNewCount": 0,
+  "structureBaselineCount": 726,
+  "structureNewCount": 0
+}

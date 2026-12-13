@@ -1,0 +1,55 @@
+[
+  {
+    "designator": "U?",
+    "footprintName": "SENSORM-SMD_4P-L2.0-W2.0-P1.00",
+    "key": "SHTC3",
+    "libraryUuid": "0819f05c4eef4c71ace90d822a990e87",
+    "name": "SHTC3",
+    "pinCount": 5,
+    "pins": [
+      {
+        "length": 10,
+        "pinName": "VDD",
+        "pinNumber": "1",
+        "side": "left",
+        "x": -40,
+        "y": 10
+      },
+      {
+        "length": 10,
+        "pinName": "SCL",
+        "pinNumber": "2",
+        "side": "left",
+        "x": -40,
+        "y": 0
+      },
+      {
+        "length": 10,
+        "pinName": "SDA",
+        "pinNumber": "3",
+        "side": "right",
+        "x": 40,
+        "y": 0
+      },
+      {
+        "length": 10,
+        "pinName": "VSS",
+        "pinNumber": "4",
+        "side": "right",
+        "x": 40,
+        "y": 10
+      },
+      {
+        "length": 10,
+        "pinName": "EP",
+        "pinNumber": "5",
+        "side": "bottom",
+        "x": 0,
+        "y": -20
+      }
+    ],
+    "supplierId": "C9900176667",
+    "symbolName": "SHTC3_C9900176667",
+    "uuid": "23c007d590a64cedbc51fb2e5b8cc8f2"
+  }
+]
