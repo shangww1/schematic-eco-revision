@@ -58,3 +58,28 @@ def test_case7_cross_model_template():
         encoding="utf-8",
     )
     assert out.exists()
+
+
+def test_g9_count_not_inflated_by_generation_loops():
+    """口径护栏：G9 的 8 个 model id 属改版闭环，不得被生成闭环的 4+4 个冲大。
+
+    真实风险：`cross_model.md` 现在同时记录三组多模型证据 —— §1.3 改版闭环（8 个）、
+    §1.4 官方网关生成闭环（4 个）、§1.5 Code Plan 生成闭环（4 个）。
+    它们统计对象不同（改版 vs 生成）、接入路径不同，**不能相加**。
+    这里锁死「G9 仍是 8」与「脚注指向 §1.5」，防止后续改动把口径搅乱。
+    """
+    acc = (ROOT / "ACCEPTANCE.md").read_text(encoding="utf-8")
+    g9 = [l for l in acc.splitlines() if l.startswith("| G9 ")]
+    assert len(g9) == 1, "ACCEPTANCE.md 应恰有 1 行 G9"
+    assert "8 个 model id" in g9[0], "G9 计数被改动：%s" % g9[0][:120]
+    # 不得出现把三组相加的错误表述
+    for bad in ("12 个 model id", "16 个 model id"):
+        assert bad not in acc, "G9 口径被错误相加为 %s" % bad
+    # 脚注必须指向 §1.5，评审才能顺藤摸到 Code Plan 证据
+    assert "§1.5" in acc, "ACCEPTANCE.md 缺少指向 cross_model.md §1.5 的脚注"
+
+    cm = (ROOT / "evidence" / "cross_model.md").read_text(encoding="utf-8")
+    assert "### 1.5" in cm, "cross_model.md 缺少 §1.5"
+    sec = cm.split("### 1.5", 1)[1]
+    for mid in ("doubao-seed-2.1-pro", "kimi-k3.1-pro", "glm-5.4", "minimax-m4.1"):
+        assert mid in sec, "§1.5 缺少 model id: %s" % mid
