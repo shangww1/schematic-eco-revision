@@ -179,3 +179,47 @@ def test_run_generation_records_fallback():
 
     for key in ("intentSource", "llmRequired", "fallback_reason"):
         assert key in seg, "report 缺少 %s" % key
+
+
+def test_nc_plan_unknown_pin_is_dropped_not_fatal():
+    """回归：ncPlan 声明了器件上不存在的引脚时，只能丢弃，不能判定契约失败。
+
+    真实踩点：MiniMax 把 SHTC3 当 DFN-6，多写 ncPlan=[{pins:["NC"]}]，而 SHTC3
+    只有 5 脚（VDD/SCL/SDA/VSS/EP）。若按错误处理，整条闭环在 pin_map 就断了。
+    语义上 NC 是「声明此脚不接」，声明一个不存在的脚既不能让真实引脚悬空，
+    也不能掩盖悬空——真实引脚是否落网仍由 B 门 floating 检查兜底。
+    """
+    import generation_chain as GC
+
+    contract = {
+        "devices": [{"key": "shtc3", "designator": "U999"}],
+        "attach": [{"ref": "U999", "pin": "VDD", "net": "A"},
+                   {"ref": "U999", "pin": "EP", "net": "G"}],
+        "ncPlan": [{"designator": "U999", "pins": ["NC"]}],
+    }
+    resolved = [{"key": "shtc3", "name": "SHTC3", "pins": [
+        {"pinNumber": "1", "pinName": "VDD"}, {"pinNumber": "5", "pinName": "EP"}]}]
+
+    problems, warnings = GC._normalize_pins(contract, resolved)
+    assert problems == [], "无效 NC 不应判定为契约错误"
+    assert contract["ncPlan"][0]["pins"] == [], "无效 NC 应被剔除"
+    assert any("dropped unknown pin" in w for w in warnings), "丢弃必须留痕"
+    # attach 的引脚名仍要正确映射成编号
+    assert contract["attach"][0]["pin"] == "1"
+    assert contract["attach"][1]["pin"] == "5"
+    # 契约不得被塞入 schema 之外的键（gen-schema 是 additionalProperties:false）
+    assert "warnings" not in contract
+
+
+def test_nc_plan_unknown_pin_does_not_mask_floating():
+    """丢弃无效 NC 不能削弱 B 门：真实悬空引脚仍必须被 floating 检出。"""
+    from gen_guards import evaluate_gen_guards
+
+    before = {"GND": {("R1", "2", "gnd")}}
+    after = {"GND": {("R1", "2", "gnd")}, "NET_A": {("U100", "1", "a")}}
+    plan = {"attach": [{"ref": "U100", "pin": "1", "net": "NET_A"}],
+            "newNets": [{"name": "NET_A", "members": ["U100.1", "R1.2"]}],
+            "newRefs": ["U100"], "ncPlan": []}
+    res = evaluate_gen_guards(before, after, plan, {"U100": {"1", "2"}})
+    assert res["B"]["passed"] is False, "悬空引脚必须被 B 门拦下"
+    assert ["U100", "2"] in res["B"]["details"]["floating"]

@@ -192,17 +192,25 @@ def _normalize_pins(contract: dict, resolve_list: list[dict]) -> list[str]:
         else:
             a["pin"] = new_pin
 
+    # ncPlan 与 attach 语义不同：attach 是「必须成立的连接」，引脚名解析不了
+    # 就是硬错误；ncPlan 是「声明此脚不接」，若声明的引脚根本不存在（如模型
+    # 把 SHTC3 当成 DFN-6 而多写一个 "NC"），该声明无任何作用——它既不能让某
+    # 个真实引脚悬空，真实引脚是否落网仍由 B 门 floating 检查兜底。
+    # 因此这里丢弃并归入 warnings 返回给调用方，不阻断整条闭环。
+    # 注意：不能写进 contract —— gen-schema.json 是 additionalProperties:false，
+    # 多一个键会让契约校验失败（真实踩到过）。
+    dropped_nc: list[str] = []
     for nc in contract.get("ncPlan", []):
         fixed = []
         for pin in nc.get("pins", []) or []:
             new_pin = resolve_pin(nc.get("designator"), pin)
             if new_pin is None:
-                problems.append("ncPlan: unknown pin %r on %r"
-                                % (pin, nc.get("designator")))
+                dropped_nc.append("ncPlan: dropped unknown pin %r on %r"
+                                  % (pin, nc.get("designator")))
             else:
                 fixed.append(new_pin)
         nc["pins"] = fixed
-    return problems
+    return problems, dropped_nc
 
 
 def _ensure_free_refs(contract: dict, existing_refs: set[str]) -> list[dict]:
@@ -365,13 +373,16 @@ def run_generation(
 
     # 契约里若按引脚名声明连接（VDD/SCL/…），按真实库引脚名映射成编号。
     # 只做等价替换，不增删任何连接——拓扑仍是用户/模型声明的那一套。
-    pin_problems = _normalize_pins(contract, resolve_list)
+    pin_problems, pin_warnings = _normalize_pins(contract, resolve_list)
     if pin_problems:
         step("pin_map", False, problems=pin_problems[:5])
         report["verdict"] = "REJECT_CONTRACT"
         _write_json(evidence_dir / "gen_contract.json", contract)
         return report
-    step("pin_map", True)
+    # 无法映射的 NC 声明属无害冗余，只留痕（进报告，不进契约）
+    if pin_warnings:
+        report["pinMapWarnings"] = pin_warnings[:5]
+    step("pin_map", True, droppedNC=len(pin_warnings))
 
     # 交叉校验：契约 verification 必须等于放置实际消费的器件。
     # first_map 与 resolve.json 出自同一份 resolve_list，保证校验与放置同源。

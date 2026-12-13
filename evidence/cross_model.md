@@ -38,6 +38,29 @@
 
 > 本节口径与 `ACCEPTANCE.md` G9 一致：聚合网关的 model id 不与独立厂商网关混算。
 
+### 1.4 G18 生成闭环（LLM 自主编译契约 → 真实落库 → 四门全过）
+
+与 §1.1 的**改版闭环**（Mode A，人给意图、AI 出布局决策）不同，本节是**生成闭环**
+（Mode G18）：模型从一句话意图出发，自主写出 `gen/1` 契约（器件 / 引脚连接 / 位号），
+经真实搜库、引脚名映射、位号分配后落库，再由四门（A1/A2/B/C）判定能否提交。
+
+统一意图（含引脚级连接，体现"拓扑由人定、AI 只负责落地"）：
+
+> 加一路 SHTC3 I2C 温湿度传感器：VDD 接 IMU_3V3、SCL 接 IMU_SCL、SDA 接 IMU_SDA、VSS 接 GND、EP 接 GND
+
+| model id | 厂商 | verdict | intentSource | 选型方式 | 四门 | LLM 耗时 | 证据目录 |
+|---|---|---|---|---|---|---|---|
+| `deepseek-flash` | DeepSeek | **COMMIT** | `llm` | `free`（首轮真实搜库命中） | A1/A2/B/C 全 true | 5692 ms | `evidence/generation/run/run-gen-9214521/` |
+| `kimi-k3.1-pro` | 月之暗面 | **COMMIT** | `llm` | `free` | A1/A2/B/C 全 true | 22658 ms | `evidence/generation/run/run-gen-8483882/` |
+| `glm-5.3` | 智谱 | **COMMIT** | `llm` | `free` | A1/A2/B/C 全 true | 174289 ms | `evidence/generation/run/run-gen-8866369/` |
+| `MiniMax-M3.1-Flash` | MiniMax | **COMMIT** | `llm` | `free` | A1/A2/B/C 全 true | 19668 ms | `evidence/generation/run/run-gen-8285674/` |
+
+四家全部：`intentSource=llm`、`persisted=true`、`crossCheck=[]`、
+器件落到 **`SHTC3` / `C9900176667` / 5 脚**（`pin1=VDD, pin2=SCL, pin3=SDA, pin4=VSS, pin5=EP`）。
+
+> 注意 §1.3 的 **8 个 model id** 是改版闭环口径；本节 4 个 model id 是生成闭环口径，
+> **两者不叠加**，各自独立计数。
+
 ## 2. 通过标准（逐项已核验）
 
 | 检查项 | 判据 | 来源字段 |
@@ -62,6 +85,14 @@
 | `MiniMax-M3.1-Flash` | 配置里是旧域名 `api.minimaxi.com`，实测**仍可用** | 以配置为准，不自动改；如需回退见 §6 |
 | 三家共同 | `response_format=json_object` 支持情况不一 | 400 时自动删字段并改由 prompt 约束；契约校验强度不变 |
 
+### 3.1 G18 生成闭环额外踩到的差异（本轮实测）
+
+| model id | 实测差异 | 处理方式 |
+|---|---|---|
+| `glm-5.3` | **思考无法关闭**（HTTP 400 `code 1210`：「该模型始终思考，请使用 low/high/max」），单个闭环思考约 17 万 ms；默认 8000 预算下正文被思考挤空（`reasoning_chars=48693`、`content_len=2`） | 生成闭环用 `LLM_MAX_TOKENS=32000` + `LLM_TIMEOUT=300` 跑通；截断重试仍保留 |
+| `MiniMax-M3.1-Flash` | 把 SHTC3 当成 **DFN-6**，多写 `ncPlan=[{pins:["NC"]}]`，而该器件实际只有 5 脚、无 NC 脚 | 语义修正：`ncPlan` 声明不存在的引脚属**无害冗余**（既不能悬空真实引脚，也无法掩盖悬空），丢弃并留痕；`attach` 同理情形仍是硬错误 |
+| 四家 | 生成闭环要求模型自行给位号，但模型看不到母本已用位号（如写 `U9` 与母本冲突） | 由代码自动分配空闲位号并同步所有引用（记账而非拓扑决策），证据记 `ref_alloc` 步骤 |
+
 > 兼容性策略：**不要求模型具备先进能力**。不强制结构化输出、不猜 `reasoning_effort`
 > （各家 supportedEfforts 不一致，猜值必 400）、不依赖 tool calling、不依赖超大上下文。
 
@@ -83,6 +114,12 @@ RUN_REAL_CLI=1 RUN_REAL_LLM=1 pytest cases/test_official_providers.py -k real_cl
 
 # 聚合网关回归
 RUN_REAL_LLM=1 pytest cases/test_multi_model_loop.py::test_real_llm_multi_model_smoke -q
+
+# G18 生成闭环（本节 §1.4）：换 LLM_MODEL_ID 即可复用同一套断言
+EPRJ3_PRISTINE_DIR=<只读母本目录> LCEDA_PRO_EXE=<lceda-pro.exe> \
+RUN_REAL_CLI=1 LLM_MODEL_ID=kimi-k3.1-pro LLM_TIMEOUT=300 \
+    python <注入脚本>            # 注入脚本负责把 models.json 里的 key 塞进环境变量
+# glm-5.3 额外需要：LLM_MAX_TOKENS=32000（思考无法关闭，会吃掉预算）
 ```
 
 > 前置：嘉立创 EDA 专业版需处于运行状态（`doctor` 的 `connected=true`），
@@ -111,6 +148,19 @@ RUN_REAL_LLM=1 pytest cases/test_multi_model_loop.py::test_real_llm_multi_model_
 | `kimi-k3.1-pro` 经方舟首次闭环曾出现一次 `contract missing keys`（content 仅 17 字符） | 单独复跑成功（1909 字符、`finish_reason=stop`）；已加截断检测，同类问题现在会明确报 `truncated` 而非"不是 JSON" |
 | `minimax-m4`（方舟版）不支持 `response_format=json_object` | 自动降级为 prompt 约束，未降低契约校验强度 |
 | 旧域名 `api.minimaxi.com` 是否长期可用 | 本轮实测可用，未做回退；若将来失效，用 `load_models_env.py --fallback-domain` 切到 `api.minimax.cn`，并在证据 `adaptations` 留痕 |
+
+### 6.1 G18 生成闭环的失败记录（本轮真实发生，全部已定位）
+
+| 现象 | 根因 | 处理 |
+|---|---|---|
+| `glm-5.3` 首轮 `ReadTimeout`（120s 预算） | 思考型模型单次响应超过默认超时 | 生成闭环统一 `LLM_TIMEOUT=300`；超时未被当成"模型答错" |
+| `glm-5.3` 次轮 `truncated: content_len=2`（`max_tokens=16000`） | 思考吃掉全部预算，正文只剩 2 字符 | 抬到 `LLM_MAX_TOKENS=32000` 后 COMMIT |
+| `glm-5.3` 两次 HTTP `429 code 1113`「余额不足或无可用资源包」 | **账号余额**问题，不是代码或能力问题 | 充值后复跑通过；此类失败用例会明确报 `LLMError`，不会被当作通过 |
+| `MiniMax-M3.1-Flash` `pin_map` 失败：`ncPlan: unknown pin 'NC'` | 模型把 DFN-4 封装误当 DFN-6，多声明一个不存在的 NC 脚 | 改为「丢弃 + 留痕」（`pinMapWarnings`），B 门 floating 仍兜底 |
+| `deepseek-flash` 某次 `B` 门未过（只接 4 脚、漏 EP 且未声明 NC） | 模型偶发未按意图接满引脚 | 护栏按设计拦下（**不是**误报）；复跑即 COMMIT |
+| `kimi-k3.1-pro` 首轮 `export_before` 超时（180s 预算） | EDA 冷启动导出耗时超过默认预算 | 复跑通过；属基础设施抖动，非模型问题 |
+| `batchSearchDevices` 一度稳定报 `result.lists is not an array` | EDA 客户端会话异常（重启后恢复；离线模式下该接口本就不支持） | 重启客户端后 `callOk=true`；并给库调用加「就绪闸门」重试，避免冷启动静默退回池兜底 |
+
 
 ## 7. 未纳入 G9 的部分
 

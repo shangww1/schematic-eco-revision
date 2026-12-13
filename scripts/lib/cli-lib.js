@@ -80,7 +80,33 @@ function resolveDevices(requests, opts) {
     const code = `
 ${GEOMETRY_HELPER}
 const sys = await eda.lib_LibrariesList.getSystemLibraryUuid();
-await eda.lib_LibrariesList.getAllLibrariesList().catch(() => {});
+
+// 就绪闸门。真实踩到过：冷启动时一次性 await getAllLibrariesList() 会先返回空，
+// 紧接着的搜库抛 DOCUMENT_NOT_READY（「库列表尚未初始化完成」），表现为首轮关键字
+// 搜空 → 静默退回器件池兜底，契约里 selectionMode 变成 fallback 而无人察觉。
+// 故：先轮询库列表非空，再给所有库调用套一层「仅对未就绪错误」的退避重试。
+for (let i = 0; i < 30; i += 1) {
+  let libs = null;
+  try { libs = await eda.lib_LibrariesList.getAllLibrariesList(); } catch (e) { libs = null; }
+  if (Array.isArray(libs) && libs.length) break;
+  await new Promise((r) => setTimeout(r, 400));
+}
+const notReady = (e) => {
+  const s = String((e && e.code ? e.code : '') + ' '
+    + (e && e.message ? e.message : e) + ' ' + String(e));
+  return s.indexOf('DOCUMENT_NOT_READY') >= 0 || s.indexOf('尚未初始化') >= 0;
+};
+async function readyCall(fn) {
+  let last = null;
+  for (let i = 0; i < 8; i += 1) {
+    try { return await fn(); } catch (e) {
+      last = e;
+      if (!notReady(e)) throw e;
+      await new Promise((r) => setTimeout(r, 400 + i * 400));
+    }
+  }
+  throw last;
+}
 const reqs = __CLI__.args.reqs;
 
 // 归一化：去空白/下划线/连字符并转小写，用于 wd 与属性键的宽松比对
@@ -218,8 +244,8 @@ if (kwReqs.length && typeof eda.lib_Device.batchSearchDevices === 'function') {
   const byWd = {};
   for (let i = 0; i < queries.length; i += 100) {
     try {
-      const groups = await eda.lib_Device.batchSearchDevices(
-        { queries: queries.slice(i, i + 100) });
+      const groups = await readyCall(() => eda.lib_Device.batchSearchDevices(
+        { queries: queries.slice(i, i + 100) }));
       batchUsed += 1;
       for (const g of (groups || [])) {
         const k = norm(g.wd);
@@ -236,7 +262,9 @@ if (kwReqs.length && typeof eda.lib_Device.batchSearchDevices === 'function') {
   }
 }
 
-// 两路都空的请求，回退旧的单请求搜索路径
+// 两路都空的请求，回退旧的单请求搜索路径。
+// 注意这里同样要用 buildQuery（型号 token）而不是整句 want：整句「SHTC3 I2C
+// temperature humidity sensor」实测命中 301 条、首条是 DHT11，会顶掉正确型号。
 let fallbackCount = 0;
 for (const r of reqs) {
   if ((perReq[String(r.key)] || []).length) continue;
@@ -248,7 +276,7 @@ for (const r of reqs) {
   }
   if ((!items || !items.length) && r.name) {
     items = await try2(() => eda.lib_Device.search(
-      r.name, sys, undefined, undefined, 10, 1)) || [];
+      buildQuery(r).slice(0, 256), sys, undefined, undefined, 10, 1)) || [];
   }
   for (const it of (items || [])) push(r.key, fromSearchItem(it));
 }
@@ -271,9 +299,9 @@ for (const r of reqs) {
     out.push({ key: r.key, error: 'no symbol', name: best.name || r.name });
     continue;
   }
-  const sym = await try2(() => eda.lib_Symbol.getGeometry(best.symbolUuid, sys));
+  const sym = await try2(() => readyCall(() => eda.lib_Symbol.getGeometry(best.symbolUuid, sys)));
   const fp = best.footprintUuid
-    ? await try2(() => eda.lib_Footprint.getGeometry(best.footprintUuid, sys))
+    ? await try2(() => readyCall(() => eda.lib_Footprint.getGeometry(best.footprintUuid, sys)))
     : null;
   out.push({
     key: r.key,
