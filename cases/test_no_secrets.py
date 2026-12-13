@@ -84,3 +84,27 @@ def test_scanner_ignores_sha256_and_identifiers():
         "TOKEN_BUDGET_DEFAULT_LIMIT = 8000  # api key budget",
     ])
     assert scanner.scan_text(text, real_keys=fake, path_hint="<self-test>") == []
+
+
+def test_scanner_detects_ark_key_format():
+    """Ark / Code Plan 的 key 只走环境变量、不进 models.json，
+    精确匹配天然失效，必须靠格式正则兜底 —— 否则泄漏抓不到。
+
+    假 key 运行时拼装，避免测试文件自身被扫描器命中。
+    """
+    fake = "ar" + "k-" + "-".join(["a1b2c3d4", "e5f6", "7a8b", "9c0d",
+                                   "1e2f3a4b5c6d", "0f1e2"])
+    text = "ARK_API_KEY=" + fake
+    rules = {r for _, _, r in
+             scanner.scan_text(text, real_keys=[], path_hint="<self-test>")}
+    assert "pattern:ark-key" in rules, rules
+
+
+def test_scanner_ignores_ark_like_but_not_key():
+    """ark 前缀的说明文字、指标名、短占位符不得误报（否则硬门会被关掉）。"""
+    for text in ("ark-xxxx 只是占位符",
+                 "ark_plan_v3_endpoint 走 /api/plan/v3",
+                 "ark-2026-12-13",
+                 "见 ark-key 规则"):
+        assert scanner.scan_text(text, real_keys=[],
+                                 path_hint="<self-test>") == [], text

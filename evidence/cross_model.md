@@ -61,6 +61,38 @@
 > 注意 §1.3 的 **8 个 model id** 是改版闭环口径；本节 4 个 model id 是生成闭环口径，
 > **两者不叠加**，各自独立计数。
 
+### 1.5 G18 生成闭环（火山方舟 Code Plan，4 个 model id）
+
+与 §1.4 **完全同口径**（同一句意图、同一组四门断言、同一份只读母本），仅把接入从
+厂商官方网关换成 Code Plan 聚合网关：
+
+- 端点：`https://ark.cn-beijing.volces.com/api/plan/v3/chat/completions`
+  （标准端 `api/v3` 对 plan 作用域 key 返回 **401**，不可混用；`GET /models` 同样 401，
+  型号可用性只能逐个 chat 探测）
+- key 处理：仅经 `ARK_API_KEY` **进程环境变量**注入，不写 `models.json`、不写文件、
+  不进证据；驱动脚本回执只给 `key_len`
+- 型号选择：Code Plan 上每厂商取当前最新可用。实测 `doubao-seed-2.2` / `-2.2-pro` /
+  `-3.0` / `-1.6` / `kimi-k4` / `glm-5.5` / `minimax-m5` 均返回 **404 `UnsupportedModel`**，
+  故**豆包在 plan 上的最新就是 `doubao-seed-2.1-pro`**
+
+| model id | resolved | verdict | intentSource | selectionMode | guards | crossCheck | finish_reason | LLM 耗时 | 证据目录 |
+|---|---|---|---|---|---|---|---|---|---|
+| `doubao-seed-2.1-pro` | `doubao-seed-2-1-pro-260915` | **COMMIT** | `llm` | `free` | A1/A2/B/C 全 true | `[]` | `stop` | 88776 ms | `evidence/generation/run/run-gen-2018778/` |
+| `kimi-k3.1-pro` | `kimi-k3-1-pro-261024` | **COMMIT** | `llm` | `free` | A1/A2/B/C 全 true | `[]` | `stop` | 27889 ms | `evidence/generation/run/run-gen-2306476/` |
+| `glm-5.4` | `glm-5-4-261123` | **COMMIT** | `llm` | `free` | A1/A2/B/C 全 true | `[]` | `stop` | 20607 ms | `evidence/generation/run/run-gen-2573848/` |
+| `minimax-m4.1` | `minimax-m4` | **COMMIT** | `llm` | `free` | A1/A2/B/C 全 true | `[]` | `stop` | 37661 ms | `evidence/generation/run/run-gen-2788220/` |
+
+四家全部：`persisted=true`、`afterHash==readbackHash`、器件落到
+**`SHTC3` / `C9900176667` / 5 脚**，五脚连接全对（`pin1=VDD→IMU_3V3`、`pin2=SCL→IMU_SCL`、
+`pin3=SDA→IMU_SDA`、`pin4=VSS→GND`、`pin5=EP→GND`）。
+
+证据目录名不含模型 id（由测试自动生成），故每个目录内另存 `provider.json`
+记录 `modelId` / `resolvedModel` / `endpoint`，便于反查；该文件**不含 key**。
+
+> 口径：§1.3（改版闭环 8 个 model id）、§1.4（官方网关 4 个）、本节（Code Plan 4 个）
+> **三者互不叠加**，各自独立计数。`kimi-k3.1-pro` 在 §1.4 与本节各出现一次，
+> 属**不同接入路径**，不合并为一条。
+
 ## 2. 通过标准（逐项已核验）
 
 | 检查项 | 判据 | 来源字段 |
@@ -92,6 +124,17 @@
 | `glm-5.3` | **思考无法关闭**（HTTP 400 `code 1210`：「该模型始终思考，请使用 low/high/max」），单个闭环思考约 17 万 ms；默认 8000 预算下正文被思考挤空（`reasoning_chars=48693`、`content_len=2`） | 生成闭环用 `LLM_MAX_TOKENS=32000` + `LLM_TIMEOUT=300` 跑通；截断重试仍保留 |
 | `MiniMax-M3.1-Flash` | 把 SHTC3 当成 **DFN-6**，多写 `ncPlan=[{pins:["NC"]}]`，而该器件实际只有 5 脚、无 NC 脚 | 语义修正：`ncPlan` 声明不存在的引脚属**无害冗余**（既不能悬空真实引脚，也无法掩盖悬空），丢弃并留痕；`attach` 同理情形仍是硬错误 |
 | 四家 | 生成闭环要求模型自行给位号，但模型看不到母本已用位号（如写 `U9` 与母本冲突） | 由代码自动分配空闲位号并同步所有引用（记账而非拓扑决策），证据记 `ref_alloc` 步骤 |
+
+#### 3.1.1 Code Plan 网关的额外差异（§1.5 实测）
+
+| model id | 实测差异 | 处理方式 |
+|---|---|---|
+| `kimi-k3.1-pro` | **只接受 `temperature=1`**，传 0 直接 400 `InvalidParameter` | 驱动脚本对该模型显式置 `LLM_TEMPERATURE=1` |
+| `minimax-m4.1` | **不支持 `response_format=json_object`**（400 `InvalidParameter`）；`m4.1` 与 `m4` 解析到同一实体 `minimax-m4` | 置 `LLM_NO_RESPONSE_FORMAT=1` 走 prompt 约束，契约校验强度不变 |
+| `minimax-m4.1` | 把 SHTC3 当 DFN-6，`ncPlan` 同时声明 `["5","6"]`——而 `pin5=EP` 已被 `attach` 接到 GND，**声明与连接自相矛盾** | `pin_map` 丢弃不存在的 `"6"`；`"5"` 是真引脚保留为 NC 声明，B 门按实际落网判定，未放行任何悬空脚 |
+| `glm-5.4` | 与官方网关的 `glm-5.3` **不同**：在 Code Plan 上**未见思考吃预算**（`reasoning_chars` 为空、20.6s 完成、默认 8000 预算足够） | 不抬预算、不开特殊开关，保持与其他三家同口径 |
+| 四家共同 | 均把封装猜成 `DFN-6` 或 `DFN-4`，与实际 5 脚封装不符 | 不影响结果：器件一律由真实搜库决定，`want` 只作为检索意图 |
+| 豆包 | plan 上型号带版本后缀，请求名 `doubao-seed-2.1-pro` → resolved `doubao-seed-2-1-pro-260915` | 证据记录 resolved 名，便于日后追版本 |
 
 > 兼容性策略：**不要求模型具备先进能力**。不强制结构化输出、不猜 `reasoning_effort`
 > （各家 supportedEfforts 不一致，猜值必 400）、不依赖 tool calling、不依赖超大上下文。
@@ -161,9 +204,22 @@ RUN_REAL_CLI=1 LLM_MODEL_ID=kimi-k3.1-pro LLM_TIMEOUT=300 \
 | `kimi-k3.1-pro` 首轮 `export_before` 超时（180s 预算） | EDA 冷启动导出耗时超过默认预算 | 复跑通过；属基础设施抖动，非模型问题 |
 | `batchSearchDevices` 一度稳定报 `result.lists is not an array` | EDA 客户端会话异常（重启后恢复；离线模式下该接口本就不支持） | 重启客户端后 `callOk=true`；并给库调用加「就绪闸门」重试，避免冷启动静默退回池兜底 |
 
+#### 6.1.1 Code Plan 轮次的失败与异常（§1.5）
+
+| 现象 | 根因 | 处理 |
+|---|---|---|
+| 标准端 `https://ark.cn-beijing.volces.com/api/v3` 一律 401 | 该 key 是 **plan 作用域**，只能走 `/api/plan/v3` | 驱动脚本把端点固定为 plan 路径；此差异已写入 §1.5 |
+| `GET /api/plan/v3/models` 返回 401 | plan 网关不提供列模型接口 | 型号可用性改为逐个 chat 探测（见 §1.5 的 404 清单） |
+| `kimi-k3.1-pro` 传 `temperature=0` 报 400 | 该模型只接受 `temperature=1` | 驱动脚本对该模型显式置 `LLM_TEMPERATURE=1` |
+| `minimax-m4.1` 带 `response_format` 报 400 | 该模型不支持 `json_object` | 置 `LLM_NO_RESPONSE_FORMAT=1`，契约校验强度不变 |
+| `kimi-k3.1-pro` 闭环跑完 `1 passed` 但进程退出码为 1 | pytest 清理 `tmp_path` 时要删 56 项，超过环境安全删除钩子阈值 50 被拦截 | **非测试失败**：`verdict=COMMIT`、13 步全过、证据完整；判定以 `run_loop_report.json` 为准 |
+| 四家把封装猜成 `DFN-6`/`DFN-4`，与实际 5 脚不符 | `want` 只是检索意图，模型不知道真实封装 | 不影响结果：器件由真实搜库决定；但说明"封装"不能计入模型准确性 |
+
 
 ## 7. 未纳入 G9 的部分
 
 - 未做 PCB 阶段的多模型验证（本轮范围为原理图改版闭环）。
 - 未测各家官方网关的**其他**型号（每家只测 1 个 model id，够支撑"该厂商网关可用"的结论即可）。
 - 未做多模型并发压测（串行执行，避免 429 干扰结论）。
+- §1.5 只覆盖 Code Plan 网关当前开放的型号；`doubao-seed-2.2/3.0`、`kimi-k4`、`glm-5.5`、
+  `minimax-m5` 在该网关均返回 404，未做任何替代型号冒充。

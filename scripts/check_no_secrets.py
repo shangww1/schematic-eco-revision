@@ -45,6 +45,11 @@ MAX_FILE_BYTES = 4_000_000
 PATTERN_RULES = (
     ("sk-key", re.compile(r"sk-[A-Za-z0-9_-]{16,}")),
     ("ve-key", re.compile(r"ve-[A-Za-z0-9_-]{20,}")),
+    # 火山方舟 Ark（含 Code Plan）。形态为多段十六进制、首段 8 位，
+    # 实测样例段落长度 8-4-4-4-12-5，故中段放宽到 4~12 位以覆盖不同签发格式。
+    # 必须靠格式兜底：Code Plan 的 key 只走进程环境变量、不入 models.json，
+    # 精确匹配（load_real_keys）对它天然失效，否则泄漏将完全抓不到。
+    ("ark-key", re.compile(r"\bark-[0-9a-f]{8}(?:-[0-9a-f]{4,12}){4,6}\b", re.I)),
     ("zhipu-id-secret", re.compile(r"\b[0-9a-f]{32}\.[A-Za-z0-9]{16}\b")),
     ("bearer-header", re.compile(r"Authorization\s*[:=]\s*[\"']?Bearer\s+[A-Za-z0-9._-]{20,}", re.I)),
     ("aws-key", re.compile(r"AKIA[0-9A-Z]{16}")),
