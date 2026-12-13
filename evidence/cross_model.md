@@ -90,7 +90,9 @@ RUN_REAL_LLM=1 pytest cases/test_multi_model_loop.py::test_real_llm_multi_model_
 
 ## 5. 证据形态说明
 
-全部 7 个证据目录（4 家官方直连 + 方舟 3～4 个）统一采用同一形态：
+8 个 model id 的构成为：**4 家厂商官方网关直连**（DeepSeek `deepseek-flash`、Kimi `kimi-k3.1-pro`、智谱 `glm-5.3`、MiniMax `MiniMax-M3.1-Flash`）+ 方舟聚合网关 4 个 model id，与 §1.3 及 `ACCEPTANCE.md` G9 口径一致。
+
+证据目录形态：**全部 7 个证据目录**（4 家官方直连 + 方舟聚合网关）统一采用以下形态；其中 DeepSeek 的证据落在 canonical `evidence/`，其余 7 个 model id 按厂商/网关分目录存放于 `evidence/multimodel/`：
 
 | 类别 | 形态 | 原因 |
 |---|---|---|

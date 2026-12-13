@@ -22,8 +22,9 @@ def cli_exe() -> Path:
     raw = os.environ.get(CLI_EXE_ENV)
     if not raw:
         raise RuntimeError(
-            "%s 未设置：请指向 lceda-pro 可执行文件（例如 %s=%s）"
-            % (CLI_EXE_ENV, CLI_EXE_ENV, "C:/eda/lceda-pro-4.1.100/lceda-pro.exe")
+            "%s 未设置：请指向本机已安装的 lceda-pro 可执行文件"
+            "（例如 C:/eda/lceda-pro-<版本>/lceda-pro.exe，版本以实际安装为准）"
+            % CLI_EXE_ENV
         )
     return Path(raw)
 

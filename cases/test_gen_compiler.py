@@ -163,7 +163,7 @@ def test_gen_compiler_model_spoof_verification(monkeypatch, tmp_path):
     monkeypatch.setattr(llm_client, "api_key", lambda: "dummy-for-test")
     monkeypatch.setattr(
         G, "compile_gen_llm",
-        lambda text, net_map: (copy.deepcopy(spoofed), {
+        lambda text, net_map, pool=None: (copy.deepcopy(spoofed), {
             "provider": "fake", "model": "fake", "timestamp": "t",
             "success": True, "mode": "llm", "response_raw": "{}",
         }),
@@ -333,3 +333,99 @@ def test_gen_compiler_resolved_name_mismatch_rejected(tmp_path):
     sel = G.select_devices(plan, resolver, _pool())
     assert sel["devices"][0]["verification"] is None
     assert sel["allVerified"] is False
+
+
+def test_gen_compiler_strict_no_fallback(monkeypatch, tmp_path):
+    """严格模式：LLM 不可用必须抛 LLMGenerationError，不得降级、不得写 _fallback。"""
+    import llm_client
+
+    monkeypatch.setenv("LLM_ENABLED", "0")
+    monkeypatch.setattr(llm_client, "api_key", lambda: "")
+
+    target = tmp_path / "llm.json"
+    with pytest.raises(G.LLMGenerationError):
+        G.compile_gen_intent(
+            "加一路 I2C 温湿度", {}, resolver=lambda reqs: [_ok_result(r) for r in reqs],
+            pool=_pool(), evidence_path=target, allow_fallback=False,
+        )
+
+    ev = json.loads(target.read_text(encoding="utf-8"))
+    assert ev["success"] is False
+    assert ev["mode"] == "llm"
+    assert ev["intentSource"] == "llm"
+    assert "fallback_reason" in ev
+    # 严格模式不产生降级证据文件
+    assert not target.with_name(target.stem + "_fallback.json").exists()
+
+
+def test_compile_gen_intent_exposes_selection(monkeypatch, tmp_path):
+    """selection_out 必须回填同一次搜库结果，供调用方写 resolve.json 与 crossCheck。"""
+    import llm_client
+
+    monkeypatch.setenv("LLM_ENABLED", "1")
+    monkeypatch.setattr(llm_client, "api_key", lambda: "dummy-key-for-test")
+    monkeypatch.setattr(G, "compile_gen_llm", lambda text, net_map, pool=None: (
+        copy.deepcopy(_plan()),
+        {"provider": "fake", "model": "fake", "success": True,
+         "mode": "llm", "response_raw": "{}"},
+    ))
+
+    out: dict = {}
+    target = tmp_path / "llm.json"
+    rec = G.compile_gen_intent(
+        "加一路 I2C 温湿度", {}, resolver=lambda reqs: [_ok_result(r) for r in reqs],
+        pool=_pool(), evidence_path=target, selection_out=out,
+    )
+
+    assert rec["source"] == "llm"
+    for k in ("requests", "resolved", "fallbackResolved", "devices", "allVerified"):
+        assert k in out, "selection_out 缺少 %s" % k
+    assert json.loads(target.read_text(encoding="utf-8"))["intentSource"] == "llm"
+
+
+def test_pool_lookup_category_does_not_bypass_generic_filter():
+    """回归：category 也是泛类词时必须被过滤，否则会跨品类乱配。
+
+    真实闭环踩到过：LLM 要 SHT40（池里没有），泛类兜底用 C50278 的
+    category="sensor" 命中 want 里的 "sensor"，把 25 脚 MPU-6500 当成
+    4 脚温湿度传感器返回且 verified=True，最终被 B 门拦下。
+    正确行为是返回 None，让 allVerified=False → REJECT_CONTRACT。
+    """
+    pool = _pool()
+    assert G._pool_lookup(
+        pool, "SHT40-AD1B-R2 digital humidity/temperature sensor, I2C, DFN-4", None
+    ) is None
+
+    # 池内器件仍必须能精确命中，不能被过度收紧
+    hits = {
+        "SHTC3 I2C temperature humidity sensor": "C9900176667",
+        "SHT30 I2C temperature humidity sensor": "C7461831",
+        "BME280 I2C temperature humidity pressure sensor": "C92489",
+    }
+    for want, lcsc in hits.items():
+        got = G._pool_lookup(pool, want, None)
+        assert got is not None and got["lcsc"] == lcsc, "%s 应命中 %s" % (want, lcsc)
+
+
+def test_pool_lookup_category_does_not_bypass_generic_filter():
+    """回归：category 也是泛类词时必须被过滤，否则会跨品类乱配。
+
+    真实闭环踩到过：LLM 要 SHT40（池里没有），泛类兜底用 C50278 的
+    category="sensor" 命中 want 里的 "sensor"，把 25 脚 MPU-6500 当成
+    4 脚温湿度传感器返回且 verified=True，最终被 B 门拦下。
+    正确行为是返回 None，让 allVerified=False → REJECT_CONTRACT。
+    """
+    pool = _pool()
+    assert G._pool_lookup(
+        pool, "SHT40-AD1B-R2 digital humidity/temperature sensor, I2C, DFN-4", None
+    ) is None
+
+    # 池内器件仍必须能精确命中，不能被过度收紧
+    hits = {
+        "SHTC3 I2C temperature humidity sensor": "C9900176667",
+        "SHT30 I2C temperature humidity sensor": "C7461831",
+        "BME280 I2C temperature humidity pressure sensor": "C92489",
+    }
+    for want, lcsc in hits.items():
+        got = G._pool_lookup(pool, want, None)
+        assert got is not None and got["lcsc"] == lcsc, "%s 应命中 %s" % (want, lcsc)

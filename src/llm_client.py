@@ -58,6 +58,8 @@ EVIDENCE_FIELDS = (
     "compiled", "context_summary",
     # 兼容性与能力诊断：让评审看到"为跑通弱模型做了哪些适配、有没有被截断"
     "finish_reason", "reasoning_chars", "adaptations", "derived_fields",
+    # 意图来源：llm=模型驱动，rule=规则兜底。缺失会让"是否真由模型驱动"无法核验。
+    "intentSource",
 )
 
 # 意图关键词 -> 需要强制进入 LLM 上下文的网络名片段。

@@ -152,11 +152,14 @@ def _pool_lookup(pool: dict[str, Any], want: str, hint: str | None) -> dict[str,
                          str(d.get("query", "")), " ".join(d.get("tags", []))])
         if want_tokens & model_tokens(text):
             return d
-    # ④ 泛类兜底（排除泛类词，避免 MPU-6500 抢 SHTC3）
+    # ④ 泛类兜底（category 与 tags 都必须排除泛类词）
+    # 旧缺陷：只过滤了 tags，没过滤 category。C50278 的 category="sensor" 因此
+    # 命中 want 里的 "sensor"，把 25 脚 MPU-6500 当成 4 脚温湿度传感器返回，
+    # 且 verified=True——防编造防线被自己的兜底绕过（真实闭环实测踩到）。
     for d in devices:
-        tokens = [str(d.get("category", ""))] + [
-            t for t in d.get("tags", [])
-            if len(str(t)) >= 4 and str(t).lower() not in _GENERIC_TAGS]
+        raw = [str(d.get("category", ""))] + [str(t) for t in d.get("tags", [])]
+        tokens = [t for t in raw
+                  if len(t) >= 4 and t.lower() not in _GENERIC_TAGS]
         if any(_norm(t) in want_norm for t in tokens if t):
             return d
     return None
@@ -377,17 +380,46 @@ def validate_gen_contract(
 # ---------------------------------------------------------------------------
 # LLM 编译 / 确定性兜底
 # ---------------------------------------------------------------------------
-def compile_gen_llm(text: str, net_map: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+def _pool_brief(pool: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """给模型看的候选池清单（只列已由真实搜库验证过的字段）。
+
+    为什么要给：模型不知道库里有什么，只能凭训练记忆写型号（如 SHT40），
+    而实测库里没有 SHT40（搜 SHT40 返回的是 1 脚 DHT11）。把已验证候选
+    摆到模型面前，它才能在选择空间内自主选型，而不是猜一个搜不到的型号。
+    """
+    out: list[dict[str, Any]] = []
+    for d in (pool or {}).get("devices", []):
+        if not d.get("verified"):
+            continue
+        out.append({
+            "lcsc": d.get("lcsc"),
+            "model": d.get("resolvedName") or d.get("value"),
+            "category": d.get("category"),
+            "pins": d.get("pinCount"),
+            "footprint": d.get("footprintHint"),
+            "match": d.get("query"),
+        })
+    return out
+
+
+def compile_gen_llm(text: str, net_map: dict[str, Any],
+                    pool: dict[str, Any] | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
     import time as _time
     from llm_client import chat
 
     refs = sorted({d for eps in net_map.values() for (d, _, _) in eps})
     context = {"nets": sorted(net_map.keys()), "refs": refs[:120],
                "truncatedRefs": max(0, len(refs) - 120)}
+    user_msg = "用户构想：\n" + text
+    candidates = _pool_brief(pool)
+    if candidates:
+        user_msg += ("\n\n可用候选器件（均已由系统库真实搜库验证；优先从中选型，"
+                     "写 lcsc 可走精确命中）：\n"
+                     + json.dumps(candidates, ensure_ascii=False))
+    user_msg += "\n\n现有网络与位号（JSON）：\n" + json.dumps(context, ensure_ascii=False)
     messages = [
         {"role": "system", "content": GEN_SYSTEM_PROMPT},
-        {"role": "user", "content": "用户构想：\n" + text
-         + "\n\n现有网络与位号（JSON）：\n" + json.dumps(context, ensure_ascii=False)},
+        {"role": "user", "content": user_msg},
     ]
     started = _time.perf_counter()
     result = chat(messages)
@@ -465,6 +497,15 @@ def compile_gen_rule(text: str, net_map: dict[str, Any],
 # ---------------------------------------------------------------------------
 # 编排入口
 # ---------------------------------------------------------------------------
+class LLMGenerationError(RuntimeError):
+    """严格模式下 LLM 不可用/失败：禁止降级，由编排层 REJECT。
+
+    为什么要有这个异常：行业实践中「高风险写入的降级必须能被审计」，
+    而静默降级会让"到底有没有真用上模型"无从判断。严格模式下宁可 REJECT，
+    也不产出 source=rule 的 COMMIT。
+    """
+
+
 def compile_gen_intent(
     text: str,
     net_map: dict[str, Any],
@@ -472,8 +513,15 @@ def compile_gen_intent(
     resolver: Resolver | None = None,
     pool: dict[str, Any] | None = None,
     evidence_path: str | Path | None = None,
+    allow_fallback: bool = True,
+    selection_out: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """LLM-first 生成契约编译；失败走规则兜底；器件一律经真实搜库/池复验。"""
+    """LLM-first 生成契约编译；失败走规则兜底；器件一律经真实搜库/池复验。
+
+    allow_fallback=False 时不降级，LLM 不可用即抛 LLMGenerationError。
+    selection_out 非空时回填 select_devices 的结果（含 requests/resolved），
+    供调用方复用同一次搜库结果，避免重复搜库与"校验/放置不同源"。
+    """
     from redact import redact
 
     pool = pool if pool is not None else load_pool()
@@ -493,10 +541,27 @@ def compile_gen_intent(
             raise RuntimeError("LLM_ENABLED=0")
         if not api_key():
             raise RuntimeError("no LLM api key")
-        plan, evidence = compile_gen_llm(text, net_map)
+        plan, evidence = compile_gen_llm(text, net_map, pool)
         evidence["compiled"] = redact(plan)
     except Exception as exc:  # noqa: BLE001
         reason = "%s: %s" % (type(exc).__name__, str(exc)[:200])
+        if not allow_fallback:
+            # 严格模式：不降级、不写 _fallback.json，只留"为什么没跑成"的证据后抛错。
+            strict_evidence = {
+                "provider": None, "model": None,
+                "api_version": "openai-compatible-chat-completions",
+                "endpoint": None,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "success": False, "mode": "llm", "fallback_reason": reason,
+                "latency_ms": 0, "usage": None, "prompt": None,
+                "response_raw": None, "compiled": None,
+                "intentSource": "llm",
+            }
+            from llm_client import write_evidence as _write_strict
+
+            _write_strict(target, strict_evidence)
+            raise LLMGenerationError(reason) from exc
+
         plan = compile_gen_rule(text, net_map, pool)
         evidence = {
             "provider": None, "model": None,
@@ -522,6 +587,11 @@ def compile_gen_intent(
     if resolver is None:
         raise ValueError("resolver 必须显式注入（离线用 fake，在线用 node_resolver()）")
     selected = select_devices(plan, resolver, pool)
+    if selection_out is not None:
+        # 同一次搜库结果对外暴露：调用方据此写 resolve.json 与 crossCheck 索引，
+        # 保证"放置实际消费的器件"与"校验比对的器件"是同一份数据。
+        selection_out.clear()
+        selection_out.update(selected)
 
     record: dict[str, Any] = {
         "schema": "gen/1",
@@ -561,6 +631,8 @@ def compile_gen_intent(
 
     evidence["compiled"] = redact(record)
     evidence["success"] = bool(evidence.get("success")) and record["verdict"] == "COMMIT"
+    # 意图来源必须落盘：否则"到底是不是模型驱动"无法从证据核验。
+    evidence["intentSource"] = record["source"]
     from llm_client import write_evidence
 
     write_evidence(target, evidence)

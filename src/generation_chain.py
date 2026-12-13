@@ -112,6 +112,31 @@ def default_temp_humidity_plan(net_map: dict, resolved: list[dict], pool: dict) 
     }
 
 
+def _resolve_artifacts(selected: dict) -> tuple[list[dict], dict[str, dict]]:
+    """合并首轮与池复验结果，产出唯一的 resolve 列表与 crossCheck 索引。
+
+    为什么要合并：首轮搜库可能命中错名器件（如要 SHTC3 却返回 DHT11），池复验
+    才能得到正确料号。若 resolve.json 与 crossCheck 各算各的，就会出现
+    "放置用 A、校验比 B"的错位——这正是旧实现 COMMIT 却器件不一致的根因。
+    复验结果后置覆盖，保证放置实际消费的就是校验通过的那颗料。
+    """
+    ordered = (list(selected.get("resolved", {}).values())
+               + list(selected.get("fallbackResolved", {}).values()))
+    by_key: dict[str, dict] = {}
+    for d in ordered:
+        if isinstance(d, dict) and d.get("key"):
+            by_key[str(d["key"])] = d
+    resolve_list = list(by_key.values())
+
+    first_map: dict[str, dict] = {}
+    for d in resolve_list:
+        if isinstance(d, dict) and not d.get("error"):
+            for k in (d.get("key"), d.get("supplierId")):
+                if k:
+                    first_map[str(k)] = d
+    return resolve_list, first_map
+
+
 def run_generation(
     bridge,
     project: Path,
@@ -122,13 +147,24 @@ def run_generation(
     evidence_dir: Path,
     plan_builder: PlanBuilder | None = None,
     require_page_count: int = 5,
+    pristine: Path | None = None,
+    require_llm: bool = True,
 ) -> dict:
     """真实生成闭环：编译 → 解析 → 非循环论证 → 放置 → 读回 → 护栏 → 落盘。
 
-    verdict ∈ COMMIT / REJECT_CONTRACT / REJECT_GUARD / REJECT_PERSIST / REJECT_READBACK
+    require_llm=True（默认）时，LLM 不可用即 REJECT_NO_LLM，绝不降级成 rule 的 COMMIT。
+    只有调用方显式传 False 才允许走规则兜底；该路径仍过全部护栏，但 report 会
+    记 intentSource=rule + fallback_reason，材料不得称其为 LLM 驱动。
+
+    verdict ∈ COMMIT / REJECT_NO_LLM / REJECT_CONTRACT / REJECT_GUARD
+              / REJECT_PERSIST / REJECT_READBACK
     """
     from gen_guards import evaluate_gen_guards
-    from gen_compiler import select_devices, validate_gen_contract
+    from gen_compiler import (
+        LLMGenerationError,
+        compile_gen_intent,
+        validate_gen_contract,
+    )
     from netlist_diff import canonical_hash, load_real_netlist
 
     evidence_dir = Path(evidence_dir)
@@ -161,62 +197,97 @@ def run_generation(
     if not step("export_before", len(before_map) > 0, nets=len(before_map)):
         return report
 
-    # 2) 搜库 + 契约
-    reqs = [{"key": "SHTC3", "name": "SHTC3", "lcsc": "C9900176667"}]
-    resolved = resolver(reqs)
-    _write_json(evidence_dir / "resolve.json", resolved)
-    if not step("resolve", any(not d.get("error") for d in resolved)):
+    # 2) LLM 意图编译 + 契约（器件一律经真实搜库/池复验）
+    sel_out: dict[str, Any] = {}
+    try:
+        contract = compile_gen_intent(
+            intent_text, before_map,
+            resolver=resolver, pool=pool,
+            allow_fallback=not require_llm,
+            selection_out=sel_out,
+            evidence_path=evidence_dir / "llm_call.json",
+        )
+    except LLMGenerationError as exc:
+        # 严格模式下 LLM 不可用：不降级、不落 _fallback.json，直接 REJECT。
+        step("llm", False, reason=str(exc)[:200])
+        report["intentSource"] = "llm"
+        report["llmRequired"] = bool(require_llm)
+        report["verdict"] = "REJECT_NO_LLM"
         return report
 
-    raw_plan = (plan_builder or default_temp_humidity_plan)(before_map, resolved, pool)
-    selected = select_devices(raw_plan, resolver, pool)
+    # 硬校验：require_llm=True 时 source 必须是 llm，rule 一律不认。
+    if require_llm and contract.get("source") != "llm":
+        step("llm", False, reason="source=%s" % contract.get("source"))
+        report["intentSource"] = contract.get("source")
+        report["llmRequired"] = True
+        report["verdict"] = "REJECT_NO_LLM"
+        return report
 
-    # 第二次搜库的请求与结果落盘：此前只留第一次，契约里的器件因此无从核对。
+    # 降级可行但必须留痕：没有记录的降级，事后无法判断是偶发故障还是架构问题。
+    report["intentSource"] = contract.get("source")
+    report["llmRequired"] = bool(require_llm)
+    if contract.get("source") != "llm":
+        report["fallback_reason"] = contract.get("fallback_reason") or "llm not used"
+    step("llm", True, source=contract.get("source"), required=bool(require_llm))
+
+    selected = sel_out
+    resolve_list, first_map = _resolve_artifacts(selected)
+    _write_json(evidence_dir / "resolve.json", resolve_list)
+    if not step("resolve", any(not d.get("error") for d in resolve_list)):
+        return report
+
+    # 搜库请求与候选落盘：契约里的器件必须能在这里逐条核对。
     _write_json(evidence_dir / "resolve_compiler.json", {
         "schema": "device-resolve/1",
         "requests": selected["requests"] + selected["fallbackRequests"],
-        "candidates": list(selected["resolved"].values())
-                      + list(selected["fallbackResolved"].values()),
+        "candidates": resolve_list,
     })
 
-    contract = dict(raw_plan)
-    contract["devices"] = selected["devices"]
-    contract["selectionMode"] = selected["selectionMode"]
-    contract["verification"] = {
-        "verified": selected["allVerified"],
-        "source": "resolver" if selected["selectionMode"] == "free" else "pool",
-        "checkedAt": datetime.now(timezone.utc).isoformat(),
-    }
-
-    # 交叉校验：契约 verification 必须等于放置实际消费的器件（第一次搜库结果）。
-    # 旧实现里两次搜库结果从不比较，契约记 DHT11、放置用 SHTC3 也能 COMMIT。
-    first_map: dict[str, dict] = {}
-    for d in resolved:
-        if isinstance(d, dict) and not d.get("error"):
-            for k in (d.get("key"), d.get("supplierId")):
-                if k:
-                    first_map[str(k)] = d
+    # 交叉校验：契约 verification 必须等于放置实际消费的器件。
+    # first_map 与 resolve.json 出自同一份 resolve_list，保证校验与放置同源。
     mismatches = []
     for d in contract["devices"]:
         v = d.get("verification") or {}
-        actual = first_map.get(str(d.get("key"))) or first_map.get(str(v.get("supplierId")))
-        if not actual or not v.get("supplierId"):
-            continue  # 找不到对应条目不直接 REJECT，避免 key 别名差异误判
+        key = str(d.get("key"))
+        actual = first_map.get(key) or first_map.get(str(v.get("supplierId")))
+        if not actual:
+            # 找不到对应条目不再静默跳过：记为 mismatch，由 cross_check 门 REJECT。
+            # 注意：不要写 contract=None，schema 要求 string（实测会报类型错，
+            # 把真正的业务原因淹掉）。来源未知时省略该字段即可。
+            item = {"key": key, "reason": "resolve_entry_missing"}
+            if v.get("supplierId"):
+                item["contract"] = str(v["supplierId"])
+            mismatches.append(item)
+            continue
+        if not v.get("supplierId"):
+            mismatches.append({"key": key, "reason": "verification_missing",
+                               "placement": actual.get("supplierId")})
+            continue
         if str(actual.get("supplierId")) != str(v["supplierId"]):
-            mismatches.append({"key": str(d.get("key")),
+            mismatches.append({"key": key, "reason": "supplier_id_mismatch",
                                "placement": actual.get("supplierId"),
                                "contract": v["supplierId"]})
     contract["crossCheck"] = mismatches
 
+    # 未验证器件不写 verification 键：schema 里 verification 的 verified 是
+    # const true，表达不了"未验证"，写 None 只会多报一条类型错，
+    # 把真正的业务原因（not verified by resolver/pool）淹掉。
+    for d in contract.get("devices", []):
+        if d.get("verification") is None:
+            d.pop("verification", None)
+
     errs = validate_gen_contract(
         contract,
-        verified={d["key"]: bool(d.get("verification")) for d in selected["devices"]},
+        verified={d["key"]: bool(d.get("verification"))
+                  for d in selected.get("devices", [])},
         pool=pool, existing_nets=set(before_map),
         existing_refs={d for eps in before_map.values() for (d, _, _) in eps},
     )
     contract["errors"] = errs
     _write_json(evidence_dir / "gen_contract.json", contract)
-    if not step("contract", not errs and selected["allVerified"], errors=errs[:5]):
+    if not step("contract", not errs and bool(selected.get("allVerified")),
+                errors=errs[:5]):
+        report["verdict"] = "REJECT_CONTRACT"
         return report
     if not step("cross_check", not mismatches, mismatches=mismatches[:5]):
         report["verdict"] = "REJECT_CONTRACT"
@@ -310,9 +381,49 @@ def run_generation(
         report["verdict"] = "REJECT_READBACK"
         return report
 
-    # 7) 落盘证据：以新位号进入 readback 网表为权威，而非 save() 返回值
-    persisted = any(ref in {d for eps in readback_map.values() for (d, _, _) in eps}
-                    for ref in contract["newRefs"])
+    # 7) 落盘证据：与 agent.py 统一口径——postSave 工作副本 vs 只读母本的 sha256 差异。
+    #    save() 布尔与 preSave→postSave 窗口都不可靠（目录式 .eprj3 双向同步会提前写盘）。
+    if pristine is not None:
+        from workspace import diff_manifests, manifest as disk_manifest
+
+        def _root(p: Path) -> Path:
+            """manifest() 需要目录；project_index() 给的是 .eprj3 文件路径，
+            直接传会让 manifest 返回空字典，进而把母本全部算成 removed
+            导致 persisted 误判为 True（实测踩过）。"""
+            p = Path(p)
+            return p.parent if p.is_file() else p
+
+        pristine_m = disk_manifest(_root(pristine))
+        project_m = disk_manifest(_root(project))
+        vs_pristine = diff_manifests(pristine_m, project_m)
+        # 防护：任一侧 manifest 为空说明路径给错（或工程不存在），此时
+        # diff 会把另一侧全部算成 added/removed，导致 persisted 误判为 True。
+        manifests_ok = bool(pristine_m) and bool(project_m)
+        persisted = bool(manifests_ok and (
+            vs_pristine["changed"] or vs_pristine["added"] or vs_pristine["removed"]))
+        report["persistedRule"] = "postSave vs pristine sha256 diff (authoritative)"
+        report["diskEvidence"] = {
+            "method": "sha256 fingerprints: pristine -> postSave",
+            "pristinePath": str(_root(pristine)),
+            "projectPath": str(_root(project)),
+            "pristineEntries": len(pristine_m),
+            "projectEntries": len(project_m),
+            "manifestsOk": manifests_ok,
+            "differsFromPristine": vs_pristine,
+            "persisted": persisted,
+        }
+    else:
+        # 兼容未传母本的调用：网表成员口径仅作旁证，不冒充权威落盘判据。
+        new_refs_in_readback = any(
+            ref in {d for eps in readback_map.values() for (d, _, _) in eps}
+            for ref in contract["newRefs"]
+        )
+        persisted = new_refs_in_readback
+        report["persistedRule"] = "readback newRefs fallback (pristine not provided)"
+        report["diskEvidence"] = {
+            "method": "readback netlist member check (fallback, not disk fingerprint)",
+            "persisted": persisted,
+        }
     report["persisted"] = persisted
     if not step("persisted", persisted):
         report["verdict"] = "REJECT_PERSIST"

@@ -109,6 +109,7 @@
         "type": "object",
         "properties": {
           "key": { "type": "string" },
+          "reason": { "type": "string", "enum": ["resolve_entry_missing", "verification_missing", "supplier_id_mismatch"] },
           "placement": { "type": "string" },
           "contract": { "type": "string" }
         },

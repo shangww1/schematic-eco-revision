@@ -20,8 +20,10 @@
 4. **写后必读回**：保存后重新由 CLI 导出网表比对，不能只看 `save()` 的布尔返回。
 5. **原理图连通性是几何的**：引脚靠坐标与导线重合连接。单独移动有引脚元件会脱线；安全布局改动必须连同导线一起搬移，或使用网络标签。无引脚图元（如 LCD1）可作为 netlist-equivalent 布局载波。
 6. **负对照是硬门**：必须做一次真实可逆改动并证明 diff≠0，否则说明 diff 是循环论证。
-7. **落盘以磁盘指纹为准**：headless `save()` 可能假成功。只有 `preSaveManifest` 与
-   `postSaveManifest` 的 sha256 不同，才允许 `verdict=COMMIT`；否则只能是 `IN-MEMORY-ONLY`。
+7. **落盘以磁盘指纹为准**：headless `save()` 可能假成功，目录式 `.eprj3` 的双向同步还会在
+   mutate 阶段提前写盘，导致 `preSave→postSave` 窗口为空。权威判据是 **postSave 工作副本与只读母本的
+   sha256 差异**（`differsFromPristine` 的 changed/added/removed 任一非空），见 `disk_persistence.json`
+   与 `agent.py` 的 `authoritativeRule`；`preSave→postSave` 差异只作旁证。不满足即 `IN-MEMORY-ONLY`。
 8. **离线夹具只用于单元测试**：不得作为真实 EDA 联调证据。
 9. **密钥只进环境变量**：`DEEPSEEK_API_KEY` / `KIMI_API_KEY` / `ZHIPU_API_KEY` / `MINIMAX_API_KEY` 等绝不写入项目文件或证据。
 10. **不依赖先进模型能力**：本项目面向通用模型，禁止要求结构化输出、reasoning_effort 调档、tool calling 等只有顶尖模型才有的能力；参数不兼容时走 `chat()` 的自动降级阶梯（上限 4 步，记入证据 `adaptations`）。
