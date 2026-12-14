@@ -11,7 +11,7 @@
 
 ## 真实工程与真实联调
 
-- 历史基线（脱敏 fixture，仅单元测试）：ESP32-C3FH4 / 双 MPU-6050 / ADS1115，38 元件、23 非空网络、123 绑定端。**该组数字只属于离线夹具，不得与真实工程数字混用。**
+- 历史基线（脱敏 fixture，仅单元测试）：ESP32-C3FH4 / 双 MPU-6050 / ADS1115 的脱敏样例，**只用于单元测试，不构成真实 EDA 联调证据**；其规模数字不参与对外口径（真实工程数字见下一条）。
 - **本轮真实联调工程**：skill 自带示例 `esp32-s31.eprj3`（5 个原理图页）。母本真实导出 **244 元件 / 176 网络 / 759 绑定端**。每轮运行从只读母本（`EPRJ3_PRISTINE_DIR`）重置到独立工作目录，不入库、不改原件。
 - 数字口径唯一来源：`evidence/real_loop_report.json` 的 `netlistStats`（含 before / afterLayout / readback 三组）。本 README 不手写这些数字以外的新口径。
 
@@ -44,7 +44,7 @@ python scripts/load_models_env.py --provider kimi-k3.1-pro -- pytest cases/ -q
 
 ## 核心能力
 
-1. **意图编译**：LLM-first（OpenAI 兼容 REST，provider 可切换：DeepSeek / 火山方舟 / 通义 / Kimi / 智谱，或任意兼容端点）+ 确定性规则兜底，产出锁定约束、scope、断言；结构化契约校验拒绝虚构位号/网络名。
+1. **意图编译**：LLM-first（OpenAI 兼容 REST，provider 可切换：DeepSeek / Kimi / 智谱 / MiniMax / 火山方舟（另有通义预设，未实测），或任意兼容端点；已实测清单见 `evidence/cross_model.md`）+ 确定性规则兜底，产出锁定约束、scope、断言；结构化契约校验拒绝虚构位号/网络名。
 2. **真实 CLI 闭环**：`doctor → open headless → invoke 导出网表 → 可逆负对照 → 回退 → 布局改动 → 保存 → 读回 → DRC/结构校验 → session close --destroy`。
 3. **反循环论证**：before/after 网表全部由真实 CLI 导出；负对照（真实改位号）必须使 diff≠0，证明 diff 不是"构造上恒为 0"。
 4. **护栏真实执行**：端点保持、写后读回、意图断言、落盘门禁在真实路径逐项执行并留证；危险布局改动被正确 ROLLBACK。
@@ -101,6 +101,7 @@ cases/                   pytest 案例（含真实 CLI / 真实 LLM 门 / 密钥
 fixtures/                脱敏基线（仅单元测试）
 evidence/                运行证据（真实 CLI/LLM 与离线测试分层标注）
 ACCEPTANCE.md            逐项验收表
+PUSH_CHECKLIST.md        推送前检查清单与失败处理
 ```
 
 ## 已知限制

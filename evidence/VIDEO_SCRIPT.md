@@ -100,5 +100,5 @@ RUN_REAL_CLI=1 RUN_REAL_LLM=1 pytest cases/test_cli_loop.py -q -s
 
 - 所有 JSON 用等宽字体，关键数字（176 / 759 / 79→4 / diff=0）高亮放大。
 - 负对照与危险探针建议"失败瞬间"给特写：`equivalent: false`、`ROLLBACK`。
-- 数字口径只允许来自 `real_loop_report.json`；不要口播 38/23/123（那是离线夹具的历史基线，容易被评委判为混淆）。
-- **不要声称"多模型均已通过"**：目前只有 DeepSeek 一家真实实测，见"已知限制"。
+- 数字口径只允许来自 `real_loop_report.json`；不要口播离线夹具的历史基线数字（容易被评委判为混淆）。
+- **不得把聚合网关与官方网关混算**：已实测 4 家厂商官方网关（DeepSeek / Kimi / 智谱 / MiniMax）+ 火山方舟聚合网关 4 个 model id；按官方网关计 4、按 model id 计 8，逐条见 `evidence/cross_model.md`。
