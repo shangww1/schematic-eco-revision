@@ -1,0 +1,9 @@
+COMMAND: <EDA_EXE> invoke --session 221ddd1f-0dc3-4148-824d-4bb5dc15f5cd --code-file <REPO>/scripts/pcb_s0_gerber.js --timeout 180000
+EXIT: 0
+---STDOUT---
+
+{"ok":true,"value":{"probe":"S0-8","generatedAt":"2026-12-14T15:31:37.202Z","open":{"pcbCount":1,"tabId":"5997b37ea4c65fd9@3f35d77ddbe0e6e91aba04812a519727caeffb49e2cd30ee2b4c92696a793ef8","ready":true,"activated":true},"gotFile":true,"file":{"name":"S0_GERBER","size":619532,"type":"application/zip","hasText":true,"hasArrayBuffer":true},"headHex":"50 4b 03 04 14 00 00 00 08 00 fa bb 8e 5d 0f e2","headAscii":"PK...........]..","isZip":true,"base64":"<BASE64_OMITTED len=826044>","ok":true},"logs":[],"durationMs":15286}
+
+---STDERR---
+[1214/233135.723:ERROR:electron\shell\common\node_bindings.cc:485] Most NODE_OPTIONs are not supported in packaged apps. See documentation for more details.
+

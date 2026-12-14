@@ -1,0 +1,9 @@
+COMMAND: <EDA_EXE> invoke --session be12d27d-c88a-41b0-a85f-05b040826da8 --code-file <REPO>/scripts/pcb_s0_env.js --timeout 180000
+EXIT: 0
+---STDOUT---
+
+{"ok":true,"value":{"probe":"S0-1a+3","generatedAt":"2026-12-14T15:27:30.914Z","pcbs":[{"uuid":"5997b37ea4c65fd9","name":"PCB2","parentBoardName":"esp32-s31"}],"tabId":"5997b37ea4c65fd9@2a1171414ba4a448cb904502b26f21f71b23d6159de4597737e518c116cf7dd0","ready":true,"activated":true,"opened":true,"layersTotal":262,"signalLayers":[{"id":1,"name":"Top Layer","type":"SIGNAL","layerStatus":1},{"id":2,"name":"Bottom Layer","type":"SIGNAL","layerStatus":1},{"id":15,"name":"Inner1","type":"SIGNAL","layerStatus":1},{"id":16,"name":"Inner2","type":"SIGNAL","layerStatus":1}],"netsCount":176,"netsSample":["GND","$3N181","PORT_5V","VBAT","IMU_3V3","BAT","VCC","VBUS"],"lineCount":2263,"dfm":{"available":false,"reason":"NOT_PRIVATE","buildType":"unknown"}},"logs":[],"durationMs":13466}
+
+---STDERR---
+[1214/232729.418:ERROR:electron\shell\common\node_bindings.cc:485] Most NODE_OPTIONs are not supported in packaged apps. See documentation for more details.
+

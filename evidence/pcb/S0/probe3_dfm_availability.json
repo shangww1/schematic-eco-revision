@@ -1,0 +1,8 @@
+{
+  "probe": "S0-3",
+  "dfm": {
+    "available": false,
+    "reason": "NOT_PRIVATE",
+    "buildType": "unknown"
+  }
+}

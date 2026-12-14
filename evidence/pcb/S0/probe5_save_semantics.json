@@ -1,0 +1,98 @@
+{
+  "probe": "S0-5",
+  "initialSha": "15e6c230a1b6f3ef4249d54799d4bf3a39792510a8574abd49cffd5487e0f65a",
+  "afterOpenSha": "15e6c230a1b6f3ef4249d54799d4bf3a39792510a8574abd49cffd5487e0f65a",
+  "unchangedSave": {
+    "probeAction": "save",
+    "generatedAt": "2026-12-14T15:25:32.718Z",
+    "open": {
+      "pcbCount": 1,
+      "tabId": "5997b37ea4c65fd9@6e4ae986b639096979eb81200f23a0e570c6647fc4f0cd8e7717737342914f88",
+      "ready": true,
+      "activated": true
+    },
+    "linesBefore": 2263,
+    "saveResult": true
+  },
+  "changedAfterSaveNoMutate": 0.01,
+  "shaAfterSaveNoMutate": "d2fff24f458cd23459c1f28d2c2e976f6b1460b2538cf7777363c1b9d7cdda93",
+  "mutate": {
+    "probeAction": "mutate",
+    "generatedAt": "2026-12-14T15:25:49.012Z",
+    "open": {
+      "pcbCount": 1,
+      "tabId": "5997b37ea4c65fd9@6e4ae986b639096979eb81200f23a0e570c6647fc4f0cd8e7717737342914f88",
+      "ready": true,
+      "activated": true
+    },
+    "linesBefore": 2263,
+    "group": {
+      "groupId": "apigroup-5997b37ea4c65fd9-1797261949033-1"
+    },
+    "line": {
+      "async": true,
+      "primitiveType": "Line",
+      "net": "S0_PROBE_NET",
+      "layer": 1,
+      "startX": 100,
+      "startY": 100,
+      "endX": 300,
+      "endY": 100,
+      "lineWidth": 6,
+      "primitiveLock": false,
+      "primitiveId": "51488fd329486abe"
+    },
+    "lineId": "51488fd329486abe",
+    "commitResult": true,
+    "linesAfter": 2264
+  },
+  "changedAfterMutateBeforeSave": null,
+  "saveAfterMutate": {
+    "probeAction": "save",
+    "generatedAt": "2026-12-14T15:26:11.649Z",
+    "open": {
+      "pcbCount": 1,
+      "tabId": "5997b37ea4c65fd9@6e4ae986b639096979eb81200f23a0e570c6647fc4f0cd8e7717737342914f88",
+      "ready": true,
+      "activated": true
+    },
+    "linesBefore": 2264,
+    "saveResult": true
+  },
+  "shaAfterMutateSave": "e984af311eb72160f370e92bb9875cc8518b4a074c298767d98a29ed081619f6",
+  "changedAfterMutateSave": null,
+  "rollback": {
+    "probeAction": "rollback",
+    "generatedAt": "2026-12-14T15:26:36.003Z",
+    "open": {
+      "pcbCount": 1,
+      "tabId": "5997b37ea4c65fd9@6e4ae986b639096979eb81200f23a0e570c6647fc4f0cd8e7717737342914f88",
+      "ready": true,
+      "activated": true
+    },
+    "linesBefore": 2264,
+    "rollbackError": {
+      "threw": true,
+      "name": "SYS_ApiError",
+      "message": "[CONFLICT] groupId: 命令组 apigroup-5997b37ea4c65fd9-1797261949033-1 已关闭，不能重复操作",
+      "code": "CONFLICT"
+    },
+    "linesAfter": 2264
+  },
+  "saveAfterRollback": {
+    "probeAction": "save",
+    "generatedAt": "2026-12-14T15:26:38.222Z",
+    "open": {
+      "pcbCount": 1,
+      "tabId": "5997b37ea4c65fd9@6e4ae986b639096979eb81200f23a0e570c6647fc4f0cd8e7717737342914f88",
+      "ready": true,
+      "activated": true
+    },
+    "linesBefore": 2264,
+    "saveResult": true
+  },
+  "changedAfterRollback": null,
+  "finalSha": "e984af311eb72160f370e92bb9875cc8518b4a074c298767d98a29ed081619f6",
+  "rollbackRestoredSha": false,
+  "note": "save() 返回值只作参考；落盘判定以磁盘 sha 为准"
+}

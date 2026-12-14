@@ -1,0 +1,165 @@
+{
+  "probe": "S0-4",
+  "name": "pcbGeometry 能否解析 FILL / POURED",
+  "generatedAt": "2026-12-14T15:33:40.350Z",
+  "pcb": "PCB2.epcb2",
+  "sha256": "15e6c230a1b6f3ef4249d54799d4bf3a39792510a8574abd49cffd5487e0f65a",
+  "recordTypes": {
+    "DOCHEAD": 176,
+    "CANVAS": 109,
+    "PART": 65,
+    "ATTR": 2122,
+    "ELE_PLACEHOLDER": 1972,
+    "PIN": 380,
+    "RECT": 43,
+    "META": 175,
+    "ELLIPSE": 11,
+    "POLY": 571,
+    "CIRCLE": 11,
+    "ARC": 49,
+    "TEXT": 5,
+    "LAYER": 1884,
+    "ACTIVE_LAYER": 45,
+    "FILL": 626,
+    "PAD": 345,
+    "NET": 227,
+    "RULE_TEMPLATE": 4,
+    "PRIMITIVE": 158,
+    "SILK_OPTS": 8,
+    "PREFERENCE": 5,
+    "LAYER_PHYS": 87,
+    "RULE": 59,
+    "RULE_SELECTOR": 301,
+    "PANELIZE": 4,
+    "FONT": 17,
+    "PAD_NET": 992,
+    "COMPONENT": 244,
+    "DIMENSION": 2,
+    "REGION": 12,
+    "STRING": 21,
+    "GROUP": 17,
+    "LINE": 2263,
+    "VIA": 436,
+    "LAYER_FILL": 2,
+    "POURED": 23,
+    "POUR": 15,
+    "IMAGE": 3
+  },
+  "pcbGeometry": {
+    "counts": {
+      "pads": 792,
+      "tracks": 2263,
+      "vias": 436,
+      "pours": 15,
+      "strings": 21,
+      "outline": false
+    },
+    "poursKeys": [
+      "layer",
+      "net"
+    ],
+    "poursHasGeometry": false,
+    "poursSample": [
+      {
+        "net": "PORT_5V",
+        "layer": 16
+      },
+      {
+        "net": "AUD_3V3",
+        "layer": 16
+      },
+      {
+        "net": "ESP_3V3",
+        "layer": 16
+      }
+    ],
+    "outlineLayerId": 11,
+    "outlinePolyCount": 14,
+    "outlineNote": "outline=null：drc.js 只认 polyType===BOARD_OUTLINE；本板板框在 layerId=11 的 POLY 记录中（polyType=NORMAL），M1 需按板框层识别"
+  },
+  "rawRecords": {
+    "FILL": {
+      "total": 626,
+      "nonCopperLike": 613,
+      "copperLike": 13,
+      "withNetName": 13,
+      "numericTokens": 19350,
+      "approxPoints": 9653
+    },
+    "POUR": {
+      "total": 15,
+      "withLayerId": 15,
+      "withNetName": 15,
+      "numericTokens": 376,
+      "approxPoints": 188,
+      "samples": [
+        {
+          "id": "43ee597be21e6323",
+          "netName": "PORT_5V",
+          "layerId": 16,
+          "keys": [
+            "groupId",
+            "keepIsland",
+            "layerId",
+            "locked",
+            "name",
+            "netName",
+            "order",
+            "partitionId",
+            "path",
+            "pourType",
+            "width",
+            "zIndex"
+          ]
+        },
+        {
+          "id": "1c1f88f7ebf46ff3",
+          "netName": "AUD_3V3",
+          "layerId": 16,
+          "keys": [
+            "groupId",
+            "keepIsland",
+            "layerId",
+            "locked",
+            "name",
+            "netName",
+            "order",
+            "partitionId",
+            "path",
+            "pourType",
+            "width",
+            "zIndex"
+          ]
+        }
+      ]
+    },
+    "POURED": {
+      "total": 23,
+      "withPourFill": 23,
+      "numericTokens": 15113,
+      "approxPoints": 7523,
+      "hasLayerId": false,
+      "hasNetName": false,
+      "matchedPour": 15,
+      "unmatchedPour": 8,
+      "samples": [
+        {
+          "id": "[\"POURED\",\"f01fe811307611f0\"]",
+          "keys": [
+            "pourFill"
+          ],
+          "pourFillLen": 1
+        }
+      ]
+    }
+  },
+  "finding": {
+    "drcPcbGeometryGivesPolygon": false,
+    "drcPcbGeometryPoursSampleKeys": [
+      "layer",
+      "net"
+    ],
+    "selfWrittenParserCanExtract": true,
+    "note": "drc.js 的 pcbGeometry 只收 POUR 的 {net, layer}；FILL/POURED 未处理，且 geom.js 无面积原语。原始记录里 POUR/POURED/FILL 的 path / pourFill[].path 均带数值坐标，可自写解析；POURED 本身无 layerId/netName，需通过 id 关联 POUR（或另找映射）。"
+  }
+}

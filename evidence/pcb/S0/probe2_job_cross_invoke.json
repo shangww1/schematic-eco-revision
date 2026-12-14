@@ -1,0 +1,156 @@
+{
+  "probe": "S0-2",
+  "jobId": "fe-auto-mxnfarmw-x7bix1",
+  "start": {
+    "probeAction": "start",
+    "generatedAt": "2026-12-14T15:23:52.092Z",
+    "open": {
+      "pcbCount": 1,
+      "pcbName": "PCB2",
+      "pcbUuid": "5997b37ea4c65fd9",
+      "tabId": "5997b37ea4c65fd9@e636797e40aaf459eac87008d556c91bd31a0d7cd137e5ea6ab1052a84391623",
+      "ready": true,
+      "activated": true
+    },
+    "props": {
+      "optimization": 2,
+      "engineConfig": {}
+    },
+    "start": {
+      "threw": false,
+      "job": {
+        "jobId": "fe-auto-mxnfarmw-x7bix1"
+      }
+    }
+  },
+  "polls": [
+    {
+      "t": 2.1,
+      "state": "running",
+      "progress": 20,
+      "found": true
+    },
+    {
+      "t": 6.1,
+      "state": "running",
+      "progress": 20,
+      "found": true
+    },
+    {
+      "t": 10.1,
+      "state": "running",
+      "progress": 20,
+      "found": true
+    },
+    {
+      "t": 14.0,
+      "state": "running",
+      "progress": 20,
+      "found": true
+    },
+    {
+      "t": 18.0,
+      "state": "running",
+      "progress": 20,
+      "found": true
+    },
+    {
+      "t": 21.9,
+      "state": "running",
+      "progress": 20,
+      "found": true
+    },
+    {
+      "t": 25.8,
+      "state": "running",
+      "progress": 20,
+      "found": true
+    },
+    {
+      "t": 29.7,
+      "state": "running",
+      "progress": 20,
+      "found": true
+    },
+    {
+      "t": 33.7,
+      "state": "running",
+      "progress": 20,
+      "found": true
+    },
+    {
+      "t": 37.6,
+      "state": "running",
+      "progress": 20,
+      "found": true
+    },
+    {
+      "t": 41.5,
+      "state": "running",
+      "progress": 20,
+      "found": true
+    },
+    {
+      "t": 45.4,
+      "state": "running",
+      "progress": 20,
+      "found": true
+    },
+    {
+      "t": 49.2,
+      "state": "running",
+      "progress": 20,
+      "found": true
+    },
+    {
+      "t": 53.1,
+      "state": "running",
+      "progress": 20,
+      "found": true
+    },
+    {
+      "t": 57.0,
+      "state": "running",
+      "progress": 20,
+      "found": true
+    },
+    {
+      "t": 60.8,
+      "state": "running",
+      "progress": 20,
+      "found": true
+    }
+  ],
+  "last": {
+    "probeAction": "status",
+    "generatedAt": "2026-12-14T15:25:06.736Z",
+    "open": {
+      "pcbCount": 1,
+      "pcbName": "PCB2",
+      "pcbUuid": "5997b37ea4c65fd9",
+      "tabId": "5997b37ea4c65fd9@e636797e40aaf459eac87008d556c91bd31a0d7cd137e5ea6ab1052a84391623",
+      "ready": true,
+      "activated": true
+    },
+    "status": {
+      "jobId": "fe-auto-mxnfarmw-x7bix1",
+      "state": "running",
+      "progress": 20
+    },
+    "found": true
+  },
+  "found": true,
+  "cancel": {
+    "probeAction": "cancel",
+    "generatedAt": "2026-12-14T15:25:10.611Z",
+    "open": {
+      "pcbCount": 1,
+      "pcbName": "PCB2",
+      "pcbUuid": "5997b37ea4c65fd9",
+      "tabId": "5997b37ea4c65fd9@e636797e40aaf459eac87008d556c91bd31a0d7cd137e5ea6ab1052a84391623",
+      "ready": true,
+      "activated": true
+    },
+    "cancel": true
+  }
+}

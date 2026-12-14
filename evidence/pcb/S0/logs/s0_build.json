@@ -1,0 +1,9 @@
+COMMAND: <EDA_EXE> invoke --session 7121738d-b7fe-4ad4-8a3e-edd67f550edc --code-file <REPO>/scripts/pcb_s0_build.js --timeout 180000 --args {"lcscId": "C1525"}
+EXIT: 0
+---STDOUT---
+
+{"ok":true,"value":{"probe":"S0-7","generatedAt":"2026-12-14T15:29:01.525Z","steps":[{"step":"createProject","ok":false,"projectUuid":null}],"lcscId":"C1525","currentProject":null,"ok":false,"note":"createProject failed"},"logs":[],"durationMs":948}
+
+---STDERR---
+[1214/232859.966:ERROR:electron\shell\common\node_bindings.cc:485] Most NODE_OPTIONs are not supported in packaged apps. See documentation for more details.
+

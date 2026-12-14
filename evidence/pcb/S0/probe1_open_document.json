@@ -1,0 +1,96 @@
+{
+  "probe": "S0-1+3",
+  "generatedAt": "2026-12-14T23:23:21+0800",
+  "unactivatedCall": {
+    "probeAction": "probe1_unactivated",
+    "generatedAt": "2026-12-14T15:22:48.603Z",
+    "openDocCalled": false,
+    "start": {
+      "threw": false,
+      "job": {
+        "jobId": "fe-auto-mxnf940s-jowurw"
+      }
+    }
+  },
+  "env": {
+    "probe": "S0-1a+3",
+    "generatedAt": "2026-12-14T15:22:50.481Z",
+    "pcbs": [
+      {
+        "uuid": "5997b37ea4c65fd9",
+        "name": "PCB2",
+        "parentBoardName": "esp32-s31"
+      }
+    ],
+    "tabId": "5997b37ea4c65fd9@17e6bf0e57049d4fb07998a482c74ce45de041d6e036b1dd812e2b374cb2abbc",
+    "ready": true,
+    "activated": true,
+    "opened": true,
+    "layersTotal": 262,
+    "signalLayers": [
+      {
+        "id": 1,
+        "name": "Top Layer",
+        "type": "SIGNAL",
+        "layerStatus": 1
+      },
+      {
+        "id": 2,
+        "name": "Bottom Layer",
+        "type": "SIGNAL",
+        "layerStatus": 1
+      },
+      {
+        "id": 15,
+        "name": "Inner1",
+        "type": "SIGNAL",
+        "layerStatus": 1
+      },
+      {
+        "id": 16,
+        "name": "Inner2",
+        "type": "SIGNAL",
+        "layerStatus": 1
+      }
+    ],
+    "netsCount": 176,
+    "netsSample": [
+      "GND",
+      "$3N181",
+      "PORT_5V",
+      "VBAT",
+      "IMU_3V3",
+      "BAT",
+      "VCC",
+      "VBUS"
+    ],
+    "lineCount": 2263,
+    "dfm": {
+      "available": false,
+      "reason": "NOT_PRIVATE",
+      "buildType": "unknown"
+    }
+  },
+  "probe1": {
+    "probeAction": "probe1",
+    "generatedAt": "2026-12-14T15:23:18.159Z",
+    "open": {
+      "pcbCount": 1,
+      "pcbName": "PCB2",
+      "pcbUuid": "5997b37ea4c65fd9",
+      "tabId": "5997b37ea4c65fd9@17e6bf0e57049d4fb07998a482c74ce45de041d6e036b1dd812e2b374cb2abbc",
+      "ready": true,
+      "activated": true
+    },
+    "start": {
+      "threw": false,
+      "job": {
+        "jobId": "fe-auto-mxnf9qtv-y2bvgd"
+      }
+    },
+    "cancel": true
+  },
+  "pcbShaBefore": "15e6c230a1b6f3ef4249d54799d4bf3a39792510a8574abd49cffd5487e0f65a",
+  "pcbShaAfter": "15e6c230a1b6f3ef4249d54799d4bf3a39792510a8574abd49cffd5487e0f65a",
+  "pcbUnchanged": true
+}

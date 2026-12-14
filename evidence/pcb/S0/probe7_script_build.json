@@ -1,0 +1,15 @@
+{
+  "probe": "S0-7",
+  "generatedAt": "2026-12-14T15:29:01.525Z",
+  "steps": [
+    {
+      "step": "createProject",
+      "ok": false,
+      "projectUuid": null
+    }
+  ],
+  "lcscId": "C1525",
+  "currentProject": null,
+  "ok": false,
+  "note": "createProject failed"
+}

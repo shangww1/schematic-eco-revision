@@ -1,0 +1,142 @@
+{
+  "probe": "S0-8",
+  "generatedAt": "2026-12-14T15:31:37.202Z",
+  "open": {
+    "pcbCount": 1,
+    "tabId": "5997b37ea4c65fd9@3f35d77ddbe0e6e91aba04812a519727caeffb49e2cd30ee2b4c92696a793ef8",
+    "ready": true,
+    "activated": true
+  },
+  "gotFile": true,
+  "file": {
+    "name": "S0_GERBER",
+    "size": 619532,
+    "type": "application/zip",
+    "hasText": true,
+    "hasArrayBuffer": true
+  },
+  "headHex": "50 4b 03 04 14 00 00 00 08 00 fa bb 8e 5d 0f e2",
+  "headAscii": "PK...........]..",
+  "isZip": true,
+  "ok": true,
+  "base64Len": 826044,
+  "firstBytesHex": "50 4b 03 04 14 00 00 00 08 00 fa bb 8e 5d 0f e2",
+  "rawBytes": 619532,
+  "zip": {
+    "entries": 17,
+    "gerberLayers": [
+      "Gerber_TopLayer.GTL",
+      "Gerber_BottomLayer.GBL",
+      "Gerber_TopSilkscreenLayer.GTO",
+      "Gerber_BottomSilkscreenLayer.GBO",
+      "Gerber_TopSolderMaskLayer.GTS",
+      "Gerber_BottomSolderMaskLayer.GBS",
+      "Gerber_TopPasteMaskLayer.GTP",
+      "Gerber_BottomPasteMaskLayer.GBP",
+      "Gerber_BoardOutlineLayer.GKO",
+      "Gerber_DocumentLayer.GDL",
+      "Gerber_InnerLayer1.G1",
+      "Gerber_InnerLayer2.G2",
+      "Gerber_DrillDrawingLayer.GDD"
+    ],
+    "drillLayers": [
+      "Drill_PTH_Through.DRL",
+      "Drill_NPTH_Through.DRL",
+      "Drill_PTH_Through_Via.DRL"
+    ],
+    "entriesDetail": [
+      {
+        "name": "Gerber_TopLayer.GTL",
+        "bytes": 201880,
+        "kind": "gerber"
+      },
+      {
+        "name": "Gerber_BottomLayer.GBL",
+        "bytes": 211537,
+        "kind": "gerber"
+      },
+      {
+        "name": "Gerber_TopSilkscreenLayer.GTO",
+        "bytes": 927323,
+        "kind": "gerber"
+      },
+      {
+        "name": "Gerber_BottomSilkscreenLayer.GBO",
+        "bytes": 55062,
+        "kind": "gerber"
+      },
+      {
+        "name": "Gerber_TopSolderMaskLayer.GTS",
+        "bytes": 16057,
+        "kind": "gerber"
+      },
+      {
+        "name": "Gerber_BottomSolderMaskLayer.GBS",
+        "bytes": 14728,
+        "kind": "gerber"
+      },
+      {
+        "name": "Gerber_TopPasteMaskLayer.GTP",
+        "bytes": 206694,
+        "kind": "gerber"
+      },
+      {
+        "name": "Gerber_BottomPasteMaskLayer.GBP",
+        "bytes": 82928,
+        "kind": "gerber"
+      },
+      {
+        "name": "Gerber_BoardOutlineLayer.GKO",
+        "bytes": 1290,
+        "kind": "gerber"
+      },
+      {
+        "name": "Gerber_DocumentLayer.GDL",
+        "bytes": 13267,
+        "kind": "gerber"
+      },
+      {
+        "name": "Gerber_InnerLayer1.G1",
+        "bytes": 146624,
+        "kind": "gerber"
+      },
+      {
+        "name": "Gerber_InnerLayer2.G2",
+        "bytes": 160058,
+        "kind": "gerber"
+      },
+      {
+        "name": "Gerber_DrillDrawingLayer.GDD",
+        "bytes": 124606,
+        "kind": "gerber"
+      },
+      {
+        "name": "Drill_PTH_Through.DRL",
+        "bytes": 7386,
+        "kind": "drill"
+      },
+      {
+        "name": "Drill_NPTH_Through.DRL",
+        "bytes": 484,
+        "kind": "drill"
+      },
+      {
+        "name": "Drill_PTH_Through_Via.DRL",
+        "bytes": 7186,
+        "kind": "drill"
+      },
+      {
+        "name": "PCB下单必读.txt",
+        "bytes": 94,
+        "kind": "other"
+      }
+    ],
+    "drillSample": {
+      "name": "Drill_PTH_Through.DRL",
+      "hasM48": true,
+      "hasTool": true,
+      "hasCoord": true,
+      "head": ";TYPE=PLATED\n;Layer: PTH_Through\n;EasyEDA Pro Client v4.1.128, 2026-12-14 23:31:52\n;Gerber Generator version 0.3\nM48\nMETRIC,LZ,0000.00000\n;Hole size 1 = 0.30500 METRIC\nT01C0.30500\n;Hole size 2 = 0.60000 METRIC\nT02C0.60000\n%\nG05\nG90\nT01\nX19.40353Y15.88403\nX17.60648Y16.87401\nX15.46812Y15.66213\nX14.937"
+    }
+  }
+}

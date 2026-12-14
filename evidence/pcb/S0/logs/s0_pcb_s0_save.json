@@ -1,0 +1,9 @@
+COMMAND: <EDA_EXE> invoke --session 237facc6-2fbf-407b-bc89-bc9d6d3e8994 --code-file <REPO>/scripts/pcb_s0_save.js --timeout 180000 --args {"action": "save"}
+EXIT: 0
+---STDOUT---
+
+{"ok":true,"value":{"probeAction":"save","generatedAt":"2026-12-14T15:26:38.222Z","open":{"pcbCount":1,"tabId":"5997b37ea4c65fd9@6e4ae986b639096979eb81200f23a0e570c6647fc4f0cd8e7717737342914f88","ready":true,"activated":true},"linesBefore":2264,"saveResult":true},"logs":[],"durationMs":748}
+
+---STDERR---
+[1214/232636.624:ERROR:electron\shell\common\node_bindings.cc:485] Most NODE_OPTIONs are not supported in packaged apps. See documentation for more details.
+
