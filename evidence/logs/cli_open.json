@@ -1,4 +1,4 @@
-COMMAND: C:/eda/lceda-pro-4.1.100/lceda-pro.exe open --path <REPO>/.work/runs/hazard-probe-1859583/esp32-s31/esp32-s31.eprj3 --headless true
+COMMAND: <EDA_EXE> open --path <REPO>/.work/runs/hazard-probe-1859583/esp32-s31/esp32-s31.eprj3 --headless true
 EXIT: 0
 ---STDOUT---
 

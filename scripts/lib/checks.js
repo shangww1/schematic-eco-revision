@@ -177,7 +177,7 @@ function runValidate(dir) {
   }
   // profile.owner.uuid: cloud projects use a 16/32-hex uuid; LOCAL (offline)
   // projects measured in the wild store the editor's project-directory path
-  // here (H610: "D:\Documents\LCEDA-Pro\projects"). Accept both; flag the
+  // here (H610: "<USER_DOCS>\LCEDA-Pro\projects"). Accept both; flag the
   // non-uuid form as a warning so it is visible, not fatal.
   if (isObj(profile.owner)) {
     if (!(hex(profile.owner.uuid, 16) || hex(profile.owner.uuid, 32))) {

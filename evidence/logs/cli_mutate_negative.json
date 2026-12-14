@@ -1,4 +1,4 @@
-COMMAND: C:/eda/lceda-pro-4.1.100/lceda-pro.exe invoke --session d95c6350-c045-4957-bc84-159459ab1b6e --code-file <REPO>/scripts/mutate_designator.js --timeout 180000 --args {"ref": "U7", "newRef": "U7_PROBE"}
+COMMAND: <EDA_EXE> invoke --session d95c6350-c045-4957-bc84-159459ab1b6e --code-file <REPO>/scripts/mutate_designator.js --timeout 180000 --args {"ref": "U7", "newRef": "U7_PROBE"}
 EXIT: 0
 ---STDOUT---
 

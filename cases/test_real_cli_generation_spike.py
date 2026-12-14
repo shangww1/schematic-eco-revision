@@ -11,7 +11,7 @@
 运行：RUN_REAL_CLI=1 pytest cases/test_real_cli_generation_spike.py -q
 前置：嘉立创 EDA 客户端需运行中（doctor 的 connected=true），否则 skip。
 
-实测结论（2026-12-10，EDA 4.1.100）：
+实测结论（2026-12-10，EDA 4.1.128）：
 - 搜库 C25804 → 0603WAF1002T5E，2 引脚，热点坐标可精确计算
 - 元件 244→245，新位号进入网表，器件元数据（Value/C25804/R0603）完整
 - 网络 176→177，新增 PROBE_NET，端点精确为 (RPROBE1, 2)

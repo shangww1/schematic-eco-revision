@@ -35,6 +35,10 @@ def test_no_secret_leak():
     real_keys = scanner.load_real_keys()
     hits = []
     for path in list((ROOT / "evidence").rglob("*.json")) + list((ROOT / "evidence").rglob("*.log")):
+        # 与 check_no_secrets 同口径：被 gitignore 的历史日志（含个人路径但不入库）
+        # 不纳入扫描，否则这里会与 scanner 的 iter_evidence 口径漂移。
+        if scanner.is_ignored_path(path):
+            continue
         text = path.read_text(encoding="utf-8", errors="replace")
         for _, line, rule in scanner.scan_text(text, real_keys=real_keys,
                                                path_hint=str(path.relative_to(ROOT))):

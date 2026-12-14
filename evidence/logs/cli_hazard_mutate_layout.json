@@ -1,4 +1,4 @@
-COMMAND: C:/eda/lceda-pro-4.1.100/lceda-pro.exe invoke --session fec129f5-55b6-4318-a142-2037493a92a7 --code-file <REPO>/scripts/mutate_layout.js --timeout 180000 --args {"ref": "U2", "dx": 200, "dy": 0}
+COMMAND: <EDA_EXE> invoke --session fec129f5-55b6-4318-a142-2037493a92a7 --code-file <REPO>/scripts/mutate_layout.js --timeout 180000 --args {"ref": "U2", "dx": 200, "dy": 0}
 EXIT: 0
 ---STDOUT---
 

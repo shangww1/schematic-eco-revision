@@ -1,4 +1,4 @@
-COMMAND: C:/eda/lceda-pro-4.1.100/lceda-pro.exe invoke --session fec129f5-55b6-4318-a142-2037493a92a7 --code-file <REPO>/scripts/export_netlist.js --timeout 180000 --args {"requirePageCount": 5}
+COMMAND: <EDA_EXE> invoke --session fec129f5-55b6-4318-a142-2037493a92a7 --code-file <REPO>/scripts/export_netlist.js --timeout 180000 --args {"requirePageCount": 5}
 EXIT: 0
 ---STDOUT---
 

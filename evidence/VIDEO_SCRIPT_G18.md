@@ -128,7 +128,7 @@
 ## 复现命令
 
 ```bash
-# 全部在 C:\eda\video_work 下
+# 全部在 <WORKDIR> 下
 python scripts/make_cards.py    # 生成卡片与动效帧
 python scripts/tts.py --rate 1  # 生成配音（约 177s）
 python scripts/driver.py full > raw/driver_out.txt   # 真实跑一遍闭环（约 3.5 分钟）

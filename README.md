@@ -19,7 +19,7 @@
 
 ```bash
 pip install pytest jsonschema httpx
-# 真实联调：嘉立创 EDA 专业版 v4.1.70+（本机实测 4.1.100.53085c8e，CLI 内置）
+# 真实联调：嘉立创 EDA 专业版 v4.1.70+（本机实测 4.1.128.eafc08c8，CLI 内置）
 ```
 
 真实门所需环境变量（无任何个人绝对路径硬编码）：

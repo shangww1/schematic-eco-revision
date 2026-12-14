@@ -46,7 +46,7 @@ def test_case7_cross_model_template():
 
 | 厂商 | 模型名称/版本 | 宿主 | 案例1-6通过 | 电气等价diff=0 | 意图编译 | 耗时 | 日志 |
 |---|---|---|---|---|---|---|---|
-| DeepSeek | `deepseek-flash` | WorkBuddy + 本机 CLI 4.1.100 | 未跑完整矩阵 | 真实闭环 diff=0（176 网/759 端） | `mode=llm`、`success=true`，已留证 | 见 `llm_call.json.latency_ms` | `evidence/llm_call.json`、`evidence/real_loop_report.json` |
+| DeepSeek | `deepseek-flash` | WorkBuddy + 本机 CLI 4.1.128 | 未跑完整矩阵 | 真实闭环 diff=0（176 网/759 端） | `mode=llm`、`success=true`，已留证 | 见 `llm_call.json.latency_ms` | `evidence/llm_call.json`、`evidence/real_loop_report.json` |
 | 其他厂商 | 待测 | 待测 | 待测 | 待测 | 待测 | 待测 | 待测 |
 
 ## 填写说明

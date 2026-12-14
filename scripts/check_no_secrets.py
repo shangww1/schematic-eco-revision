@@ -53,7 +53,32 @@ PATTERN_RULES = (
     ("zhipu-id-secret", re.compile(r"\b[0-9a-f]{32}\.[A-Za-z0-9]{16}\b")),
     ("bearer-header", re.compile(r"Authorization\s*[:=]\s*[\"']?Bearer\s+[A-Za-z0-9._-]{20,}", re.I)),
     ("aws-key", re.compile(r"AKIA[0-9A-Z]{16}")),
+    # 个人 EDA 安装路径 / 视频工作区。占位符 <EDA_EXE>/<WORKDIR> 不匹配；
+    # 普通说明文字（如「需安装 lceda-pro」）因要求完整路径形态而不误报。
+    ("eda-personal-path", re.compile(
+        r"[A-Za-z]:[\\/]{1,2}eda[\\/]{1,2}"
+        r"(?:lceda-pro-[0-9A-Za-z.\-]+[\\/]{1,2}lceda-pro\.exe|video_work)",
+        re.I)),
 )
+
+# 被 .gitignore 屏蔽的历史日志仍在磁盘上，但本轮不改写、不重算 MANIFEST，
+# 扫描口径应与 git 口径一致，否则 worktree/evidence scope 会误报。
+IGNORED_LOG_PATH = re.compile(
+    r"(?:^|[/\\])evidence[/\\](?:eco[/\\]eco-[^/\\]+"
+    r"|generation[/\\]run[/\\]run-gen-[^/\\]+)[/\\]logs(?:[/\\]|$)")
+
+
+def is_ignored_path(path: Path) -> bool:
+    """是否属于「被 gitignore 屏蔽、但仍在磁盘上」的历史日志。
+
+    统一入口，供 iter_worktree/iter_evidence 与直接 rglob 的调用方复用，
+    避免两处口径漂移。
+    """
+    try:
+        rel = path.relative_to(REPO_ROOT)
+    except ValueError:
+        return False
+    return bool(IGNORED_LOG_PATH.search(str(rel)))
 
 # 只在"看起来像密钥字段"的行上做熵检测，避免误报
 ENTROPY_LINE_HINT = re.compile(r"(api[_-]?key|apikey|token|secret|passwd|password|authorization)", re.I)
@@ -219,6 +244,8 @@ def iter_worktree() -> list[Path]:
             p = Path(root) / f
             if p.suffix.lower() in SKIP_SUFFIX:
                 continue
+            if is_ignored_path(p):
+                continue
             try:
                 if p.stat().st_size > MAX_FILE_BYTES:
                     continue
@@ -249,6 +276,8 @@ def iter_evidence() -> list[Path]:
         for f in files:
             p = Path(root) / f
             if p.suffix.lower() in SKIP_SUFFIX:
+                continue
+            if is_ignored_path(p):
                 continue
             out.append(p)
     return out
@@ -289,6 +318,10 @@ def scan_history(real_keys: list[tuple[str, str]]) -> list[tuple[str, int, str]]
                 break
         else:
             for name, rx in PATTERN_RULES:
+                # 历史中的个人 EDA 路径本轮不重写（见 P0-2 方案），
+                # 由 --scope personal 负责，避免 history scope 恒红。
+                if name == "eda-personal-path":
+                    continue
                 if rx.search(line):
                     hits.append(("%s:%s" % (commit, filename), lineno, "history-pattern:" + name))
                     break

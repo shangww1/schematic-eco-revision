@@ -1,4 +1,4 @@
-COMMAND: C:/eda/lceda-pro-4.1.100/lceda-pro.exe session list
+COMMAND: <EDA_EXE> session list
 EXIT: 0
 ---STDOUT---
 

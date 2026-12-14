@@ -3,7 +3,7 @@
  * probe_batch_search.js — 探测新版本 EDA 是否支持 batchSearchDevices。
  *
  * 背景：官方文档说 batchSearchDevices「适合 AI 自动选型」，但标注 ADD since EDA v4.1.103。
- * 本地此前是 4.1.100，故需先实测再决定用哪条搜库路径。
+ * 本地实测版本 4.1.128，故需先实测再决定用哪条搜库路径。
  *
  * 用法：
  *   node probe_batch_search.js --cli <lceda-pro.exe> --out <report.json>

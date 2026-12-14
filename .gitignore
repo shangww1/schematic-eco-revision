@@ -38,5 +38,10 @@ evidence/probe/
 evidence/logs/debug_*.json
 evidence/logs/cli_export_check*.json
 evidence/logs/cli_export_probe.json
+evidence/logs/cli_export_eco_cap_probe.json
 evidence/logs/cli_mutate_probe.json
 evidence/logs/cli_session_close_probe.json
+
+# 历史日志：含个人路径/用户名，不入库（忽略而非改写；不重算 MANIFEST）
+evidence/eco/eco-*/logs/
+evidence/generation/run/run-gen-*/logs/

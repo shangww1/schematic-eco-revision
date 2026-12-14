@@ -8,7 +8,7 @@
 | 项 | 值 |
 |---|---|
 | 母本工程 | `esp32-s31`（5 个原理图页，244 元件 / 176 网络 / 759 绑定端） |
-| 客户端 | 嘉立创 EDA 专业版 `4.1.100.53085c8e` |
+| 客户端 | 嘉立创 EDA 专业版 `4.1.128.eafc08c8` |
 | 模型 | DeepSeek `deepseek-flash`（`DEEPSEEK_API_KEY` 只从环境变量注入） |
 | 必开证据 | `real_loop_report.json`、`negative_control.json`、`layout_hazard_probe.json`、`disk_persistence.json`、`llm_call.json` |
 
@@ -32,7 +32,7 @@ RUN_REAL_CLI=1 RUN_REAL_LLM=1 pytest cases/test_cli_loop.py -q -s
 ## 0:35–1:20 真实链路：从 CLI 到真实网表
 
 - 操作：终端依次出现
-  - `lceda-pro doctor` → `bridgeVersion: 4.1.100.53085c8e`
+  - `lceda-pro doctor` → `bridgeVersion: 4.1.128.eafc08c8`
   - `lceda-pro open --path <.eprj3> --headless true` → 返回 `sessionId`
   - `invoke --code-file scripts/export_netlist.js` → 逐页打开、等待就绪、导出真实网表
 - 画面：`evidence/logs/cli_export_before.json`，滚到 `pageNames` 与网表头部。

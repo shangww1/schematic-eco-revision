@@ -1,4 +1,4 @@
-COMMAND: C:/eda/lceda-pro-4.1.100/lceda-pro.exe session close --session fec129f5-55b6-4318-a142-2037493a92a7 --destroy true
+COMMAND: <EDA_EXE> session close --session fec129f5-55b6-4318-a142-2037493a92a7 --destroy true
 EXIT: 0
 ---STDOUT---
 

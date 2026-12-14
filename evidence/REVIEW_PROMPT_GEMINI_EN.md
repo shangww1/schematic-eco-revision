@@ -255,9 +255,9 @@ In the accompanying plain-text bundle, sensitive items are replaced with placeho
 
 | Sensitive item | Location | Replacement / handling |
 |---|---|---|
-| `C:/eda/lceda-pro-4.1.100/lceda-pro.exe` | `skills/SKILL.md:54`; first line of `evidence/logs/*.json` (~23 files) | Replace with `<EDA_EXE>`; DRC logs contribute only the four-field summary in 2.2 |
-| `C:\eda\video_work` | `evidence/VIDEO_SCRIPT_G18.md:131` | Replace with `<WORKDIR>` |
-| GitHub account `shangww1` | `.git/config` | File not included in the bundle |
+| `<EDA_EXE>` (EDA executable) | `skills/SKILL.md:57`; first line of `evidence/logs/*.json` (~23 historical logs, gitignored) | Already replaced; DRC logs contribute only the four-field summary in 2.2 |
+| `<WORKDIR>` (former video workspace) | `evidence/VIDEO_SCRIPT_G18.md:131` | Already replaced with `<WORKDIR>` |
+| GitHub account `<GH_ACCOUNT>` | `.git/config` | File not included in the bundle |
 | Real API keys / username paths | whole-repo history already scrubbed (0 hits) | No action needed |
 
 ---

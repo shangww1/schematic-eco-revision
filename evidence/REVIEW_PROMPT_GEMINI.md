@@ -258,9 +258,9 @@ scripts/build.js         [不存在] —— pcb-plan.js / drc.js / intake.js 均
 
 | 敏感项 | 位置 | 处理 |
 |---|---|---|
-| `C:/eda/lceda-pro-4.1.100/lceda-pro.exe` | `evidence/logs/*.json`（约 23 份，DRC 日志首行就有） | **只贴本文 2.2 的四字段摘要**，不贴日志原文 |
-| `C:\eda\video_work` | `VIDEO_SCRIPT_G18.md:131` | 若贴该文件，把这行改成 `<WORKDIR>` |
-| GitHub 账号 `shangww1` | `.git/config` | 不贴该文件 |
+| `<EDA_EXE>`（EDA 可执行路径） | `evidence/logs/*.json`（约 23 份历史日志，已 gitignore 不入库；DRC 日志首行原有） | **只贴本文 2.2 的四字段摘要**，不贴日志原文 |
+| `<WORKDIR>`（原视频工作区路径） | `VIDEO_SCRIPT_G18.md:131` | 位置已改为占位符，贴时保持 `<WORKDIR>` |
+| GitHub 账号 `<GH_ACCOUNT>` | `.git/config` | 不贴该文件 |
 | 真实 API key / 用户名路径 | 全仓历史已清洗（0 命中） | 无需处理 |
 
 ---

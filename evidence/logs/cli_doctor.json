@@ -1,4 +1,4 @@
-COMMAND: C:/eda/lceda-pro-4.1.100/lceda-pro.exe doctor
+COMMAND: <EDA_EXE> doctor
 EXIT: 0
 ---STDOUT---
 

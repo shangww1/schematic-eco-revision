@@ -53,8 +53,8 @@
 # 离线/跳过真实门
 pytest cases/ -q
 
-# 全部真实门（路径全部走环境变量，无个人绝对路径）
-export LCEDA_PRO_EXE="C:/eda/lceda-pro-4.1.100/lceda-pro.exe"
+# 全部真实门（路径全部走环境变量，无个人绝对路径；<EDA_EXE>/<PRISTINE>/<WORKSPACE> 为占位符，按需替换为实际路径）
+export LCEDA_PRO_EXE="<EDA_EXE>"
 export EPRJ3_PRISTINE_DIR="/path/to/examples/esp32-s31"
 export EPRJ3_WORKSPACE="$PWD/.work/eprj3/esp32-s31"
 export DEEPSEEK_API_KEY="..."          # 只从环境变量读取
@@ -78,4 +78,4 @@ pytest cases/test_no_secrets.py -q
 - 多模型：8 个 model id 已完成真实闭环 —— 4 家厂商官方网关直连（DeepSeek / Kimi / 智谱 / MiniMax）+ 方舟聚合网关 4 个 model id。口径：按独立厂商官方网关计 4、按 model id 计 8，聚合网关 model id 不与厂商网关混算。逐条记录见 `evidence/cross_model.md`。
 - 刻意选用非最先进型号：验证目标是"通用模型能否被护栏接住"，不依赖先进能力。
 - 示例工程自带 DRC/结构基线问题，门禁口径为"不得新增错误"。
-- 需嘉立创 EDA 专业版 v4.1.70+ 做真实联调；本机实测 4.1.100.53085c8e。
+- 需嘉立创 EDA 专业版 v4.1.70+ 做真实联调；本机实测 4.1.128.eafc08c8。

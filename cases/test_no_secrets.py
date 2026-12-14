@@ -108,3 +108,35 @@ def test_scanner_ignores_ark_like_but_not_key():
                  "见 ark-key 规则"):
         assert scanner.scan_text(text, real_keys=[],
                                  path_hint="<self-test>") == [], text
+
+
+# ---- 个人 EDA 路径：格式规则兜底 ---------------------------------------------
+# 真实教训：四个 scope 只查密钥格式，对 C:/eda/... 一律 0 命中；
+# 而 --scope personal 只按家目录名做精确匹配，抓不到 video_work 这类路径。
+# 必须靠格式规则一次性覆盖 worktree/tracked/evidence/stdin 全部口径。
+
+
+def test_scanner_detects_eda_personal_path_format():
+    # 真实路径运行时拼装：测试文件自身若含连续字面量，会被本规则扫成泄漏。
+    base = "C:" + "/eda/" + "lceda-pro-4.1.100/" + "lceda-pro.exe"
+    variant = "C:" + r"\eda" + r"\lceda-pro-4.1.100" + r"\lceda-pro.exe"
+    doubled = "C:" + "//eda//" + "lceda-pro-4.1.100//" + "lceda-pro.exe"
+    workdir = "C:" + r"\eda" + r"\video_work"
+    for text in ("COMMAND: %s doctor" % base,
+                 "%s open" % variant,
+                 "%s invoke" % doubled,
+                 "# 全部在 %s 下" % workdir):
+        rules = {r for _, _, r in
+                 scanner.scan_text(text, real_keys=[], path_hint="<self-test>")}
+        assert "pattern:eda-personal-path" in rules, (text, rules)
+
+
+def test_scanner_ignores_eda_mentions_and_placeholders():
+    """普通说明、占位符不得误报（否则硬门会被关掉）。"""
+    for text in ('export LCEDA_PRO_EXE="<EDA_EXE>"',
+                 "需安装 lceda-pro 客户端",
+                 "路径全部走环境变量",
+                 "<WORKDIR> 下保存证据",
+                 "本机实测 4.1.128.eafc08c8"):
+        assert scanner.scan_text(text, real_keys=[],
+                                 path_hint="<self-test>") == [], text
