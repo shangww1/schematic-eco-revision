@@ -1,0 +1,63 @@
+{
+  "schema": "pcb-board-summary/1",
+  "generatedAt": "2026-12-15T13:58:29.088Z",
+  "board_id": "ina199_demo",
+  "pcb": "PCB1.epcb2",
+  "pcbSha256": "78812845964e7f0db2be308746f4da3d513cf702a53fce6a95b6dc030d3ae501",
+  "layers": [
+    {
+      "id": 1,
+      "name": "Top Layer",
+      "type": "TOP"
+    },
+    {
+      "id": 2,
+      "name": "Bottom Layer",
+      "type": "BOTTOM"
+    }
+  ],
+  "nets": [
+    "3V3",
+    "ADC_IN",
+    "GND",
+    "I2C_SCL",
+    "I2C_SDA",
+    "INA_OUT",
+    "LED_A",
+    "LED_DRV",
+    "LOAD_5V",
+    "NC",
+    "RESET",
+    "VBUS_5V"
+  ],
+  "refs": [
+    "C1",
+    "C2",
+    "C4",
+    "C5",
+    "C6",
+    "D1",
+    "J1",
+    "J2",
+    "J3",
+    "R1",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "U1",
+    "U2",
+    "U3"
+  ],
+  "counts": {
+    "components": 18,
+    "pads": 49,
+    "tracks": 0,
+    "vias": 0,
+    "strings": 0,
+    "nets": 12,
+    "refs": 18
+  },
+  "min_trace_width_mil": 3.94
+}

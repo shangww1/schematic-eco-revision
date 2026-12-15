@@ -42,6 +42,13 @@ const main = docs.find((d) => d.docType === 'PCB') || docs[docs.length - 1] || {
 // 铜层：LAYER 记录 use=true 且 layerType ∈ {TOP,BOTTOM,SIGNAL}
 const layers = [];
 let componentCount = 0;
+const designatorByParent = new Map();
+for (const r of main.records) {
+  if (r.type === 'ATTR' && r.body && r.body.key === 'Designator' && r.body.parentId) {
+    designatorByParent.set(r.body.parentId, String(r.body.value || ''));
+  }
+}
+const componentRefs = new Set();
 for (const r of main.records) {
   if (r.type === 'LAYER' && r.body && r.body.use === true && COPPER_TYPES.has(r.body.layerType)) {
     let id;
@@ -50,6 +57,9 @@ for (const r of main.records) {
     layers.push({ id, name: String(r.body.layerName || ''), type: String(r.body.layerType) });
   } else if (r.type === 'COMPONENT') {
     componentCount += 1;
+    // 位号全集：含 0 焊盘的元件（如 LCD1），否则 refs 会少于 components
+    const ref = designatorByParent.get(r.id);
+    if (ref) componentRefs.add(ref);
   }
 }
 layers.sort((a, b) => a.id - b.id);
@@ -68,6 +78,7 @@ for (const r of main.records) {
 }
 const refSet = new Set();
 for (const p of geo.pads) if (p.ref) refSet.add(String(p.ref));
+for (const r of componentRefs) refSet.add(r); // 组件位号全集（含 0 焊盘元件）
 
 let minTrace = 3.54;
 if (rulesPath) {

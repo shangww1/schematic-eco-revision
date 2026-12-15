@@ -714,6 +714,10 @@ def write_evidence(pcb_path: str | Path, intent: str, *,
             _write_json(out_dir / "constraints.json", constraints_doc)
         else:
             # 如实记录 LLM 被拒的尝试（不伪造 constraints.json）
+            # 清理上一次成功留下的旧 constraints.json，避免失败重跑后新旧证据并存
+            stale = out_dir / "constraints.json"
+            if stale.exists():
+                stale.unlink()
             neg["llm_rejected_attempts"] = [
                 {
                     "attempt": a.get("attempt"),

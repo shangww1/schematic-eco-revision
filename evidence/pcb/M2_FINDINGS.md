@@ -34,15 +34,16 @@
 ### 2.1 真实 LLM 调用（`llm_call.json` / `constraints.json`）
 
 - provider / model：`deepseek` / `deepseek-flash`（经 `scripts/load_models_env.py --provider deepseek-flash` 注入，密钥不入库）
-- 调用次数：**1 次通过**（`attempts=1`），延迟 3310 ms，`finish_reason=stop`，`total_tokens=3858`（reasoning 1482 chars）
+- 调用次数：**1 次通过**（`attempts=1`），延迟 1634 ms，`finish_reason=stop`，`total_tokens=3407`（reasoning 0 chars）
 - 意图：`USB 差分对与时钟信号优先布线；电源网络（VBUS/ESP_3V3）加宽到 20mil 并高优先级；GND 本轮不参与自动布线；U2 周边 120mil 禁布；已有走线全部重布；使用极速模式。`
 - 产出约束（`source: "llm"`，校验 `passed: true`，三类错误均为 0）：
-  - `net_classes` 3 个：`USB_DIFF`（USB0_DP/USB0_DN，priority 95）、`CLOCK`（XTAL_P/XTAL_N/SD_CLK/SPICLK/DVP_PCLK/DVP_XCLK，priority 90）、`POWER_HIGH`（VBUS/ESP_3V3，width_mil 20，priority 95）
-  - `skip_nets`: `["GND"]`；`diff_pairs`: `[{"name":"USB0","layers":[1]}]`
+  - `net_classes` 3 个：`USB_DIFF`（USB0_DP/USB0_DN，width_mil 8，priority 95）、`CLOCK`（XTAL_N/XTAL_P/SPICLK/SD_CLK/DVP_XCLK/DVP_PCLK，width_mil 6，priority 85）、`POWER_20MIL`（VBUS/ESP_3V3，width_mil 20，priority 90）
+  - `skip_nets`: `["GND"]`；`diff_pairs`: `[{"name":"USB0","layers":[1,2]}]`
   - `keepouts`: `[{"anchor_ref":"U2","radius_mil":120,"rule_type":"no_route"}]`
   - `existing_copper: "remove"`；`optimization: "ultra_fast"`
-- 如实注记：本次模型输出**省略了** USB_DIFF/CLOCK 的 `width_mil` 与 `layer_dirs`（schema 中均可选；不是错误）。翻译层按「缺省不编造」处理，未补默认值（`counts.layers=0`）。
-- 首次尝试遇到的 401（环境里 `ARK_API_KEY` 无效）已改用 `models.json` 的 deepseek 通道；该失败尝试未进入 canonical 证据（重跑覆盖）。
+- 如实注记：本次模型输出**省略了** `layer_dirs`（schema 中可选；不是错误）。翻译层按「缺省不编造」处理，未补默认值（`counts.layers=0`）。
+- 说明（2026-12-15 审核后重跑）：第一次运行的环境 `ARK_API_KEY` 返回 401，改用 `models.json` 的 deepseek 通道；审核后修复板况摘要 `refs`（补 0 焊盘元件 `LCD1`，244 个位号）并重新真实调用一次，canonical 证据为本次结果（先前记录为「省略 USB_DIFF/CLOCK 的 width_mil」的那版已被覆盖）。
+- 板况摘要：`counts.components=244`、`counts.refs=244`（含 0 焊盘安全载波 `LCD1`；修复前 refs 只从焊盘取，是 243）。
 
 ### 2.2 三层校验
 
@@ -86,12 +87,12 @@
   "existingPrimitiveMode": "remove",
   "engineConfig": {
     "classes": [
-      {"name": "USB_DIFF", "nets": ["USB0_DN","USB0_DP"], "priority": 95},
-      {"name": "CLOCK", "nets": ["XTAL_N","XTAL_P","SD_CLK","SPICLK","DVP_PCLK","DVP_XCLK"], "priority": 90},
-      {"name": "POWER_HIGH", "nets": ["VBUS","ESP_3V3"], "width": 20, "priority": 95}
+      {"name": "USB_DIFF", "nets": ["USB0_DP","USB0_DN"], "width": 8, "priority": 95},
+      {"name": "CLOCK", "nets": ["XTAL_N","XTAL_P","SPICLK","SD_CLK","DVP_XCLK","DVP_PCLK"], "width": 6, "priority": 85},
+      {"name": "POWER_20MIL", "nets": ["VBUS","ESP_3V3"], "width": 20, "priority": 90}
     ],
     "skipNets": ["GND"],
-    "pairClasses": [{"pairs": ["USB0"], "layers": [1]}]
+    "pairClasses": [{"pairs": ["USB0"], "layers": [1,2]}]
   }
 }
 ```
@@ -161,7 +162,7 @@
 - LLM 输出为非确定性：本次省略了部分可选字段（`width_mil`/`layer_dirs`），未影响合规性；不同次调用内容会变，证据记录的是本次真实响应。
 - DFM 为离线解析（`tier=offline-parse`），与在线扩展数值可能因数据来源（网络名推断 / 焊盘形状近似 / 元件面镜像）有差异；阈值与判定语义按同一 commit `a384a0f` 移植。
 - `high_dit_nets` 按用户决策未进约束 schema，R1 仍读 `rules/pcb-rules.json`。
-- 板况 `nets=176`（焊盘/走线/过孔连通网）≠ 227 条 `NET` 记录（含未连通记录）；LLM 上下文的合法网名以 176 个为准。
+- 板况 `nets=176`：取自焊盘/走线/过孔上的网名全集（完整）；`.epcb2` 的 `NET` 记录只存网络属性（`netType`/`differentialName`/`retLine` 等，无网名字段），不是「未连通网络」。LLM 上下文的合法网名以 176 个为准。
 
 ## 7. 复现
 

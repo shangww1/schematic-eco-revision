@@ -1,6 +1,6 @@
 {
   "schema": "pcb-constraints-evidence/1",
-  "generatedAt": "2026-12-15T21:23:09+0800",
+  "generatedAt": "2026-12-15T21:45:16+0800",
   "pcb": "PCB2.epcb2",
   "pcbSha256": "15e6c230a1b6f3ef4249d54799d4bf3a39792510a8574abd49cffd5487e0f65a",
   "boardId": "pcb2",
@@ -11,14 +11,15 @@
   "constraints": {
     "schema": "pcb-constraint/1",
     "board_id": "pcb2",
-    "intent": "USB差分对与时钟优先，VBUS/ESP_3V3加宽至20mil并高优先级，GND跳过自动布线，U2周边120mil禁布，已有走线重布，极速模式。",
+    "intent": "USB差分对与时钟信号优先布线；VBUS/ESP_3V3加宽至20mil并高优先级；GND本轮跳过；U2周边120mil禁布；已有走线全部重布；极速模式。",
     "net_classes": [
       {
         "name": "USB_DIFF",
         "nets": [
-          "USB0_DN",
-          "USB0_DP"
+          "USB0_DP",
+          "USB0_DN"
         ],
+        "width_mil": 8,
         "priority": 95
       },
       {
@@ -26,21 +27,22 @@
         "nets": [
           "XTAL_N",
           "XTAL_P",
-          "SD_CLK",
           "SPICLK",
-          "DVP_PCLK",
-          "DVP_XCLK"
+          "SD_CLK",
+          "DVP_XCLK",
+          "DVP_PCLK"
         ],
-        "priority": 90
+        "width_mil": 6,
+        "priority": 85
       },
       {
-        "name": "POWER_HIGH",
+        "name": "POWER_20MIL",
         "nets": [
           "VBUS",
           "ESP_3V3"
         ],
         "width_mil": 20,
-        "priority": 95
+        "priority": 90
       }
     ],
     "skip_nets": [
@@ -50,7 +52,8 @@
       {
         "name": "USB0",
         "layers": [
-          1
+          1,
+          2
         ]
       }
     ],

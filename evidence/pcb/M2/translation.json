@@ -1,11 +1,11 @@
 {
   "schema": "pcb-translation-evidence/1",
-  "generatedAt": "2026-12-15T21:23:10+0800",
+  "generatedAt": "2026-12-15T21:45:18+0800",
   "pcb": "PCB2.epcb2",
   "pcbSha256": "15e6c230a1b6f3ef4249d54799d4bf3a39792510a8574abd49cffd5487e0f65a",
   "boardId": "pcb2",
   "constraintSource": "evidence/pcb/M2/constraints.json",
-  "constraintSourceSha256": "22aab92cb9d948ae879afd7ab8425804c7ebebff937b765315345e27ed07a401",
+  "constraintSourceSha256": "e9d396394c4280be5b1ecfa9496324e384a580b0db616227157c44e633d85098",
   "translation": {
     "schema": "pcb-translation/1",
     "props": {
@@ -16,9 +16,10 @@
           {
             "name": "USB_DIFF",
             "nets": [
-              "USB0_DN",
-              "USB0_DP"
+              "USB0_DP",
+              "USB0_DN"
             ],
+            "width": 8,
             "priority": 95
           },
           {
@@ -26,21 +27,22 @@
             "nets": [
               "XTAL_N",
               "XTAL_P",
-              "SD_CLK",
               "SPICLK",
-              "DVP_PCLK",
-              "DVP_XCLK"
+              "SD_CLK",
+              "DVP_XCLK",
+              "DVP_PCLK"
             ],
-            "priority": 90
+            "width": 6,
+            "priority": 85
           },
           {
-            "name": "POWER_HIGH",
+            "name": "POWER_20MIL",
             "nets": [
               "VBUS",
               "ESP_3V3"
             ],
             "width": 20,
-            "priority": 95
+            "priority": 90
           }
         ],
         "skipNets": [
@@ -52,7 +54,8 @@
               "USB0"
             ],
             "layers": [
-              1
+              1,
+              2
             ]
           }
         ]

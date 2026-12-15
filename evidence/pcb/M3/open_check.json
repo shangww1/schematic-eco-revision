@@ -1,0 +1,36 @@
+{
+  "schema": "pcb-m3-open-check/1",
+  "generatedAt": "2026-12-15T21:58:00+0800",
+  "project": "ina199_demo.eprj3",
+  "openOk": true,
+  "session": {
+    "headless": true,
+    "sessionId": "db599d8e-7ad2-4844-9d7f-5443d036bc2d",
+    "renderId": 2
+  },
+  "durationMs": 725,
+  "invokeOk": true,
+  "open": {
+    "pcbCount": 1,
+    "pcbName": "PCB1",
+    "tabId": "e8ccff02a60cacfe@d8086644e9f6474b910b05c702568a7878d1b199fea2bf0bff62ffabf506fe19",
+    "ready": true,
+    "activated": true
+  },
+  "online": {
+    "lines": 0,
+    "vias": 0,
+    "pads": 55,
+    "strings": 0,
+    "nets": 14,
+    "copperLayers": 2,
+    "layers_total": 260,
+    "signal_layers": [
+      1,
+      2
+    ]
+  },
+  "errors": [],
+  "note": null,
+  "closed": true
+}

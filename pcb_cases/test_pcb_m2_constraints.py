@@ -141,6 +141,9 @@ def test_evidence_constraints_and_bad(board):
     assert [l["id"] for l in sdoc["layers"]] == [1, 2, 15, 16]
     assert "USB0_DP" in sdoc["nets"] and "GND" in sdoc["nets"]
     assert "U2" in sdoc["refs"]
+    # 位号全集含 0 焊盘元件 LCD1：counts.refs 必须等于 counts.components
+    assert "LCD1" in sdoc["refs"]
+    assert sdoc["counts"]["refs"] == sdoc["counts"]["components"] == 244
     assert sdoc["counts"]["pads"] == 792
     assert sdoc["min_trace_width_mil"] == 3.54
     assert sdoc["pcbSha256"].startswith("15e6c230")
@@ -154,3 +157,16 @@ def test_evidence_constraints_and_bad(board):
     assert ldoc["attempts"][0]["raw"]
     assert "Authorization" not in ldoc_text
     assert "Bearer " not in ldoc_text
+
+
+def test_failed_llm_run_removes_stale_constraints(tmp_path, board, monkeypatch):
+    """LLM 失败重跑不得留下上一次成功的 constraints.json（审核 P1-2）。"""
+    stale = tmp_path / "constraints.json"
+    stale.write_text('{"schema": "stale"}', encoding="utf-8")
+    monkeypatch.setenv("LLM_ENABLED", "0")
+    res = pc.write_evidence(PCB, "失败用例", evidence_dir=tmp_path, use_llm=True)
+    assert res["generation"]["accepted"] is False
+    assert not stale.exists(), "失败分支必须清理旧 constraints.json"
+    assert (tmp_path / "bad_constraints.json").is_file()
+    assert (tmp_path / "llm_call.json").is_file()
+    assert res["constraints_file"] is None

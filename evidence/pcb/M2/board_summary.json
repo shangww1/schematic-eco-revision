@@ -1,6 +1,6 @@
 {
   "schema": "pcb-board-summary/1",
-  "generatedAt": "2026-12-15T21:23:05+0800",
+  "generatedAt": "2026-12-15T21:45:15+0800",
   "board_id": "pcb2",
   "pcb": "PCB2.epcb2",
   "pcbSha256": "15e6c230a1b6f3ef4249d54799d4bf3a39792510a8574abd49cffd5487e0f65a",
@@ -336,6 +336,7 @@
     "L4",
     "L5",
     "L6",
+    "LCD1",
     "LDO1",
     "LED1",
     "LED2",
@@ -456,7 +457,7 @@
     "vias": 436,
     "strings": 21,
     "nets": 176,
-    "refs": 243
+    "refs": 244
   },
   "min_trace_width_mil": 3.54
 }
