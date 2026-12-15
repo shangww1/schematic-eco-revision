@@ -15,12 +15,13 @@
 
 - **来源**：`easyeda/eext-jlc-order-dfm-checker`（嘉立创 EDA 官方开源 DFM 扩展）
   <https://github.com/easyeda/eext-jlc-order-dfm-checker>
-  - 版本 `1.0.5`，commit `a384a0f42dcd9a2305ca348106b9cf03fba3ae67`，文件 `src/dfm/standards.ts`
+  - 版本 `1.0.5`，commit `a384a0f42dcd9a2305ca348106b9cf03fba3ae67`，文件 `src/dfm/standards.ts`、`src/dfm/types.ts`（`SHARED_DFM_STANDARDS`）、`src/dfm/geometry.ts` 与 `src/index.ts` 几何 helper
 - **许可**：Apache-2.0（保留出处与许可声明，未改数值）
 - **用途**：`scripts/lib/dfm_check.js` 的工艺阈值与判定分段（板材 / 层数 / 尺寸 / 铜厚 / 线宽线距 / 过孔 / 槽孔 / SMT 等）直接取自该表；
-  `resolveMinTrace` / `resolveOuterCopper` / `resolveViaSpec` / `resolveSlotWithCopper` 为原 TS 函数的等价 JS 实现。
+  `resolveMinTrace` / `resolveOuterCopper` / `resolveViaSpec` / `resolveSlotWithCopper` / `normalizeEiaPackage` / `isPackageSmaller` 为原 TS 函数的等价 JS 实现；
+  2026-12-15 补丁（M1 补丁）移植的 `pointToLineSegmentDistance` / `segmentToSegmentDistance` / `segmentToBoxDistance` / `padRectToSegClearanceMil` / `padOvalToSegClearanceMil` 等几何 helper 取自同仓库 `src/dfm/geometry.ts` 与 `src/index.ts`。
 - **边界**：只移植了**阈值表**与**判定语义**；检查取数改为离线解析 `.epcb2`（原扩展是在线调 `eda.pcb_*`）。
-  M1 已移植 18/25 项，其余 7 项在 `evidence/pcb/M1/dfm_before.json` 中显式 `skip` + 原因。
+  25/25 项已移植（M1 初版 18 项 + 2026-12-15 补丁 7 项），`evidence/pcb/M1/dfm_before.json` 无 skip。
 
 ## 不属于第三方代码的部分
 

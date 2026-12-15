@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""M1 DFM 单测（离线）：25 项结构（18 PCB + 7 SMT）、阈值来源、skip 原因、before 证据。"""
+"""M1 DFM 单测（离线）：25 项结构（18 PCB + 7 SMT）、阈值来源、0 skip、before 证据。"""
 import json
 import shutil
 import subprocess
@@ -83,18 +83,17 @@ def test_dfm_25_items_shape_and_skips(tmp_path):
     assert [i["number"] for i in pcb] == list(range(1, 19))
     assert [i["number"] for i in smt] == list(range(1, 8))
 
+    # 2026-12-15 M1 补丁：7 项已移植 → 0 skip
     skipped = {(i["group"], i["number"]) for i in items if i["result"] == "skip"}
-    assert skipped == {("pcb", 13), ("pcb", 14), ("pcb", 17), ("pcb", 18),
-                       ("smt", 5), ("smt", 6), ("smt", 7)}
+    assert skipped == set()
     for i in items:
-        if i["result"] == "skip":
-            assert i.get("reason"), "skip 项必须写原因: %s" % i
-        else:
-            assert i["result"] in ("success", "warning", "error")
-            assert i.get("actualValue") is not None and i.get("standardValue") is not None
+        assert i["result"] in ("success", "warning", "error")
+        assert i.get("actualValue") is not None and i.get("standardValue") is not None
 
     s = d["summary"]
-    assert (s["total"], s["success"], s["warning"], s["error"], s["skip"]) == (25, 18, 0, 0, 7)
+    assert s["total"] == 25 and s["skip"] == 0
+    assert s["success"] + s["warning"] + s["error"] == 25
+    assert (s["success"], s["warning"], s["error"]) == (21, 0, 4)
 
 
 def test_dfm_key_values_match_board(tmp_path):
@@ -111,8 +110,25 @@ def test_dfm_key_values_match_board(tmp_path):
     assert by[("pcb", 10)]["actualValue"].startswith("4个")
     assert by[("pcb", 12)]["standardValue"].endswith("(多层板)")
     assert by[("pcb", 15)]["result"] == "success"
-    assert by[("smt", 1)]["actualValue"].startswith("TOP")
     assert by[("smt", 2)]["actualValue"] == "4层"
+    # 2026-12-15 补丁：7 项已移植后的关键值（离线实测）
+    assert by[("pcb", 13)]["result"] == "success"
+    assert by[("pcb", 13)]["actualValue"].startswith("线对线")
+    assert by[("pcb", 14)]["result"] == "success"
+    assert by[("pcb", 14)]["actualValue"].startswith("最小")
+    assert by[("pcb", 17)]["result"] == "success"
+    assert by[("pcb", 17)]["actualValue"] == "无BGA焊盘"
+    assert by[("pcb", 18)]["result"] == "error"
+    assert by[("pcb", 18)]["violations_count"] == 4
+    # 焊盘层随元件所在面镜像后，本板为双面贴装 → economy 仅支持单面
+    assert by[("smt", 1)]["actualValue"].startswith("TOP + BOT（双面）")
+    assert by[("smt", 1)]["result"] == "error"
+    assert by[("smt", 5)]["result"] == "error"
+    assert by[("smt", 5)]["actualValue"] == "0201"
+    assert by[("smt", 6)]["result"] == "error"
+    assert by[("smt", 6)]["actualValue"] == "最小0.350mm"
+    assert by[("smt", 7)]["result"] == "success"
+    assert by[("smt", 7)]["actualValue"] == "无BGA器件"
 
 
 def test_dfm_before_evidence_present():
@@ -123,4 +139,5 @@ def test_dfm_before_evidence_present():
     assert d["config"] == {"material": "FR4", "thickness_mm": 1.6, "smtStandard": "economy"}
     assert d["tier"] == "offline-parse"
     assert len(d["items"]) == 25
+    assert d["summary"]["skip"] == 0
     assert d["pcbSha256"].startswith("15e6c230")

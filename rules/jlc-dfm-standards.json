@@ -6,8 +6,8 @@
     "version": "1.0.5",
     "commit": "a384a0f42dcd9a2305ca348106b9cf03fba3ae67",
     "license": "Apache-2.0",
-    "portedAt": "2026-12-15",
-    "sourceFile": "src/dfm/standards.ts",
+    "portedAt": "2026-12-15（补 sharedDfmStandards）",
+    "sourceFile": "src/dfm/standards.ts + src/dfm/types.ts（SHARED_DFM_STANDARDS）",
     "note": "阈值表逐字段移植（Apache-2.0，保留出处）；resolve* 函数在 scripts/lib/dfm_check.js 中实现，语义与原函数一致"
   },
   "materials": {
@@ -455,5 +455,13 @@
     "高频板",
     "铝基板",
     "铜基板"
-  ]
+  ],
+  "sharedDfmStandards": {
+    "minStringHeight": 0.8,
+    "minStringWidth": 0.15,
+    "minStringToCopperSpacing": 0.15,
+    "minPluginPadRingWithCopper": 0.15,
+    "minPluginPadRingWithoutCopper": 0.2,
+    "minBgaPadDiameter": 0.25
+  }
 }

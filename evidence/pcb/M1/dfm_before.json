@@ -1,6 +1,6 @@
 {
   "schema": "pcb-dfm/1",
-  "generatedAt": "2026-12-15T13:02:06.098Z",
+  "generatedAt": "2026-12-15T13:27:56.456Z",
   "pcb": "PCB2.epcb2",
   "config": {
     "material": "FR4",
@@ -9,10 +9,10 @@
   },
   "summary": {
     "total": 25,
-    "success": 18,
+    "success": 21,
     "warning": 0,
-    "error": 0,
-    "skip": 7
+    "error": 4,
+    "skip": 0
   },
   "items": [
     {
@@ -139,15 +139,21 @@
       "number": 13,
       "group": "pcb",
       "item": "最小线距",
-      "result": "skip",
-      "reason": "M1 未移植：扩展实现为 O(N²) 线段精确间距 (~330 行)；离线等价需自写，留待后续"
+      "actualValue": "线对线0.102mm",
+      "standardValue": "最小0.09mm (多层板)",
+      "result": "success",
+      "violations_count": 0,
+      "violations": []
     },
     {
       "number": 14,
       "group": "pcb",
       "item": "焊盘/过孔到线间距",
-      "result": "skip",
-      "reason": "M1 未移植：扩展用矩形精确间距 + getConnectedPrimitives 连通推断 (~300 行)；离线等价需自写，留待后续"
+      "actualValue": "最小0.152mm",
+      "standardValue": "最小0.1mm",
+      "result": "success",
+      "violations_count": 0,
+      "violations": []
     },
     {
       "number": 15,
@@ -173,23 +179,58 @@
       "number": 17,
       "group": "pcb",
       "item": "BGA焊盘",
-      "result": "skip",
-      "reason": "M1 未移植：需 BGA 元件识别 + BGA 焊盘到线间距，留待后续"
+      "actualValue": "无BGA焊盘",
+      "standardValue": "直径≥0.2 / 到线≥0.09mm(多层板,仅限沉金工艺)",
+      "result": "success",
+      "violations_count": 0,
+      "violations": []
     },
     {
       "number": 18,
       "group": "pcb",
       "item": "丝印字符",
-      "result": "skip",
-      "reason": "M1 未移植：需 ATTR 位号文本几何 + 丝印阈值，留待后续"
+      "actualValue": "检查265个字符,最小高度1.000/粗细0.150mm",
+      "standardValue": "高度≥0.8mm, 粗细≥0.15mm",
+      "result": "error",
+      "violations_count": 4,
+      "violations": [
+        {
+          "x": 30,
+          "y": 1175,
+          "id": "",
+          "reason": "字符 高度1.300/粗细0.150mm 小于 高度0.8/粗细0.15mm",
+          "type": "string"
+        },
+        {
+          "x": 285,
+          "y": 1175,
+          "id": "",
+          "reason": "字符 高度1.300/粗细0.150mm 小于 高度0.8/粗细0.15mm",
+          "type": "string"
+        },
+        {
+          "x": 35,
+          "y": 915,
+          "id": "",
+          "reason": "字符 高度1.300/粗细0.150mm 小于 高度0.8/粗细0.15mm",
+          "type": "string"
+        },
+        {
+          "x": 285,
+          "y": 920,
+          "id": "",
+          "reason": "字符 高度1.300/粗细0.150mm 小于 高度0.8/粗细0.15mm",
+          "type": "string"
+        }
+      ]
     },
     {
       "number": 1,
       "group": "smt",
       "item": "焊接面",
-      "actualValue": "TOP（单面）",
+      "actualValue": "TOP + BOT（双面）（超出标准：当前标准仅支持单面焊接）",
       "standardValue": "仅支持单面",
-      "result": "success",
+      "result": "error",
       "violations_count": 0,
       "violations": []
     },
@@ -227,22 +268,124 @@
       "number": 5,
       "group": "smt",
       "item": "最小封装",
-      "result": "skip",
-      "reason": "M1 未移植：需元件 footprint 名 → EIA 封装归一，留待后续"
+      "actualValue": "0201",
+      "standardValue": "最小0402",
+      "result": "error",
+      "violations_count": 10,
+      "violations": [
+        {
+          "x": 672,
+          "y": 1118,
+          "id": "C4",
+          "reason": "位号C4 封装 C0201(0201) 小于最小 0402",
+          "type": "component"
+        },
+        {
+          "x": 645,
+          "y": 1150,
+          "id": "C1",
+          "reason": "位号C1 封装 C0201(0201) 小于最小 0402",
+          "type": "component"
+        },
+        {
+          "x": 735,
+          "y": 1045,
+          "id": "C5",
+          "reason": "位号C5 封装 C0201(0201) 小于最小 0402",
+          "type": "component"
+        },
+        {
+          "x": 597,
+          "y": 1161,
+          "id": "L2",
+          "reason": "位号L2 封装 L0201-RD(0201) 小于最小 0402",
+          "type": "component"
+        },
+        {
+          "x": 715,
+          "y": 1090,
+          "id": "L3",
+          "reason": "位号L3 封装 L0201-RD(0201) 小于最小 0402",
+          "type": "component"
+        },
+        {
+          "x": 421.2598,
+          "y": 1159.4488,
+          "id": "C2",
+          "reason": "位号C2 封装 C0201(0201) 小于最小 0402",
+          "type": "component"
+        },
+        {
+          "x": 525,
+          "y": 1161,
+          "id": "C3",
+          "reason": "位号C3 封装 C0201(0201) 小于最小 0402",
+          "type": "component"
+        },
+        {
+          "x": 477,
+          "y": 1150,
+          "id": "L1",
+          "reason": "位号L1 封装 L0201-RD(0201) 小于最小 0402",
+          "type": "component"
+        },
+        {
+          "x": 1025,
+          "y": 1060,
+          "id": "C21",
+          "reason": "位号C21 封装 C0201(0201) 小于最小 0402",
+          "type": "component"
+        },
+        {
+          "x": 875,
+          "y": 1210,
+          "id": "C20",
+          "reason": "位号C20 封装 C0201(0201) 小于最小 0402",
+          "type": "component"
+        }
+      ]
     },
     {
       "number": 6,
       "group": "smt",
       "item": "最小IC引脚间距",
-      "result": "skip",
-      "reason": "M1 未移植：需多引脚元件焊盘坐标聚合，留待后续"
+      "actualValue": "最小0.350mm",
+      "standardValue": "最小0.4mm",
+      "result": "error",
+      "violations_count": 3,
+      "violations": [
+        {
+          "x": 181.1024,
+          "y": 1074.8031,
+          "id": "J2",
+          "reason": "位号J2 IC引脚间距 0.400mm 小于 0.4mm",
+          "type": "component"
+        },
+        {
+          "x": 1400,
+          "y": 960,
+          "id": "U4",
+          "reason": "位号U4 IC引脚间距 0.350mm 小于 0.4mm",
+          "type": "component"
+        },
+        {
+          "x": 748.0315,
+          "y": 787.4016,
+          "id": "U2",
+          "reason": "位号U2 IC引脚间距 0.350mm 小于 0.4mm",
+          "type": "component"
+        }
+      ]
     },
     {
       "number": 7,
       "group": "smt",
       "item": "BGA球径间距",
-      "result": "skip",
-      "reason": "M1 未移植：需 BGA 识别 + 焊盘坐标聚合，留待后续"
+      "actualValue": "无BGA器件",
+      "standardValue": "最小0.5mm",
+      "result": "success",
+      "violations_count": 0,
+      "violations": []
     }
   ],
   "pcbSha256": "15e6c230a1b6f3ef4249d54799d4bf3a39792510a8574abd49cffd5487e0f65a",

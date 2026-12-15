@@ -64,7 +64,9 @@
 
 ## 3. DFM 25 项（`evidence/pcb/M1/dfm_before.json`，FR4 / 1.6mm / economy）
 
-汇总：**25 项 = success 18 / warning 0 / error 0 / skip 7**。tier=offline-parse。
+汇总（2026-12-15 初版）：**25 项 = success 18 / warning 0 / error 0 / skip 7**。tier=offline-parse。
+
+> ⚠️ **2026-12-15 补丁**：M2 轮已移植剩余 7 项（P13/P14/P17/P18/S5/S6/S7）并修正焊盘层随元件所在面镜像，`dfm_before.json` 已重跑为 **success 21 / error 4 / skip 0**（见 §3.4 与 `evidence/pcb/M2_FINDINGS.md`）。下面 §3.1–§3.2 保留 M1 当轮快照口径。
 
 ### 3.1 已移植（18 项）
 
@@ -101,7 +103,8 @@
 | S6 | 最小IC引脚间距 | M1 未移植：需多引脚元件焊盘坐标聚合 |
 | S7 | BGA球径间距 | M1 未移植：需 BGA 识别 + 焊盘坐标聚合 |
 
-> 不虚标：上述 7 项在 `dfm_before.json` 里是 `result: "skip"` + `reason`，**不显示为「通过」**。
+> 不虚标：上述 7 项在 M1 初版 `dfm_before.json` 里是 `result: "skip"` + `reason`，**不显示为「通过」**。
+> ✅ 2026-12-15 补丁后 7 项均已移植，当前 `dfm_before.json` 无 skip；见 §3.4。
 
 ### 3.3 阈值出处
 
@@ -153,3 +156,24 @@ python -c "import sys; sys.path.insert(0,'src'); import pcb_reviewer as p; p.wri
 pytest pcb_cases/ -q      # 17 passed / 6 skipped
 pytest cases/ -q          # 102 passed / 25 skipped
 ```
+
+### 3.4 2026-12-15 补丁（7 项移植 + 焊盘层镜像修正，当前 `dfm_before.json` 口径）
+
+补丁原因：M2 轮同时补齐 `rules/jlc-dfm-standards.json` 的 `sharedDfmStandards` 与 `scripts/lib/dfm_check.js` 的 7 项离线实现；
+并从 FOOTPRINT 文档 `META.name` 取封装名、按元件所在面镜像焊盘层（此前焊盘全按 footprint 顶层记，导致双面贴装被记成单面）。
+
+| # | 项 | 结果 | actual | 标准 | 违规数 |
+|---|---|---|---|---|---|
+| P13 | 最小线距 | success | 线对线 0.102mm | 最小 0.09mm（多层板） | 0 |
+| P14 | 焊盘/过孔到线间距 | success | 最小 0.152mm | 最小 0.1mm | 0 |
+| P17 | BGA 焊盘 | success | 无 BGA 焊盘 | 直径≥0.2 / 到线≥0.09mm（多层板，仅限沉金） | 0 |
+| P18 | 丝印字符 | **error** | 265 个字符，最小高度 1.000/粗细 0.150mm | 高度≥0.8mm，粗细≥0.15mm | 4 |
+| S1 | 焊接面 | **error** | TOP + BOT（双面）（经济型仅支持单面） | 仅支持单面 | 0 |
+| S5 | 最小封装 | **error** | 0201 | 最小 0402 | 10 |
+| S6 | 最小IC引脚间距 | **error** | 最小 0.350mm | 最小 0.4mm | 3 |
+| S7 | BGA球径间距 | success | 无 BGA 器件 | 最小 0.5mm | 0 |
+
+- 补丁后汇总：`total 25 / success 21 / warning 0 / error 4 / skip 0`；全量离线耗时 ~0.8s。
+- P18 的 4 条违规为边界浮点：描边 5.9055 mil → 0.1499997mm < 0.15mm（官方扩展同为严格 `<` 比较，未加容差以保持等价）；
+- S6 的 J2 0.400mm 同样为浮点边界（显示 0.400 但略小于 0.4）；U4/U2 为 0.350mm 实超阈；
+- S1 变 error 是焊盘层镜像修正后的真实结果（本板双面贴装，economy 仅支持单面；标准型 standard 才支持双面）。

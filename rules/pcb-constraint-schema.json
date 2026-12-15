@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PCB 布线约束 /1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "board_id"],
+  "properties": {
+    "schema": { "const": "pcb-constraint/1" },
+    "board_id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$" },
+    "intent": { "type": "string", "maxLength": 200 },
+    "net_classes": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "nets"],
+        "properties": {
+          "name": { "type": "string", "maxLength": 32 },
+          "nets": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 256,
+            "items": { "type": "string" }
+          },
+          "width_mil": { "type": "number", "minimum": 3, "maximum": 200 },
+          "priority": { "type": "integer", "minimum": 0, "maximum": 100 }
+        }
+      }
+    },
+    "skip_nets": {
+      "type": "array",
+      "maxItems": 256,
+      "items": { "type": "string" }
+    },
+    "layer_dirs": {
+      "type": "array",
+      "maxItems": 32,
+      "description": "按层 id 指定走线方向；未列出的层保持引擎默认",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["layer_id", "dir"],
+        "properties": {
+          "layer_id": { "type": "integer", "minimum": 1, "maximum": 64 },
+          "dir": { "enum": ["V", "H", "ANY"] }
+        }
+      }
+    },
+    "diff_pairs": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "layers": {
+            "type": "array",
+            "items": { "type": "integer" }
+          }
+        }
+      }
+    },
+    "keepouts": {
+      "type": "array",
+      "maxItems": 32,
+      "description": "只给锚点位号与半径，坐标由代码取锚点几何生成 Region",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["anchor_ref", "rule_type"],
+        "properties": {
+          "anchor_ref": { "type": "string", "description": "器件位号，代码据此取几何" },
+          "radius_mil": { "type": "number", "minimum": 10, "maximum": 2000 },
+          "rule_type": { "enum": ["no_route", "no_place", "no_route_no_place"] }
+        }
+      }
+    },
+    "existing_copper": { "enum": ["keep", "remove"] },
+    "optimization": { "enum": ["ultra_fast", "completion"] }
+  }
+}
