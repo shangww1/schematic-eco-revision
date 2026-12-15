@@ -1,0 +1,430 @@
+{
+  "schema": "pcb-review/1",
+  "pcb": "PCB2.epcb2",
+  "generatedAt": "2026-12-15T13:02:05.290Z",
+  "rules": {
+    "R1": {
+      "id": "R1",
+      "name": "环路面积",
+      "status": "fail",
+      "violations_count": 1,
+      "violations": [
+        {
+          "net": "SD_CLK",
+          "area_mil2": 199424.3,
+          "threshold_mil2": 50000
+        }
+      ],
+      "threshold_mil2": 50000,
+      "high_dit": [
+        "USB0_DP",
+        "USB0_DN",
+        "SD_CLK",
+        "XTAL_P",
+        "XTAL_N",
+        "DVP_PCLK",
+        "DVP_XCLK",
+        "SPICLK"
+      ],
+      "per_net": [
+        {
+          "net": "USB0_DP",
+          "present": true,
+          "segs": 9,
+          "length_mil": 352.5,
+          "hull_area_mil2": 6981.8,
+          "pass": true
+        },
+        {
+          "net": "USB0_DN",
+          "present": true,
+          "segs": 7,
+          "length_mil": 312,
+          "hull_area_mil2": 6258.2,
+          "pass": true
+        },
+        {
+          "net": "SD_CLK",
+          "present": true,
+          "segs": 23,
+          "length_mil": 1483.4,
+          "hull_area_mil2": 199424.3,
+          "pass": false
+        },
+        {
+          "net": "XTAL_P",
+          "present": true,
+          "segs": 2,
+          "length_mil": 74.8,
+          "hull_area_mil2": 228.8,
+          "pass": true
+        },
+        {
+          "net": "XTAL_N",
+          "present": true,
+          "segs": 4,
+          "length_mil": 364,
+          "hull_area_mil2": 14592.3,
+          "pass": true
+        },
+        {
+          "net": "DVP_PCLK",
+          "present": true,
+          "segs": 8,
+          "length_mil": 545,
+          "hull_area_mil2": 18001.2,
+          "pass": true
+        },
+        {
+          "net": "DVP_XCLK",
+          "present": true,
+          "segs": 6,
+          "length_mil": 503.6,
+          "hull_area_mil2": 19859.4,
+          "pass": true
+        },
+        {
+          "net": "SPICLK",
+          "present": true,
+          "segs": 8,
+          "length_mil": 400.2,
+          "hull_area_mil2": 21637.2,
+          "pass": true
+        }
+      ],
+      "measurement": "走线端点凸包 shoelace 面积（mil²）"
+    },
+    "R2": {
+      "id": "R2",
+      "name": "回流连续性",
+      "status": "pass",
+      "violations_count": 0,
+      "violations": [],
+      "radius_mil": 30,
+      "vias_total": 436,
+      "vias_covered": 436,
+      "ground_polygons": 220
+    },
+    "R3": {
+      "id": "R3",
+      "name": "去耦距离",
+      "status": "fail",
+      "violations_count": 11,
+      "violations": [
+        {
+          "cap": "C13",
+          "target": "U2",
+          "net": "ESP_3V3",
+          "distance_mil": 202.7,
+          "max_distance_mil": 200
+        },
+        {
+          "cap": "C82",
+          "target": "U3",
+          "net": "ESP_3V3",
+          "distance_mil": 204.4,
+          "max_distance_mil": 200
+        },
+        {
+          "cap": "C12",
+          "target": "U2",
+          "net": "ESP_3V3",
+          "distance_mil": 235.9,
+          "max_distance_mil": 200
+        },
+        {
+          "cap": "C55",
+          "target": "U5",
+          "net": "AUD_3V3",
+          "distance_mil": 242,
+          "max_distance_mil": 200
+        },
+        {
+          "cap": "C77",
+          "target": "U9",
+          "net": "VCC",
+          "distance_mil": 247.3,
+          "max_distance_mil": 200
+        },
+        {
+          "cap": "C76",
+          "target": "U9",
+          "net": "VCC",
+          "distance_mil": 260.2,
+          "max_distance_mil": 200
+        },
+        {
+          "cap": "C11",
+          "target": "U2",
+          "net": "ESP_3V3",
+          "distance_mil": 272.5,
+          "max_distance_mil": 200
+        },
+        {
+          "cap": "C56",
+          "target": "U5",
+          "net": "AUD_3V3",
+          "distance_mil": 287,
+          "max_distance_mil": 200
+        },
+        {
+          "cap": "C57",
+          "target": "U4",
+          "net": "AUD_3V3",
+          "distance_mil": 319.9,
+          "max_distance_mil": 200
+        },
+        {
+          "cap": "C79",
+          "target": "U4",
+          "net": "AUD_3V3",
+          "distance_mil": 379.2,
+          "max_distance_mil": 200
+        },
+        {
+          "cap": "C78",
+          "target": "U4",
+          "net": "AUD_3V3",
+          "distance_mil": 434,
+          "max_distance_mil": 200
+        }
+      ],
+      "max_distance_mil": 200,
+      "pairs_declared": 52,
+      "pairs_checked": 52
+    },
+    "R4": {
+      "id": "R4",
+      "name": "开尔文接法",
+      "status": "skip",
+      "reason": "无 shunt/sense/current 声明组（三方齐备才判）",
+      "violations": []
+    },
+    "R5": {
+      "id": "R5",
+      "name": "线宽/间距",
+      "status": "fail",
+      "violations_count": 2748,
+      "violations": [
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            715,
+            589
+          ],
+          "msg": "track (VDD_SPI) is 0.0 mil from track ($1N95) at [715,589] — min 3.54"
+        },
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            715,
+            589
+          ],
+          "msg": "track (VDD_SPI) is 0.0 mil from track ($1N90) at [715,589] — min 3.54"
+        },
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            715,
+            589
+          ],
+          "msg": "track (VDD_SPI) is 0.0 mil from track ($1N90) at [715,589] — min 3.54"
+        },
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            715,
+            589
+          ],
+          "msg": "track (VDD_SPI) is 0.0 mil from track ($1N94) at [715,589] — min 3.54"
+        },
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            715,
+            589
+          ],
+          "msg": "track (VDD_SPI) is 2.8 mil from pad U2.38 ($1N94) at [715,589] — min 3.54"
+        },
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            715,
+            589
+          ],
+          "msg": "track (VDD_SPI) is 0.0 mil from pad U2.40 ($1N90) at [715,589] — min 3.54"
+        },
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            708,
+            576
+          ],
+          "msg": "track (VDD_SPI) is 3.0 mil from track ($1N95) at [708,576] — min 3.54"
+        },
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            708,
+            576
+          ],
+          "msg": "track (VDD_SPI) is 0.0 mil from track ($1N94) at [708,576] — min 3.54"
+        },
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            673,
+            605
+          ],
+          "msg": "track ($1N96) is 0.0 mil from track ($1N95) at [673,605] — min 3.54"
+        },
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            673,
+            605
+          ],
+          "msg": "track ($1N96) is 0.0 mil from track (SD_CMD) at [673,605] — min 3.54"
+        },
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            673,
+            605
+          ],
+          "msg": "track ($1N96) is 0.0 mil from track (SD_CMD) at [673,605] — min 3.54"
+        },
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            673,
+            605
+          ],
+          "msg": "track ($1N96) is 0.0 mil from track ($1N95) at [673,605] — min 3.54"
+        },
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            673,
+            605
+          ],
+          "msg": "track ($1N96) is 0.3 mil from track ($1N95) at [673,605] — min 3.54"
+        },
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            673,
+            605
+          ],
+          "msg": "track ($1N96) is 0.0 mil from track ($1N94) at [673,605] — min 3.54"
+        },
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            673,
+            605
+          ],
+          "msg": "track ($1N96) is 0.0 mil from track ($1N94) at [673,605] — min 3.54"
+        },
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            673,
+            605
+          ],
+          "msg": "track ($1N96) is 0.0 mil from pad C19.2 (ESP_3V3) at [673,605] — min 3.54"
+        },
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            673,
+            605
+          ],
+          "msg": "track ($1N96) is 0.0 mil from pad U2.37 ($1N95) at [673,605] — min 3.54"
+        },
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            673,
+            605
+          ],
+          "msg": "track ($1N96) is 1.7 mil from pad U2.38 ($1N94) at [673,605] — min 3.54"
+        },
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            691,
+            603
+          ],
+          "msg": "track ($1N95) is 0.0 mil from track ($1N94) at [691,603] — min 3.54"
+        },
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            691,
+            603
+          ],
+          "msg": "track ($1N95) is 0.0 mil from track ($1N94) at [691,603] — min 3.54"
+        }
+      ],
+      "counts": {
+        "D001": 2748,
+        "D002": 0
+      },
+      "thresholds": {
+        "clearance_mil": 3.54,
+        "min_track_mil": 3.54
+      },
+      "drc_all_codes": {
+        "D001": 2748,
+        "D003": 9,
+        "D004": 61,
+        "D007": 1,
+        "D010": 436,
+        "D011": 12
+      }
+    }
+  },
+  "summary": {
+    "pass": 1,
+    "fail": 3,
+    "skip": 1
+  },
+  "pcbSha256": "15e6c230a1b6f3ef4249d54799d4bf3a39792510a8574abd49cffd5487e0f65a",
+  "geometry": {
+    "pads": 792,
+    "tracks": 2263,
+    "vias": 436,
+    "strings": 21,
+    "outline": {
+      "x1": 0,
+      "y1": 0,
+      "x2": 2519.685,
+      "y2": 2519.6856
+    },
+    "copper_polygons": 315,
+    "unmatched_poured": 8,
+    "parse_errors": 0
+  },
+  "rulesPath": "rules/pcb-rules.json"
+}

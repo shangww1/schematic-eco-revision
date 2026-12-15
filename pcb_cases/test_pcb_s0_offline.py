@@ -54,10 +54,9 @@ def test_probe4_geometry_parse_offline(tmp_path):
     assert isinstance(geo.get("counts"), dict)
     assert isinstance(geo.get("poursKeys"), list)
 
-    # 落盘到 evidence（若字段缺失会抛 KeyError，让问题暴露）
-    EVID.mkdir(parents=True, exist_ok=True)
-    (EVID / "probe4_geometry_parse.json").write_text(
-        json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    # 不覆盖 evidence/pcb/S0/ 的快照：S0 证据是 2026-12-14 当时 drc.js 的状态
+    # （outline=null / 只认 BOARD_OUTLINE）；M1 修了 drc.js 之后重跑结果会变（outline 识别到了），
+    # 那是 M1 的改动证据（evidence/pcb/M1/geometry_before.json），不能把 S0 历史快照盖掉。
 
 
 def test_render_scripts_have_no_require():

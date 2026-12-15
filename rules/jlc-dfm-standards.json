@@ -1,0 +1,459 @@
+{
+  "schema": "jlc-dfm-standards/1",
+  "source": {
+    "project": "eext-jlc-order-dfm-checker (EasyEDA/JLC official open-source DFM extension)",
+    "url": "https://github.com/easyeda/eext-jlc-order-dfm-checker",
+    "version": "1.0.5",
+    "commit": "a384a0f42dcd9a2305ca348106b9cf03fba3ae67",
+    "license": "Apache-2.0",
+    "portedAt": "2026-12-15",
+    "sourceFile": "src/dfm/standards.ts",
+    "note": "阈值表逐字段移植（Apache-2.0，保留出处）；resolve* 函数在 scripts/lib/dfm_check.js 中实现，语义与原函数一致"
+  },
+  "materials": {
+    "FR4": {
+      "name": "FR4",
+      "layerCount": {
+        "min": 1,
+        "max": 64
+      },
+      "minSize": {
+        "width": 3,
+        "length": 3
+      },
+      "maxSize": {
+        "width": 656,
+        "length": 586
+      },
+      "maxSizeByLayers": [
+        {
+          "minLayers": 6,
+          "max": {
+            "width": 656,
+            "length": 586
+          }
+        },
+        {
+          "minLayers": 4,
+          "max": {
+            "width": 663,
+            "length": 593
+          }
+        },
+        {
+          "minLayers": 2,
+          "max": {
+            "width": 670,
+            "length": 600
+          }
+        },
+        {
+          "minLayers": 1,
+          "max": {
+            "width": 606,
+            "length": 510
+          }
+        }
+      ],
+      "thicknessRange": {
+        "min": 0.4,
+        "max": 4.8
+      },
+      "outerCopperThickness": [
+        1,
+        2,
+        2.5,
+        3.5,
+        4.5,
+        5,
+        6
+      ],
+      "outerCopperThicknessByLayers": [
+        {
+          "minLayers": 3,
+          "values": [
+            1,
+            2
+          ]
+        }
+      ],
+      "innerCopperThickness": [
+        0.5,
+        1,
+        2
+      ],
+      "viaTypes": [
+        "through"
+      ],
+      "viaSpecsByLayers": [
+        {
+          "minLayers": 3,
+          "spec": {
+            "throughHole": {
+              "min": 0.15,
+              "max": 6.3
+            },
+            "minPadOuter": 0.25
+          }
+        },
+        {
+          "minLayers": 2,
+          "spec": {
+            "throughHole": {
+              "min": 0.15,
+              "max": 6.3
+            },
+            "minPadOuter": 0.25
+          }
+        },
+        {
+          "minLayers": 1,
+          "spec": {
+            "throughHole": {
+              "min": 0.3,
+              "max": 6.3
+            },
+            "minPadOuter": 0.5
+          }
+        }
+      ],
+      "slotWithCopperByLayers": [
+        {
+          "minLayers": 3,
+          "width": 0.35,
+          "length": 0.7
+        },
+        {
+          "minLayers": 2,
+          "width": 0.5,
+          "length": 1
+        }
+      ],
+      "slotWithoutCopperMinWidth": 1,
+      "traceSpecsByCopper": [
+        {
+          "copperOz": 1,
+          "minWidth": 0.1,
+          "minSpacing": 0.1,
+          "multiLayerMinWidth": 0.09,
+          "multiLayerMinSpacing": 0.09
+        },
+        {
+          "copperOz": 2,
+          "minWidth": 0.16,
+          "minSpacing": 0.16,
+          "multiLayerMinWidth": 0.15,
+          "multiLayerMinSpacing": 0.15
+        },
+        {
+          "copperOz": 2.5,
+          "minWidth": 0.2,
+          "minSpacing": 0.2
+        },
+        {
+          "copperOz": 3.5,
+          "minWidth": 0.25,
+          "minSpacing": 0.25
+        },
+        {
+          "copperOz": 4.5,
+          "minWidth": 0.3,
+          "minSpacing": 0.3
+        },
+        {
+          "copperOz": 5,
+          "minWidth": 0.35,
+          "minSpacing": 0.35
+        },
+        {
+          "copperOz": 6,
+          "minWidth": 0.45,
+          "minSpacing": 0.45
+        }
+      ],
+      "minPadToLineSpacing": 0.1,
+      "minBgaPadToLineSpacing": 0.09
+    },
+    "HDI板": {
+      "name": "HDI板",
+      "layerCount": {
+        "min": 4,
+        "max": 32
+      },
+      "minSize": {
+        "width": 5,
+        "length": 5
+      },
+      "maxSize": {
+        "width": 576,
+        "length": 469
+      },
+      "thicknessRange": {
+        "min": 0.5,
+        "max": 2.4
+      },
+      "outerCopperThickness": [
+        1
+      ],
+      "innerCopperThickness": [
+        1
+      ],
+      "viaTypes": [
+        "through",
+        "blind"
+      ],
+      "viaSpec": {
+        "throughHole": {
+          "min": 0.15,
+          "max": 6.3
+        },
+        "blindHole": {
+          "min": 0.075,
+          "max": 0.15
+        },
+        "buriedHole": {
+          "min": 0.15,
+          "max": 0.55
+        },
+        "minPadOuter": 0.25
+      },
+      "slotWithoutCopperMinWidth": 1,
+      "minTraceWidth": 0.075,
+      "minTraceSpacing": 0.075,
+      "minPadToLineSpacing": 0.15,
+      "minBgaPadToLineSpacing": 0.15
+    },
+    "高频板": {
+      "name": "高频板",
+      "layerCount": {
+        "min": 2,
+        "max": 2
+      },
+      "minSize": {
+        "width": 3,
+        "length": 3
+      },
+      "maxSize": {
+        "width": 590,
+        "length": 438
+      },
+      "thicknessValues": [
+        0.51,
+        0.76,
+        1.52
+      ],
+      "thicknessRange": {
+        "min": 0.51,
+        "max": 1.52
+      },
+      "thicknessDescription": "罗杰斯板：0.51mm、0.76mm、1.52mm　　铁氟龙板：0.76mm、1.52mm",
+      "outerCopperThickness": [
+        1
+      ],
+      "viaTypes": [
+        "through"
+      ],
+      "viaSpec": {
+        "throughHole": {
+          "min": 0.15,
+          "max": 6.3
+        },
+        "minPadOuter": 0.25
+      },
+      "drillNote": "PTFE(铁氟龙)支持最小0.3mm钻孔",
+      "slotWithoutCopperMinWidth": 1,
+      "minTraceWidth": 0.1,
+      "minTraceSpacing": 0.1,
+      "minPadToLineSpacing": 0.15,
+      "minBgaPadToLineSpacing": 0.15
+    },
+    "铝基板": {
+      "name": "铝基板",
+      "layerCount": {
+        "min": 1,
+        "max": 1
+      },
+      "minSize": {
+        "width": 5,
+        "length": 5
+      },
+      "maxSize": {
+        "width": 602,
+        "length": 506
+      },
+      "thicknessValues": [
+        0.8,
+        1,
+        1.2,
+        1.6
+      ],
+      "thicknessRange": {
+        "min": 0.8,
+        "max": 1.6
+      },
+      "outerCopperThickness": [
+        1
+      ],
+      "viaTypes": [
+        "through"
+      ],
+      "viaSpec": {
+        "throughHole": {
+          "min": 0.65,
+          "max": 6.3
+        },
+        "minPadOuter": 1.05
+      },
+      "slotWithoutCopperMinWidth": 1,
+      "minTraceWidth": 0.1,
+      "minTraceSpacing": 0.1,
+      "minPadToLineSpacing": 0.15,
+      "minBgaPadToLineSpacing": 0.15
+    },
+    "铜基板": {
+      "name": "铜基板",
+      "layerCount": {
+        "min": 1,
+        "max": 2
+      },
+      "minSize": {
+        "width": 5,
+        "length": 5
+      },
+      "maxSize": {
+        "width": 480,
+        "length": 286
+      },
+      "thicknessValues": [
+        1,
+        1.2,
+        1.6
+      ],
+      "thicknessRange": {
+        "min": 1,
+        "max": 1.6
+      },
+      "outerCopperThickness": [
+        1
+      ],
+      "viaTypes": [
+        "through"
+      ],
+      "viaSpec": {
+        "throughHole": {
+          "min": 0.3,
+          "max": 6.3
+        },
+        "minPadOuter": 0.7
+      },
+      "viaSpecsByLayers": [
+        {
+          "minLayers": 2,
+          "spec": {
+            "throughHole": {
+              "min": 0.3,
+              "max": 6.3
+            },
+            "minPadOuter": 0.7
+          }
+        },
+        {
+          "minLayers": 1,
+          "spec": {
+            "throughHole": {
+              "min": 1,
+              "max": 6.3
+            },
+            "minPadOuter": 0.7
+          }
+        }
+      ],
+      "slotWithoutCopperMinWidth": 1,
+      "minTraceWidth": 0.1,
+      "minTraceSpacing": 0.1,
+      "minPadToLineSpacing": 0.15,
+      "minBgaPadToLineSpacing": 0.15
+    }
+  },
+  "smtStandards": {
+    "economy": {
+      "name": "经济型",
+      "solderingSides": [
+        "top",
+        "bottom"
+      ],
+      "layerCounts": [
+        2,
+        4,
+        6
+      ],
+      "thicknessRange": {
+        "min": 0.8,
+        "max": 1.6
+      },
+      "sizeRange": {
+        "minWidth": 10,
+        "maxWidth": 470,
+        "minLength": 10,
+        "maxLength": 570
+      },
+      "minPackage": "0402",
+      "icPinPitchMin": 0.4,
+      "bgaPitchMin": 0.5
+    },
+    "standard": {
+      "name": "标准型",
+      "solderingSides": [
+        "both"
+      ],
+      "layerCounts": [],
+      "thicknessRange": {
+        "min": 0.4,
+        "max": 6
+      },
+      "sizeRange": {
+        "minWidth": 70,
+        "maxWidth": 460,
+        "minLength": 70,
+        "maxLength": 510
+      },
+      "minPackage": "0201",
+      "icPinPitchMin": 0.35,
+      "bgaPitchMin": 0.3
+    }
+  },
+  "commonPackages": [
+    "01005",
+    "0201",
+    "0402",
+    "0603",
+    "0805",
+    "1206",
+    "SOT23",
+    "SOT323",
+    "SOT89",
+    "DFN",
+    "QFN",
+    "SOP",
+    "SSOP",
+    "TSSOP",
+    "QFP",
+    "BGA",
+    "LQFP"
+  ],
+  "eiaPackageSizes": [
+    "01005",
+    "0201",
+    "0402",
+    "0603",
+    "0805",
+    "1206"
+  ],
+  "supportedMaterials": [
+    "FR4",
+    "HDI板",
+    "高频板",
+    "铝基板",
+    "铜基板"
+  ]
+}

@@ -1,0 +1,391 @@
+{
+  "schema": "pcb-rules/1",
+  "board": {
+    "material": "FR4",
+    "thickness_mm": 1.6,
+    "copper_oz": 1,
+    "layers": 4,
+    "source": "LAYER/LAYER_PHYS 解析 + 配置（FR4 / 1.6mm / 1oz）"
+  },
+  "rules": {
+    "R1": {
+      "id": "R1",
+      "name": "环路面积",
+      "enabled": true,
+      "level": "warn",
+      "scope": "rules.high_dit 声明的网",
+      "high_dit": [
+        "USB0_DP",
+        "USB0_DN",
+        "SD_CLK",
+        "XTAL_P",
+        "XTAL_N",
+        "DVP_PCLK",
+        "DVP_XCLK",
+        "SPICLK"
+      ],
+      "ground_nets": [
+        "GND",
+        "AGND"
+      ],
+      "max_loop_area_mil2": 50000,
+      "source": "经验值；2026-12-15 在 PCB2.epcb2 上实测 high_dit 网凸包面积 229..199424 mil²，阈值取 50000 mil²（≈32 mm²）",
+      "tier": "calibrated"
+    },
+    "R2": {
+      "id": "R2",
+      "name": "回流连续性",
+      "enabled": true,
+      "level": "warn",
+      "ground_nets": [
+        "GND",
+        "AGND"
+      ],
+      "coverage_radius_mil": 30,
+      "source": "2026-12-15 在 PCB2.epcb2 上实测：436 个 via 到 GND/AGND 铜多边形距离均为 0（p50=max=0）；半径取 30 mil",
+      "tier": "calibrated"
+    },
+    "R3": {
+      "id": "R3",
+      "name": "去耦距离",
+      "enabled": true,
+      "level": "warn",
+      "max_distance_mil": 200,
+      "pairs": [
+        {
+          "cap": "C17",
+          "target": "U2",
+          "net": "ESP_3V3",
+          "measured_mil": 6.1
+        },
+        {
+          "cap": "C23",
+          "target": "U2",
+          "net": "VDD_LDO_1V8",
+          "measured_mil": 28.1
+        },
+        {
+          "cap": "C16",
+          "target": "U2",
+          "net": "ESP_3V3",
+          "measured_mil": 28.2
+        },
+        {
+          "cap": "C24",
+          "target": "U2",
+          "net": "VDD_LDO_1V8",
+          "measured_mil": 29.6
+        },
+        {
+          "cap": "C10",
+          "target": "U2",
+          "net": "ESP_3V3",
+          "measured_mil": 34.4
+        },
+        {
+          "cap": "C7",
+          "target": "U2",
+          "net": "ESP_3V3",
+          "measured_mil": 49.4
+        },
+        {
+          "cap": "C74",
+          "target": "U8",
+          "net": "IMU_3V3",
+          "measured_mil": 50.8
+        },
+        {
+          "cap": "C99",
+          "target": "U16",
+          "net": "LCD_3V3",
+          "measured_mil": 51.7
+        },
+        {
+          "cap": "C75",
+          "target": "U8",
+          "net": "IMU_3V3",
+          "measured_mil": 52
+        },
+        {
+          "cap": "C96",
+          "target": "U14",
+          "net": "VBUS",
+          "measured_mil": 55
+        },
+        {
+          "cap": "C101",
+          "target": "U17",
+          "net": "BAT",
+          "measured_mil": 57.2
+        },
+        {
+          "cap": "C26",
+          "target": "U3",
+          "net": "VBUS",
+          "measured_mil": 59.8
+        },
+        {
+          "cap": "C18",
+          "target": "U2",
+          "net": "VREF_TOUCH",
+          "measured_mil": 60
+        },
+        {
+          "cap": "C27",
+          "target": "U3",
+          "net": "ESP_3V3",
+          "measured_mil": 64.1
+        },
+        {
+          "cap": "C8",
+          "target": "U2",
+          "net": "ESP_3V3",
+          "measured_mil": 64.5
+        },
+        {
+          "cap": "C97",
+          "target": "U8",
+          "net": "IMU_3V3",
+          "measured_mil": 67.4
+        },
+        {
+          "cap": "C6",
+          "target": "U1",
+          "net": "VDD_SPI",
+          "measured_mil": 73
+        },
+        {
+          "cap": "C89",
+          "target": "U11",
+          "net": "BAT",
+          "measured_mil": 76.2
+        },
+        {
+          "cap": "C25",
+          "target": "U2",
+          "net": "VDD_LDO_1V8",
+          "measured_mil": 78.7
+        },
+        {
+          "cap": "C85",
+          "target": "U10",
+          "net": "CAM_2V8",
+          "measured_mil": 79.2
+        },
+        {
+          "cap": "C29",
+          "target": "U3",
+          "net": "VBUS",
+          "measured_mil": 79.3
+        },
+        {
+          "cap": "C9",
+          "target": "U2",
+          "net": "VREF_ADC",
+          "measured_mil": 83.6
+        },
+        {
+          "cap": "C19",
+          "target": "U2",
+          "net": "ESP_3V3",
+          "measured_mil": 83.6
+        },
+        {
+          "cap": "C100",
+          "target": "U16",
+          "net": "ESP_3V3",
+          "measured_mil": 84
+        },
+        {
+          "cap": "C84",
+          "target": "U10",
+          "net": "VCC",
+          "measured_mil": 90.8
+        },
+        {
+          "cap": "C80",
+          "target": "U9",
+          "net": "VCC",
+          "measured_mil": 99.3
+        },
+        {
+          "cap": "C22",
+          "target": "U2",
+          "net": "VDD_SPI",
+          "measured_mil": 112.9
+        },
+        {
+          "cap": "C86",
+          "target": "U10",
+          "net": "CAM_2V8",
+          "measured_mil": 115.4
+        },
+        {
+          "cap": "C83",
+          "target": "U10",
+          "net": "VCC",
+          "measured_mil": 124
+        },
+        {
+          "cap": "C95",
+          "target": "U14",
+          "net": "BAT",
+          "measured_mil": 124.7
+        },
+        {
+          "cap": "C91",
+          "target": "U12",
+          "net": "VBUS",
+          "measured_mil": 136.2
+        },
+        {
+          "cap": "C93",
+          "target": "U13",
+          "net": "ESP_3V3",
+          "measured_mil": 137.8
+        },
+        {
+          "cap": "C92",
+          "target": "U13",
+          "net": "PORT_3V3",
+          "measured_mil": 138.8
+        },
+        {
+          "cap": "C90",
+          "target": "U12",
+          "net": "PORT_5V",
+          "measured_mil": 140.4
+        },
+        {
+          "cap": "C38",
+          "target": "U4",
+          "net": "AUD_3V3",
+          "measured_mil": 144.2
+        },
+        {
+          "cap": "C98",
+          "target": "U15",
+          "net": "ESP_3V3",
+          "measured_mil": 144.6
+        },
+        {
+          "cap": "C40",
+          "target": "U4",
+          "net": "AUD_3V3",
+          "measured_mil": 166.9
+        },
+        {
+          "cap": "C35",
+          "target": "U4",
+          "net": "AUD_3V3",
+          "measured_mil": 167
+        },
+        {
+          "cap": "C61",
+          "target": "U16",
+          "net": "LCD_3V3",
+          "measured_mil": 168.7
+        },
+        {
+          "cap": "C62",
+          "target": "U16",
+          "net": "LCD_3V3",
+          "measured_mil": 179.4
+        },
+        {
+          "cap": "C63",
+          "target": "U10",
+          "net": "CAM_2V8",
+          "measured_mil": 185.2
+        },
+        {
+          "cap": "C13",
+          "target": "U2",
+          "net": "ESP_3V3",
+          "measured_mil": 202.7
+        },
+        {
+          "cap": "C82",
+          "target": "U3",
+          "net": "ESP_3V3",
+          "measured_mil": 204.4
+        },
+        {
+          "cap": "C12",
+          "target": "U2",
+          "net": "ESP_3V3",
+          "measured_mil": 235.9
+        },
+        {
+          "cap": "C55",
+          "target": "U5",
+          "net": "AUD_3V3",
+          "measured_mil": 242
+        },
+        {
+          "cap": "C77",
+          "target": "U9",
+          "net": "VCC",
+          "measured_mil": 247.3
+        },
+        {
+          "cap": "C76",
+          "target": "U9",
+          "net": "VCC",
+          "measured_mil": 260.2
+        },
+        {
+          "cap": "C11",
+          "target": "U2",
+          "net": "ESP_3V3",
+          "measured_mil": 272.5
+        },
+        {
+          "cap": "C56",
+          "target": "U5",
+          "net": "AUD_3V3",
+          "measured_mil": 287
+        },
+        {
+          "cap": "C57",
+          "target": "U4",
+          "net": "AUD_3V3",
+          "measured_mil": 319.9
+        },
+        {
+          "cap": "C79",
+          "target": "U4",
+          "net": "AUD_3V3",
+          "measured_mil": 379.2
+        },
+        {
+          "cap": "C78",
+          "target": "U4",
+          "net": "AUD_3V3",
+          "measured_mil": 434
+        }
+      ],
+      "source": "经验值 200 mil（计划原文）；配对由标定脚本生成：2 脚电容一端 GND/AGND、另一端电源网 → 同网络最近 IC 引脚；52 对（41 通过 / 11 超阈）",
+      "tier": "calibrated"
+    },
+    "R4": {
+      "id": "R4",
+      "name": "开尔文接法",
+      "enabled": true,
+      "level": "warn",
+      "groups": [],
+      "source": "拓扑判定，无阈值；需 shunt/sense/current 三方齐备才判——PCB2.epcb2 无此类组 → skip",
+      "tier": "needs-input"
+    },
+    "R5": {
+      "id": "R5",
+      "name": "线宽/间距",
+      "enabled": true,
+      "level": "error",
+      "clearance_mil": 3.54,
+      "min_track_mil": 3.54,
+      "source": "JLC DFM standards（rules/jlc-dfm-standards.json）：FR4 4 层 1oz → minWidth/minSpacing 0.09mm = 3.543 mil；经 drc.runDrc 过滤 D001/D002",
+      "tier": "standard"
+    }
+  }
+}

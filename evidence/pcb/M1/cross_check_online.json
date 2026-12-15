@@ -1,0 +1,7 @@
+{
+  "schema": "pcb-cross-check/1",
+  "status": "skipped",
+  "reason": "EDA 未连接（doctor connected=false）",
+  "checkedAt": "2026-12-15",
+  "note": "在线交叉由 scripts/pcb_review_invoke.js 在 RUN_REAL_CLI_PCB=1 且 EDA 在线时执行；本轮未执行，不影响 P1/P2/P10 离线结论"
+}

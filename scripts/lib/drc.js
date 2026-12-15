@@ -63,6 +63,113 @@ function docSplit(lines) {
   return docs;
 }
 
+/**
+ * 把 .epcb2 的 `path` 数组解析成多边形点列（离线几何；数组形态见 PCB2.epcb2 实测）。
+ *
+ * 支持三种记录形态：
+ *   - 标准子路径 `[x, y, "L", x, y, ..., "ARC", <angle>, x, y, ...]`（ARC 只取端点，弧线近似为弦）
+ *   - `["CIRCLE", cx, cy, r]`（圆填充 → 24 边近似）
+ *   - `["R", x, yTop, w, h]`（矩形）
+ * 返回多边形数组（每个子路径一个环）；解析失败返回空数组，不抛。
+ */
+function parsePathPolys(path) {
+  if (!Array.isArray(path) || !path.length) return [];
+  if (typeof path[0] === 'string') {
+    if (path[0] === 'CIRCLE') {
+      const cx = Number(path[1]); const cy = Number(path[2]); const r = Number(path[3]);
+      if (![cx, cy, r].every(Number.isFinite)) return [];
+      const pts = [];
+      const n = 24;
+      for (let i = 0; i < n; i += 1) {
+        const a = (Math.PI * 2 * i) / n;
+        pts.push({ x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) });
+      }
+      return [pts];
+    }
+    if (path[0] === 'R') {
+      const x = Number(path[1]); const yTop = Number(path[2]); const w = Number(path[3]); const h = Number(path[4]);
+      if (![x, yTop, w, h].every(Number.isFinite)) return [];
+      return [[{ x, y: yTop }, { x: x + w, y: yTop }, { x: x + w, y: yTop - h }, { x, y: yTop - h }]];
+    }
+    return [];
+  }
+  const rings = [];
+  for (const sub of path) {
+    if (Array.isArray(sub) && typeof sub[0] === 'string') {
+      rings.push(...parsePathPolys(sub));
+      continue;
+    }
+    if (!Array.isArray(sub)) continue;
+    const pts = [];
+    for (let i = 0; i < sub.length;) {
+      if (typeof sub[i] === 'string') {
+        if (sub[i] === 'ARC') {
+          // "ARC", <angle>, x, y → 取端点
+          const x = Number(sub[i + 2]); const y = Number(sub[i + 3]);
+          if (Number.isFinite(x) && Number.isFinite(y)) pts.push({ x, y });
+          i += 4;
+        } else {
+          i += 1; // "L" 等：命令本身不产生点
+        }
+      } else {
+        const x = Number(sub[i]); const y = Number(sub[i + 1]);
+        if (Number.isFinite(x) && Number.isFinite(y)) pts.push({ x, y });
+        i += 2;
+      }
+    }
+    if (pts.length >= 3) rings.push(pts);
+  }
+  return rings;
+}
+
+/**
+ * 铜多边形：FILL / POUR / POURED 的 `path` / `pourFill[].path` → 多边形。
+ *
+ * 为什么必须自写（S0 探针 4）：`pcbGeometry().pours` 只有 `{net, layer}`，没有坐标；
+ * R2 回流连续性需要点是否落在铜皮内 / 到铜皮边界的距离，因此单独导出。
+ * POURED 本身没有 netName / layerId，要通过 id `["POURED","<pourId>"]` 关联 POUR；
+ * 关联不上的（实测 23 中 8 个孤立）记入 unmatchedPoured，net 为空，不参与判定。
+ */
+function pcbCopperPolygons(file) {
+  const lines = E.readLines(file);
+  const docs = docSplit(lines);
+  const main = docs.find((d) => d.docType === 'PCB') || docs[docs.length - 1] || { records: [] };
+  const recs = main.records;
+  const pourById = new Map();
+  for (const r of recs) {
+    if (r.type === 'POUR' && r.body) pourById.set(String(r.id), { net: r.body.netName || '', layer: r.body.layerId });
+  }
+  const polygons = [];
+  const unmatchedPoured = [];
+  let parseErrors = 0;
+  const pushPoly = (kind, net, layer, points, id, extra) => {
+    if (!points || points.length < 3) { parseErrors += 1; return; }
+    polygons.push(Object.assign({ kind, net: net || '', layer: layer === undefined ? null : layer, points, id: String(id) }, extra || {}));
+  };
+  for (const r of recs) {
+    if (r.type === 'POUR' && r.body) {
+      for (const pts of parsePathPolys(r.body.path)) pushPoly('pour', r.body.netName, r.body.layerId, pts, r.id);
+    } else if (r.type === 'FILL' && r.body) {
+      for (const pts of parsePathPolys(r.body.path)) pushPoly('fill', r.body.netName, r.body.layerId, pts, r.id);
+    } else if (r.type === 'POURED' && r.body) {
+      const fill = Array.isArray(r.body.pourFill) ? r.body.pourFill : [];
+      let pourKey = null;
+      try {
+        const a = JSON.parse(String(r.id));
+        if (Array.isArray(a) && a[1]) pourKey = String(a[1]);
+      } catch (e) { /* ignore malformed id */ }
+      const meta = pourKey ? pourById.get(pourKey) : null;
+      if (!meta) unmatchedPoured.push(String(r.id));
+      for (const f of fill) {
+        for (const pts of parsePathPolys(f && f.path)) {
+          pushPoly('poured', meta ? meta.net : '', meta ? meta.layer : null, pts, r.id, { pourId: pourKey });
+        }
+      }
+    }
+  }
+  return { polygons, unmatchedPoured, parseErrors };
+}
+
 /** Extract placed pads and copper from a PCB document. */
 function pcbGeometry(file) {
   const lines = E.readLines(file);
@@ -122,6 +229,25 @@ function pcbGeometry(file) {
   const pours = [];
   const strings = [];
   let outline = null;
+  // 板框层：部分导出把板框存成 layerType=OUTLINE 的 POLY（polyType=NORMAL），
+  // 而不是 polyType=BOARD_OUTLINE（S0 探针 4：PCB2.epcb2 的板框在 layer 11 的 14 条 POLY 中）。
+  const outlineLayerIds = new Set();
+  for (const r of recs) {
+    if (r.type === 'LAYER' && r.body && r.body.layerType === 'OUTLINE' && /board/i.test(String(r.body.layerName || ''))) {
+      try {
+        const id = JSON.parse(String(r.id));
+        if (Array.isArray(id) && id[1] !== undefined) outlineLayerIds.add(id[1]);
+      } catch (e) { /* ignore malformed id */ }
+    }
+  }
+  const mergeOutline = (bb) => {
+    if (!bb) return;
+    if (!outline) { outline = bb; return; }
+    outline = {
+      x1: Math.min(outline.x1, bb.x1), y1: Math.min(outline.y1, bb.y1),
+      x2: Math.max(outline.x2, bb.x2), y2: Math.max(outline.y2, bb.y2)
+    };
+  };
   for (const r of recs) {
     if (r.type === 'LINE' && r.body) {
       tracks.push({
@@ -152,10 +278,11 @@ function pcbGeometry(file) {
         angle: r.body.angle || 0,
         origin: r.body.origin || 'CENTER_MIDDLE'
       });
-    } else if (r.type === 'POLY' && r.body && r.body.polyType === 'BOARD_OUTLINE') {
+    } else if (r.type === 'POLY' && r.body
+      && (r.body.polyType === 'BOARD_OUTLINE' || outlineLayerIds.has(r.body.layerId))) {
       const pts = P.pathToPoints(r.body.path);
       const bb = G.bboxOfPoints(pts);
-      if (bb) outline = bb;
+      if (bb) mergeOutline(bb);
     }
   }
   return { pads, tracks, vias, pours, strings, outline };
@@ -496,5 +623,5 @@ function runDrc(file, opts) {
   };
 }
 
-module.exports = { RULES, DEFAULTS, runDrc, pcbGeometry, docSplit, stringRect };
+module.exports = { RULES, DEFAULTS, runDrc, pcbGeometry, pcbCopperPolygons, parsePathPolys, docSplit, stringRect };
 void fs;

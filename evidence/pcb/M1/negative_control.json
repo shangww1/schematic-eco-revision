@@ -1,0 +1,100 @@
+{
+  "schema": "pcb-negative-control/1",
+  "generatedAt": "2026-12-15T13:08:14.106Z",
+  "pcb": "PCB2.epcb2",
+  "pcbSha256": "15e6c230a1b6f3ef4249d54799d4bf3a39792510a8574abd49cffd5487e0f65a",
+  "note": "每条规则造一处违规，必须被检出；detected=false 表示规则恒真/失效",
+  "cases": [
+    {
+      "rule": "R1",
+      "mutation": "把 USB0_DP 的一条走线 endX 拉到 startX+2500（拉大环路）",
+      "expected": "fail with USB0_DP violation",
+      "detected": true,
+      "status": "fail",
+      "violations_count": 2,
+      "sample": [
+        {
+          "net": "USB0_DP",
+          "area_mil2": 59739.5,
+          "threshold_mil2": 50000
+        },
+        {
+          "net": "SD_CLK",
+          "area_mil2": 199424.3,
+          "threshold_mil2": 50000
+        }
+      ]
+    },
+    {
+      "rule": "R2",
+      "mutation": "把一个 via 挪到远离 GND 铜的空白点 (40,1680)，距 GND 铜 230 mil",
+      "expected": "fail with via violation",
+      "detected": true,
+      "status": "fail",
+      "violations_count": 1,
+      "sample": [
+        {
+          "x": 40,
+          "y": 1680,
+          "net": "SD_D0",
+          "distance_mil": null
+        }
+      ]
+    },
+    {
+      "rule": "R3",
+      "mutation": "把 C17 的 COMPONENT.x 右移 1500（拉大去耦距离）",
+      "expected": "fail with C17 violation",
+      "detected": true,
+      "status": "fail",
+      "violations_count": 12,
+      "sample": [
+        {
+          "cap": "C17",
+          "target": "U2",
+          "net": "ESP_3V3",
+          "distance_mil": 1219.3,
+          "max_distance_mil": 200
+        }
+      ]
+    },
+    {
+      "rule": "R4",
+      "mutation": "合成几何：sense 引脚 net === 电流路径 net（焊盘处短接）",
+      "expected": "fail",
+      "detected": true,
+      "status": "fail",
+      "violations_count": 1,
+      "sample": [
+        {
+          "shunt": "R_SH",
+          "sense": "U1",
+          "sense_pin": "1",
+          "current_net": "VIN",
+          "reason": "sense 引脚与电流路径同网（在焊盘处短接），非独立采样路径"
+        }
+      ]
+    },
+    {
+      "rule": "R4",
+      "mutation": "合成几何：sense 引脚在独立网络（正常开尔文）",
+      "expected": "pass",
+      "detected": true,
+      "status": "pass",
+      "violations_count": 0
+    },
+    {
+      "rule": "R5",
+      "mutation": "把一条走线 width 改成 1 mil（< 3.54 mil 嘉立创 1oz 多层阈值）",
+      "expected": "fail with D002",
+      "detected": true,
+      "status": "fail",
+      "violations_count": 2748,
+      "counts": {
+        "D001": 2747,
+        "D002": 1
+      }
+    }
+  ],
+  "all_detected": true
+}

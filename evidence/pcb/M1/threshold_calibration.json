@@ -1,0 +1,144 @@
+{
+  "schema": "pcb-m1-calibration/1",
+  "generatedAt": "2026-12-15T12:55:57.755Z",
+  "pcb": "PCB2.epcb2",
+  "note": "先量后定：以下为 PCB2.epcb2 上实测分布与阈值选择依据；阈值已写入 rules/pcb-rules.json",
+  "R1": {
+    "threshold_mil2": 50000,
+    "nets": [
+      {
+        "net": "USB0_DP",
+        "present": true,
+        "segs": 9,
+        "length_mil": 352.5,
+        "hull_area_mil2": 6981.8
+      },
+      {
+        "net": "USB0_DN",
+        "present": true,
+        "segs": 7,
+        "length_mil": 312,
+        "hull_area_mil2": 6258.2
+      },
+      {
+        "net": "SD_CLK",
+        "present": true,
+        "segs": 23,
+        "length_mil": 1483.4,
+        "hull_area_mil2": 199424.3
+      },
+      {
+        "net": "XTAL_P",
+        "present": true,
+        "segs": 2,
+        "length_mil": 74.8,
+        "hull_area_mil2": 228.8
+      },
+      {
+        "net": "XTAL_N",
+        "present": true,
+        "segs": 4,
+        "length_mil": 364,
+        "hull_area_mil2": 14592.3
+      },
+      {
+        "net": "DVP_PCLK",
+        "present": true,
+        "segs": 8,
+        "length_mil": 545,
+        "hull_area_mil2": 18001.2
+      },
+      {
+        "net": "DVP_XCLK",
+        "present": true,
+        "segs": 6,
+        "length_mil": 503.6,
+        "hull_area_mil2": 19859.4
+      },
+      {
+        "net": "SPICLK",
+        "present": true,
+        "segs": 8,
+        "length_mil": 400.2,
+        "hull_area_mil2": 21637.2
+      }
+    ],
+    "stats": {
+      "n": 8,
+      "min": 228.8,
+      "p50": 14592.3,
+      "p90": 21637.2,
+      "max": 199424.3
+    },
+    "over_threshold": [
+      "SD_CLK"
+    ],
+    "method": "走线端点凸包 shoelace 面积（mil²）；只判 rules 声明的 high_dit 网"
+  },
+  "R2": {
+    "radius_mil": 30,
+    "vias_total": 436,
+    "ground_polygons": 220,
+    "distance_stats": {
+      "min": 0,
+      "p50": 0,
+      "p90": 0,
+      "p99": 0,
+      "max": 0
+    },
+    "covered_within_radius": 436,
+    "uncovered": 0
+  },
+  "R3": {
+    "max_distance_mil": 200,
+    "pairs_total": 52,
+    "distance_stats": {
+      "min": 6.1,
+      "p50": 99.3,
+      "p90": 247.3,
+      "max": 434
+    },
+    "pass": 41,
+    "fail": 11,
+    "fail_examples": [
+      "C13->U2(ESP_3V3)@202.7",
+      "C82->U3(ESP_3V3)@204.4",
+      "C12->U2(ESP_3V3)@235.9",
+      "C55->U5(AUD_3V3)@242",
+      "C77->U9(VCC)@247.3",
+      "C76->U9(VCC)@260.2"
+    ]
+  },
+  "R5": {
+    "jlc_clearance_mil": 3.54,
+    "jlc_min_track_mil": 3.54,
+    "jlc_source": "rules/jlc-dfm-standards.json: FR4 4 层 1oz -> 0.09mm = 3.543 mil",
+    "drc_defaults": {
+      "clearance_mil": 10,
+      "min_track_mil": 8,
+      "counts": {
+        "D002": 1231,
+        "D001": 4823,
+        "D003": 9,
+        "D004": 61,
+        "D007": 1,
+        "D010": 436,
+        "D011": 12
+      },
+      "errors": 6124,
+      "warnings": 449
+    },
+    "jlc_threshold": {
+      "counts": {
+        "D001": 2748,
+        "D003": 9,
+        "D004": 61,
+        "D007": 1,
+        "D010": 436,
+        "D011": 12
+      },
+      "errors": 2818,
+      "warnings": 449
+    }
+  }
+}

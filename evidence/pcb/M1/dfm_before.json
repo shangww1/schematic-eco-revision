@@ -1,0 +1,251 @@
+{
+  "schema": "pcb-dfm/1",
+  "generatedAt": "2026-12-15T13:02:06.098Z",
+  "pcb": "PCB2.epcb2",
+  "config": {
+    "material": "FR4",
+    "thickness_mm": 1.6,
+    "smtStandard": "economy"
+  },
+  "summary": {
+    "total": 25,
+    "success": 18,
+    "warning": 0,
+    "error": 0,
+    "skip": 7
+  },
+  "items": [
+    {
+      "number": 1,
+      "group": "pcb",
+      "item": "板材类型",
+      "actualValue": "FR4",
+      "standardValue": "FR4 / HDI板 / 高频板 / 铝基板 / 铜基板",
+      "result": "success",
+      "violations_count": 0,
+      "violations": []
+    },
+    {
+      "number": 2,
+      "group": "pcb",
+      "item": "层数",
+      "actualValue": "4层",
+      "standardValue": "1-64层",
+      "result": "success",
+      "violations_count": 0,
+      "violations": []
+    },
+    {
+      "number": 3,
+      "group": "pcb",
+      "item": "纵横尺寸",
+      "actualValue": "64.00x64.00mm",
+      "standardValue": "3x3 - 663x593mm",
+      "result": "success",
+      "violations_count": 0,
+      "violations": []
+    },
+    {
+      "number": 4,
+      "group": "pcb",
+      "item": "板厚",
+      "actualValue": "1.6mm",
+      "standardValue": "0.4-4.8mm",
+      "result": "success",
+      "violations_count": 0,
+      "violations": []
+    },
+    {
+      "number": 5,
+      "group": "pcb",
+      "item": "外层铜厚",
+      "actualValue": "1oz",
+      "standardValue": "（1oz，2oz）",
+      "result": "success",
+      "violations_count": 0,
+      "violations": []
+    },
+    {
+      "number": 6,
+      "group": "pcb",
+      "item": "内层铜厚",
+      "actualValue": "0.5oz",
+      "standardValue": "0.5oz / 1oz / 2oz",
+      "result": "success",
+      "violations_count": 0,
+      "violations": []
+    },
+    {
+      "number": 7,
+      "group": "pcb",
+      "item": "过孔类型",
+      "actualValue": "通孔 436",
+      "standardValue": "仅通孔",
+      "result": "success",
+      "violations_count": 0,
+      "violations": []
+    },
+    {
+      "number": 8,
+      "group": "pcb",
+      "item": "钻孔直径",
+      "actualValue": "0.305-0.305mm",
+      "standardValue": "0.15-6.3mm",
+      "result": "success",
+      "violations_count": 0,
+      "violations": []
+    },
+    {
+      "number": 9,
+      "group": "pcb",
+      "item": "过孔/焊盘外径",
+      "actualValue": "最小0.368mm",
+      "standardValue": "最小0.25mm",
+      "result": "success",
+      "violations_count": 0,
+      "violations": []
+    },
+    {
+      "number": 10,
+      "group": "pcb",
+      "item": "有铜槽孔",
+      "actualValue": "4个(槽宽0.600/槽长1.500mm, 槽宽0.600/槽长1.500mm, 槽宽0.600/槽长1.200mm, 槽宽0.600/槽长1.200mm)",
+      "standardValue": "最小槽宽0.35mm, 槽长0.7mm",
+      "result": "success",
+      "violations_count": 0,
+      "violations": []
+    },
+    {
+      "number": 11,
+      "group": "pcb",
+      "item": "无铜槽孔",
+      "actualValue": "无槽孔",
+      "standardValue": "最小槽宽1mm",
+      "result": "success",
+      "violations_count": 0,
+      "violations": []
+    },
+    {
+      "number": 12,
+      "group": "pcb",
+      "item": "最小线宽",
+      "actualValue": "最小0.117mm",
+      "standardValue": "最小0.09mm (多层板)",
+      "result": "success",
+      "violations_count": 0,
+      "violations": []
+    },
+    {
+      "number": 13,
+      "group": "pcb",
+      "item": "最小线距",
+      "result": "skip",
+      "reason": "M1 未移植：扩展实现为 O(N²) 线段精确间距 (~330 行)；离线等价需自写，留待后续"
+    },
+    {
+      "number": 14,
+      "group": "pcb",
+      "item": "焊盘/过孔到线间距",
+      "result": "skip",
+      "reason": "M1 未移植：扩展用矩形精确间距 + getConnectedPrimitives 连通推断 (~300 行)；离线等价需自写，留待后续"
+    },
+    {
+      "number": 15,
+      "group": "pcb",
+      "item": "有铜插件焊盘焊环",
+      "actualValue": "最小0.600mm",
+      "standardValue": "建议≥0.2 / 极限0.15mm(多层板)",
+      "result": "success",
+      "violations_count": 0,
+      "violations": []
+    },
+    {
+      "number": 16,
+      "group": "pcb",
+      "item": "无铜插件焊盘焊环",
+      "actualValue": "无无铜插件焊盘",
+      "standardValue": "建议≥0.45mm",
+      "result": "success",
+      "violations_count": 0,
+      "violations": []
+    },
+    {
+      "number": 17,
+      "group": "pcb",
+      "item": "BGA焊盘",
+      "result": "skip",
+      "reason": "M1 未移植：需 BGA 元件识别 + BGA 焊盘到线间距，留待后续"
+    },
+    {
+      "number": 18,
+      "group": "pcb",
+      "item": "丝印字符",
+      "result": "skip",
+      "reason": "M1 未移植：需 ATTR 位号文本几何 + 丝印阈值，留待后续"
+    },
+    {
+      "number": 1,
+      "group": "smt",
+      "item": "焊接面",
+      "actualValue": "TOP（单面）",
+      "standardValue": "仅支持单面",
+      "result": "success",
+      "violations_count": 0,
+      "violations": []
+    },
+    {
+      "number": 2,
+      "group": "smt",
+      "item": "层数",
+      "actualValue": "4层",
+      "standardValue": "支持2/4/6层",
+      "result": "success",
+      "violations_count": 0,
+      "violations": []
+    },
+    {
+      "number": 3,
+      "group": "smt",
+      "item": "板厚",
+      "actualValue": "1.6mm",
+      "standardValue": "0.8-1.6mm",
+      "result": "success",
+      "violations_count": 0,
+      "violations": []
+    },
+    {
+      "number": 4,
+      "group": "smt",
+      "item": "纵横尺寸",
+      "actualValue": "64.00x64.00mm",
+      "standardValue": "10x10 - 470x570mm",
+      "result": "success",
+      "violations_count": 0,
+      "violations": []
+    },
+    {
+      "number": 5,
+      "group": "smt",
+      "item": "最小封装",
+      "result": "skip",
+      "reason": "M1 未移植：需元件 footprint 名 → EIA 封装归一，留待后续"
+    },
+    {
+      "number": 6,
+      "group": "smt",
+      "item": "最小IC引脚间距",
+      "result": "skip",
+      "reason": "M1 未移植：需多引脚元件焊盘坐标聚合，留待后续"
+    },
+    {
+      "number": 7,
+      "group": "smt",
+      "item": "BGA球径间距",
+      "result": "skip",
+      "reason": "M1 未移植：需 BGA 识别 + 焊盘坐标聚合，留待后续"
+    }
+  ],
+  "pcbSha256": "15e6c230a1b6f3ef4249d54799d4bf3a39792510a8574abd49cffd5487e0f65a",
+  "standardsSource": "https://github.com/easyeda/eext-jlc-order-dfm-checker @a384a0f42dcd9a2305ca348106b9cf03fba3ae67",
+  "tier": "offline-parse"
+}
