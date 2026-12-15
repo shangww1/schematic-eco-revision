@@ -34,16 +34,16 @@
 ### 2.1 真实 LLM 调用（`llm_call.json` / `constraints.json`）
 
 - provider / model：`deepseek` / `deepseek-flash`（经 `scripts/load_models_env.py --provider deepseek-flash` 注入，密钥不入库）
-- 调用次数：**1 次通过**（`attempts=1`），延迟 1634 ms，`finish_reason=stop`，`total_tokens=3407`（reasoning 0 chars）
+- 调用次数：**1 次通过**（`attempts=1`），延迟 4135 ms，`finish_reason=stop`，`total_tokens=4516`（reasoning 1704 chars）
 - 意图：`USB 差分对与时钟信号优先布线；电源网络（VBUS/ESP_3V3）加宽到 20mil 并高优先级；GND 本轮不参与自动布线；U2 周边 120mil 禁布；已有走线全部重布；使用极速模式。`
 - 产出约束（`source: "llm"`，校验 `passed: true`，三类错误均为 0）：
-  - `net_classes` 3 个：`USB_DIFF`（USB0_DP/USB0_DN，width_mil 8，priority 95）、`CLOCK`（XTAL_N/XTAL_P/SPICLK/SD_CLK/DVP_XCLK/DVP_PCLK，width_mil 6，priority 85）、`POWER_20MIL`（VBUS/ESP_3V3，width_mil 20，priority 90）
-  - `skip_nets`: `["GND"]`；`diff_pairs`: `[{"name":"USB0","layers":[1,2]}]`
+  - `net_classes` 6 个：`90OHM-USB`（USB0_DP/USB0_DN，width_mil 6，priority 95）、`PWR-20MIL`（VBUS/ESP_3V3，20，90）、`CLK-PRI`（XTAL_N/XTAL_P/DVP_XCLK/SD_CLK/SPICLK，4.5，85）、`POW-3V3`（AUD_3V3/IMU_3V3/LCD_3V3/PORT_3V3/SD_3V3/VDD_SPI，12，70）、`POW-5V`（PORT_5V/VCC，12，70）、`POW-BAT`（VBAT，12，65）
+  - `skip_nets`: `["GND"]`；`diff_pairs`: `[{"name":"90OHM-USB","positive_net":"USB0_DP","negative_net":"USB0_DN","layers":[1,2]}]`
   - `keepouts`: `[{"anchor_ref":"U2","radius_mil":120,"rule_type":"no_route"}]`
   - `existing_copper: "remove"`；`optimization: "ultra_fast"`
 - 如实注记：本次模型输出**省略了** `layer_dirs`（schema 中可选；不是错误）。翻译层按「缺省不编造」处理，未补默认值（`counts.layers=0`）。
-- 说明（2026-12-15 审核后重跑）：第一次运行的环境 `ARK_API_KEY` 返回 401，改用 `models.json` 的 deepseek 通道；审核后修复板况摘要 `refs`（补 0 焊盘元件 `LCD1`，244 个位号）并重新真实调用一次，canonical 证据为本次结果（先前记录为「省略 USB_DIFF/CLOCK 的 width_mil」的那版已被覆盖）。
-- 板况摘要：`counts.components=244`、`counts.refs=244`（含 0 焊盘安全载波 `LCD1`；修复前 refs 只从焊盘取，是 243）。
+- 说明（2026-12-15 审核 + pairClasses 探针后重跑）：第一次运行的环境 `ARK_API_KEY` 返回 401，改用 `models.json` 的 deepseek 通道；审核后修复板况摘要 `refs`（补 0 焊盘元件 `LCD1`）；M4 前置 pairClasses 探针后（见 `M4_PRECHECK.md`）给 schema 的 `diff_pairs` 增加可选 `positive_net/negative_net`、板况摘要增加 `net_classes`/`diff_pairs`，重新真实调用一次——**模型这次给出了 `positive_net/negative_net`**，翻译层因此写出 `extraPairs`。canonical 证据为本次结果（前两版已被覆盖）。
+- 板况摘要：`counts.components=244`、`counts.refs=244`（含 0 焊盘安全载波 `LCD1`）；新增 `net_classes` 7 个（与在线 `getAllNetClasses()` 一致）、`diff_pairs=[]`（与在线 `getAllDifferentialPairs()` 一致）、`counts.declared_nets=220`（`.epcb2` NET 记录声明的网名数；其中 44 个无任何焊盘/走线几何，`nets` 仍只取几何网名 176 以与在线 `getAllNetsName()` 口径一致）。
 
 ### 2.2 三层校验
 
@@ -87,17 +87,22 @@
   "existingPrimitiveMode": "remove",
   "engineConfig": {
     "classes": [
-      {"name": "USB_DIFF", "nets": ["USB0_DP","USB0_DN"], "width": 8, "priority": 95},
-      {"name": "CLOCK", "nets": ["XTAL_N","XTAL_P","SPICLK","SD_CLK","DVP_XCLK","DVP_PCLK"], "width": 6, "priority": 85},
-      {"name": "POWER_20MIL", "nets": ["VBUS","ESP_3V3"], "width": 20, "priority": 90}
+      {"name": "90OHM-USB", "nets": ["USB0_DP","USB0_DN"], "width": 6, "priority": 95},
+      {"name": "PWR-20MIL", "nets": ["VBUS","ESP_3V3"], "width": 20, "priority": 90},
+      {"name": "CLK-PRI", "nets": ["XTAL_N","XTAL_P","DVP_XCLK","SD_CLK","SPICLK"], "width": 4.5, "priority": 85},
+      {"name": "POW-3V3", "nets": ["AUD_3V3","IMU_3V3","LCD_3V3","PORT_3V3","SD_3V3","VDD_SPI"], "width": 12, "priority": 70},
+      {"name": "POW-5V", "nets": ["PORT_5V","VCC"], "width": 12, "priority": 70},
+      {"name": "POW-BAT", "nets": ["VBAT"], "width": 12, "priority": 65}
     ],
     "skipNets": ["GND"],
-    "pairClasses": [{"pairs": ["USB0"], "layers": [1,2]}]
+    "pairClasses": [{"pairs": ["90OHM-USB"], "layers": [1,2]}],
+    "extraPairs": [{"name": "90OHM-USB", "p": "USB0_DP", "n": "USB0_DN"}]
   }
 }
 ```
+- `counts`: classes 6 / skip_nets 1 / layers 0 / pair_classes 1 / extra_pairs 1 / keepouts 1。
 - `keepouts` 未进 `engineConfig`：进 `prologue_ops`（`op: create_keepout_region`, `anchor_ref: U2`, `radius_mil: 120`, `rule_type: no_route`, `status: deferred_unverified`），并写 warning + `skipped`。
-- `warnings` 2 条：`diff_pairs → pairClasses`（S0 未实测，unverified）；`keepouts` deferred。
+- `warnings` 2 条：`diff_pairs → pairClasses`（按 M4 探针结论：需差分对存在才生效；gap 未观测到差异）；`keepouts` deferred。
 - `checks`: `noGeometryInOutput: true`（对整个 translation 对象再跑 `validate_no_geometry`）；`fieldMapComplete: true`。
 
 字段映射表（每行含 `tier` / `ref` / `present`）：
@@ -109,7 +114,8 @@
 | `net_classes[].priority` | `engineConfig.classes[].priority` | accepted_unmeasured | 探针 6 下发 100 被接受，未度量效果 |
 | `skip_nets` | `engineConfig.skipNets` | verified | 探针 6（线 2263→27） |
 | `layer_dirs` | `engineConfig.layers`（`[{id,dir}]`） | accepted_unmeasured | 探针 6 下发 1/2/15/16 未单独度量方向 |
-| `diff_pairs` | `engineConfig.pairClasses`（`pairs:[name]`） | **unverified** | S0 明确未单测；warning |
+| `diff_pairs` | `engineConfig.pairClasses`（`pairs:[name]`） | verified_conditional | M4 探针 `pairclass_probe.json`：仅当差分对存在（extraPairs/板内既有）才匹配；匹配后 width 生效（12 覆盖 class 8）；gap 无观测差异（unverified） |
+| `diff_pairs[].positive_net/.negative_net` | `engineConfig.extraPairs`（`{name,p,n}`） | verified | M4 探针：extraPairs+pairClasses 时 width=12 生效；无 extraPairs 且板内无同名对 → pairClasses 静默不生效（宽度仍 8） |
 | `existing_copper` | `props.existingPrimitiveMode` | verified | 探针 6 |
 | `optimization` | `props.optimization`（ultra_fast→2, completion→1） | verified | 枚举实读 + 探针 1/6 |
 | `keepouts` | `prologue_ops[]` | deferred_unverified | 无已实测画布 Region API；不硬塞 |
@@ -157,12 +163,12 @@
 
 ## 6. 已知边界 / 未验证
 
-- `pairClasses`、`priority`、`layer_dirs` 的效果未由 S0 实测（tier 已标 `unverified` / `accepted_unmeasured`）；M4 实测前不作为硬门依据。
+- `pairClasses` 已由 M4 前置探针实测（`evidence/pcb/M4/pairclass_probe.json` / `M4_PRECHECK.md`）：匹配须差分对存在（`extraPairs` 定义或板内既有对），匹配后 `width` 生效、`gap` 无观测差异（仍 unverified）；`priority`、`layer_dirs` 仍为 `accepted_unmeasured`。
 - `keepouts` 只落 `prologue_ops` 结构化请求（`deferred_unverified`），画布 Region API 未验证，未落地。
 - LLM 输出为非确定性：本次省略了部分可选字段（`width_mil`/`layer_dirs`），未影响合规性；不同次调用内容会变，证据记录的是本次真实响应。
 - DFM 为离线解析（`tier=offline-parse`），与在线扩展数值可能因数据来源（网络名推断 / 焊盘形状近似 / 元件面镜像）有差异；阈值与判定语义按同一 commit `a384a0f` 移植。
 - `high_dit_nets` 按用户决策未进约束 schema，R1 仍读 `rules/pcb-rules.json`。
-- 板况 `nets=176`：取自焊盘/走线/过孔上的网名全集（完整）；`.epcb2` 的 `NET` 记录只存网络属性（`netType`/`differentialName`/`retLine` 等，无网名字段），不是「未连通网络」。LLM 上下文的合法网名以 176 个为准。
+- 板况 `nets=176`：取自焊盘/走线/过孔上的网名全集（与在线 `getAllNetsName()` 一致）；`.epcb2` 的 `NET` 记录声明 220 个网名（其中 44 个无几何），只用于离线收集 `net_classes`（`netType`）与 `diff_pairs`（`differentialName`，本板为空）。LLM 上下文的合法网名以 176 个为准。
 
 ## 7. 复现
 

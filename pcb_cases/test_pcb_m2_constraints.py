@@ -95,6 +95,18 @@ def test_board_aware_checks(board):
     bad_id["board_id"] = "other"
     assert "BOARD_ID_MISMATCH" in pc.check_constraints(bad_id, board)["codes"]
 
+    # diff_pairs 正/负网络校验（M4 探针后新增）
+    dp_unknown = copy.deepcopy(pc.valid_constraints(board))
+    dp_unknown["diff_pairs"][0]["positive_net"] = "NOT_A_NET"
+    assert "UNKNOWN_NET" in pc.check_constraints(dp_unknown, board)["codes"]
+    dp_same = copy.deepcopy(pc.valid_constraints(board))
+    dp_same["diff_pairs"][0]["negative_net"] = dp_same["diff_pairs"][0]["positive_net"]
+    assert "DIFF_PAIR_SAME_NET" in pc.check_constraints(dp_same, board)["codes"]
+    # schema：只给 positive_net 不给 negative_net → 依赖失败（dependentRequired）
+    dp_half = copy.deepcopy(pc.valid_constraints(board))
+    dp_half["diff_pairs"][0].pop("negative_net", None)
+    assert "SCHEMA" in pc.check_constraints(dp_half, board)["codes"]
+
 
 def test_negative_controls_all_blocked(board):
     neg = pc.negative_controls(board)
@@ -147,6 +159,10 @@ def test_evidence_constraints_and_bad(board):
     assert sdoc["counts"]["pads"] == 792
     assert sdoc["min_trace_width_mil"] == 3.54
     assert sdoc["pcbSha256"].startswith("15e6c230")
+    # 离线收集的网络类与差分对（与在线 getAllNetClasses/getAllDifferentialPairs 一致）
+    assert sdoc["diff_pairs"] == []
+    assert any(c["name"] == "90OHM-USB" and set(c["nets"]) == {"USB0_DP", "USB0_DN"}
+               for c in sdoc["net_classes"])
 
     ldoc_text = lpath.read_text(encoding="utf-8")
     ldoc = json.loads(ldoc_text)

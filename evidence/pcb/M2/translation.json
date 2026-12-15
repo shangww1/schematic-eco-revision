@@ -1,11 +1,11 @@
 {
   "schema": "pcb-translation-evidence/1",
-  "generatedAt": "2026-12-15T21:45:18+0800",
+  "generatedAt": "2026-12-15T22:46:16+0800",
   "pcb": "PCB2.epcb2",
   "pcbSha256": "15e6c230a1b6f3ef4249d54799d4bf3a39792510a8574abd49cffd5487e0f65a",
   "boardId": "pcb2",
   "constraintSource": "evidence/pcb/M2/constraints.json",
-  "constraintSourceSha256": "e9d396394c4280be5b1ecfa9496324e384a580b0db616227157c44e633d85098",
+  "constraintSourceSha256": "149915f08ffeee526f6bb8fd8bb078dc1622c9fd2bdd8cadb1ad73787e282b0e",
   "translation": {
     "schema": "pcb-translation/1",
     "props": {
@@ -14,35 +14,64 @@
       "engineConfig": {
         "classes": [
           {
-            "name": "USB_DIFF",
+            "name": "90OHM-USB",
             "nets": [
               "USB0_DP",
               "USB0_DN"
             ],
-            "width": 8,
+            "width": 6,
             "priority": 95
           },
           {
-            "name": "CLOCK",
-            "nets": [
-              "XTAL_N",
-              "XTAL_P",
-              "SPICLK",
-              "SD_CLK",
-              "DVP_XCLK",
-              "DVP_PCLK"
-            ],
-            "width": 6,
-            "priority": 85
-          },
-          {
-            "name": "POWER_20MIL",
+            "name": "PWR-20MIL",
             "nets": [
               "VBUS",
               "ESP_3V3"
             ],
             "width": 20,
             "priority": 90
+          },
+          {
+            "name": "CLK-PRI",
+            "nets": [
+              "XTAL_N",
+              "XTAL_P",
+              "DVP_XCLK",
+              "SD_CLK",
+              "SPICLK"
+            ],
+            "width": 4.5,
+            "priority": 85
+          },
+          {
+            "name": "POW-3V3",
+            "nets": [
+              "AUD_3V3",
+              "IMU_3V3",
+              "LCD_3V3",
+              "PORT_3V3",
+              "SD_3V3",
+              "VDD_SPI"
+            ],
+            "width": 12,
+            "priority": 70
+          },
+          {
+            "name": "POW-5V",
+            "nets": [
+              "PORT_5V",
+              "VCC"
+            ],
+            "width": 12,
+            "priority": 70
+          },
+          {
+            "name": "POW-BAT",
+            "nets": [
+              "VBAT"
+            ],
+            "width": 12,
+            "priority": 65
           }
         ],
         "skipNets": [
@@ -51,12 +80,19 @@
         "pairClasses": [
           {
             "pairs": [
-              "USB0"
+              "90OHM-USB"
             ],
             "layers": [
               1,
               2
             ]
+          }
+        ],
+        "extraPairs": [
+          {
+            "name": "90OHM-USB",
+            "p": "USB0_DP",
+            "n": "USB0_DN"
           }
         ]
       }
@@ -71,7 +107,7 @@
       }
     ],
     "warnings": [
-      "diff_pairs → engineConfig.pairClasses：S0 探针 6 未单独实测（unverified），M4 需实测确认后再作为硬门依据",
+      "diff_pairs → engineConfig.pairClasses：M4 探针对照实测——需「差分对存在」才生效（extraPairs 或板内既有对）；匹配后 width 生效；gap 未观测到差异（unverified）；layers 必须是数字数组（对象型会同步 INVALID_PARAM）",
       "keepouts 需要画布 Region API（S0 未实测）→ 只进 prologue_ops 并标 deferred_unverified，未塞入 engineConfig"
     ],
     "skipped": [
@@ -131,9 +167,17 @@
       {
         "from": "diff_pairs",
         "to": "engineConfig.pairClasses",
-        "tier": "unverified",
-        "ref": "evidence/pcb/S0/probe6_engine_config.json",
-        "note": "S0 明确 pairClasses 未单独实测（本板无差分对配置）",
+        "tier": "verified_conditional",
+        "ref": "evidence/pcb/M4/pairclass_probe.json",
+        "note": "探针实测：pairClasses 接受（layers 必须是数字数组，对象型直接 INVALID_PARAM）；仅当差分对存在（板内既有或 extraPairs）时才匹配；匹配后 width 生效（12 覆盖 class 8）；pairs 可按差分对名或 P 网络名匹配；无 extraPairs 且板内无同名对 → 静默不生效；gap(20 vs 40) 无可观测差异",
+        "present": true
+      },
+      {
+        "from": "diff_pairs[].positive_net/.negative_net",
+        "to": "engineConfig.extraPairs",
+        "tier": "verified",
+        "ref": "evidence/pcb/M4/pairclass_probe.json",
+        "note": "探针实测：extraPairs + pairClasses 时 width=12 生效（覆盖 class width 8）；未给 nets 且板内无既有差分对时 pairClasses 静默不生效（宽度仍 8）",
         "present": true
       },
       {
@@ -162,10 +206,11 @@
       }
     ],
     "counts": {
-      "classes": 3,
+      "classes": 6,
       "skip_nets": 1,
       "layers": 0,
       "pair_classes": 1,
+      "extra_pairs": 1,
       "keepouts": 1
     }
   },

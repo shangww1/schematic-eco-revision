@@ -50,6 +50,11 @@ def test_field_mapping_full(constraints, board):
     assert ec["pairClasses"] == [
         {"pairs": [dp["name"]], "layers": dp["layers"]} for dp in constraints["diff_pairs"]
     ]
+    # diff_pairs 带 positive_net/negative_net → 同时写 extraPairs（差分对定义，M4 探针结论）
+    assert ec["extraPairs"] == [
+        {"name": dp["name"], "p": dp["positive_net"], "n": dp["negative_net"]}
+        for dp in constraints["diff_pairs"]
+    ]
     # keepouts 不进 engineConfig
     assert "keepouts" not in ec
     assert len(tr["prologue_ops"]) == 1
@@ -70,7 +75,10 @@ def test_field_map_tiers_and_completeness(constraints, board):
     assert rows["net_classes[].width_mil"]["tier"] == "verified"
     assert rows["skip_nets"]["to"] == "engineConfig.skipNets"
     assert rows["skip_nets"]["tier"] == "verified"
-    assert rows["diff_pairs"]["tier"] == "unverified"
+    assert rows["diff_pairs"]["tier"] == "verified_conditional"
+    assert "pairclass_probe" in rows["diff_pairs"]["ref"]
+    assert rows["diff_pairs[].positive_net/.negative_net"]["to"] == "engineConfig.extraPairs"
+    assert rows["diff_pairs[].positive_net/.negative_net"]["tier"] == "verified"
     assert rows["keepouts"]["tier"] == "deferred_unverified"
     assert rows["keepouts"]["to"] == "prologue_ops[]"
     assert rows["layer_dirs"]["tier"] == "accepted_unmeasured"
@@ -80,9 +88,23 @@ def test_field_map_tiers_and_completeness(constraints, board):
     assert all(rows[k]["present"] for k in expect_froms)
 
 
-def test_diff_pairs_unverified_warning(constraints, board):
+def test_diff_pairs_warnings_and_extra_pairs(constraints, board):
+    # 带 positive_net/negative_net：写 extraPairs；仍有 pairClasses 条件性 warning；无「缺 nets」告警
     tr = pt.translate(constraints, board)
-    assert any("pairClasses" in w and "未单独实测" in w for w in tr["warnings"])
+    assert "extraPairs" in tr["props"]["engineConfig"]
+    assert any("pairClasses" in w for w in tr["warnings"])
+    assert not any("未给 positive_net" in w for w in tr["warnings"])
+    assert not any("静默不生效" in w for w in tr["warnings"])
+
+    # 缺 positive_net/negative_net 且板内无同名差分对：不写 extraPairs，并额外告警
+    c2 = copy.deepcopy(constraints)
+    c2["diff_pairs"] = [{"name": "USB0", "layers": [1, 2]}]
+    tr2 = pt.translate(c2, board)
+    assert "extraPairs" not in tr2["props"]["engineConfig"]
+    assert any("positive_net" in w and "静默不生效" in w for w in tr2["warnings"])
+
+    # 给了 nets 就不会报「缺 nets」
+    assert tr["counts"]["extra_pairs"] == len(constraints["diff_pairs"])
 
 
 def test_minimal_constraints_does_not_invent_fields(board):

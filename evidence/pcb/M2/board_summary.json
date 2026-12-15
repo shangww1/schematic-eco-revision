@@ -1,6 +1,6 @@
 {
   "schema": "pcb-board-summary/1",
-  "generatedAt": "2026-12-15T21:45:15+0800",
+  "generatedAt": "2026-12-15T22:46:10+0800",
   "board_id": "pcb2",
   "pcb": "PCB2.epcb2",
   "pcbSha256": "15e6c230a1b6f3ef4249d54799d4bf3a39792510a8574abd49cffd5487e0f65a",
@@ -450,6 +450,68 @@
     "USB1",
     "X1"
   ],
+  "net_classes": [
+    {
+      "name": "50OHM-ANT",
+      "nets": [
+        "$1N1",
+        "$1N277",
+        "$1N279",
+        "$1N283"
+      ]
+    },
+    {
+      "name": "50OHM-SDIO",
+      "nets": [
+        "SD_CLK",
+        "SD_CMD",
+        "SD_D0",
+        "SD_D1",
+        "SD_D2",
+        "SD_D3"
+      ]
+    },
+    {
+      "name": "90OHM-USB",
+      "nets": [
+        "USB0_DN",
+        "USB0_DP"
+      ]
+    },
+    {
+      "name": "POW-2V8",
+      "nets": [
+        "CAM_2V8"
+      ]
+    },
+    {
+      "name": "POW-3V3",
+      "nets": [
+        "AUD_3V3",
+        "ESP_3V3",
+        "IMU_3V3",
+        "LCD_3V3",
+        "PORT_3V3",
+        "SD_3V3",
+        "VDD_SPI"
+      ]
+    },
+    {
+      "name": "POW-5V",
+      "nets": [
+        "PORT_5V",
+        "VBUS",
+        "VCC"
+      ]
+    },
+    {
+      "name": "POW-BAT",
+      "nets": [
+        "VBAT"
+      ]
+    }
+  ],
+  "diff_pairs": [],
   "counts": {
     "components": 244,
     "pads": 792,
@@ -457,7 +519,8 @@
     "vias": 436,
     "strings": 21,
     "nets": 176,
-    "refs": 244
+    "refs": 244,
+    "declared_nets": 220
   },
   "min_trace_width_mil": 3.54
 }

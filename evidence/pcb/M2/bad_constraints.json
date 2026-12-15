@@ -1,8 +1,8 @@
 {
   "schema": "pcb-bad-constraints/1",
   "boardId": "pcb2",
-  "total": 14,
-  "blocked": 14,
+  "total": 16,
+  "blocked": 16,
   "allBlocked": true,
   "positiveControl": {
     "passed": true,
@@ -313,9 +313,49 @@
           "detail": "约束 board_id='not_this_board' 与板况 board_id='pcb2' 不一致"
         }
       ]
+    },
+    {
+      "id": "NC15",
+      "description": "diff_pairs[0].positive_net 为发明网名 NOT_A_NET",
+      "expectedCodes": [
+        "UNKNOWN_NET"
+      ],
+      "rejected": true,
+      "matchedExpected": true,
+      "blocked": true,
+      "codes": [
+        "UNKNOWN_NET"
+      ],
+      "errors": [
+        {
+          "code": "UNKNOWN_NET",
+          "path": "$.diff_pairs[0].positive_net",
+          "detail": "板况中不存在网名: NOT_A_NET"
+        }
+      ]
+    },
+    {
+      "id": "NC16",
+      "description": "diff_pairs[0] 正负网络同名",
+      "expectedCodes": [
+        "DIFF_PAIR_SAME_NET"
+      ],
+      "rejected": true,
+      "matchedExpected": true,
+      "blocked": true,
+      "codes": [
+        "DIFF_PAIR_SAME_NET"
+      ],
+      "errors": [
+        {
+          "code": "DIFF_PAIR_SAME_NET",
+          "path": "$.diff_pairs[0].negative_net",
+          "detail": "差分对正负网络不能相同: USB0_DP"
+        }
+      ]
     }
   ],
-  "generatedAt": "2026-12-15T21:45:15+0800",
+  "generatedAt": "2026-12-15T22:46:10+0800",
   "pcb": "PCB2.epcb2",
   "pcbSha256": "15e6c230a1b6f3ef4249d54799d4bf3a39792510a8574abd49cffd5487e0f65a"
 }

@@ -30,6 +30,7 @@ import pcb_constraints as pc  # noqa: E402
 EVIDENCE_DIR = ROOT / "evidence" / "pcb" / "M2"
 PROBE6_REF = "evidence/pcb/S0/probe6_engine_config.json"
 PROBE1_REF = "evidence/pcb/S0/probe1_open_document.json"
+PROBE_PAIRCLASS_REF = "evidence/pcb/M4/pairclass_probe.json"
 
 OPTIMIZATION_ENUM = {"ultra_fast": 2, "completion": 1}
 EXISTING_COPPER_ENUM = {"keep": "keep", "remove": "remove"}
@@ -53,8 +54,14 @@ FIELD_MAP_SPEC: list[dict[str, Any]] = [
      "tier": "accepted_unmeasured", "ref": PROBE6_REF,
      "note": "探针 6 下发 1/2/15/16 的 V/H，未单独度量方向效果"},
     {"from": "diff_pairs", "to": "engineConfig.pairClasses",
-     "tier": "unverified", "ref": PROBE6_REF,
-     "note": "S0 明确 pairClasses 未单独实测（本板无差分对配置）"},
+     "tier": "verified_conditional", "ref": PROBE_PAIRCLASS_REF,
+     "note": "探针实测：pairClasses 接受（layers 必须是数字数组，对象型直接 INVALID_PARAM）；"
+             "仅当差分对存在（板内既有或 extraPairs）时才匹配；匹配后 width 生效（12 覆盖 class 8）；"
+             "pairs 可按差分对名或 P 网络名匹配；无 extraPairs 且板内无同名对 → 静默不生效；gap(20 vs 40) 无可观测差异"},
+    {"from": "diff_pairs[].positive_net/.negative_net", "to": "engineConfig.extraPairs",
+     "tier": "verified", "ref": PROBE_PAIRCLASS_REF,
+     "note": "探针实测：extraPairs + pairClasses 时 width=12 生效（覆盖 class width 8）；"
+             "未给 nets 且板内无既有差分对时 pairClasses 静默不生效（宽度仍 8）"},
     {"from": "existing_copper", "to": "props.existingPrimitiveMode",
      "tier": "verified", "ref": PROBE6_REF,
      "note": "探针 6 以 \"remove\" 成功启动"},
@@ -75,6 +82,9 @@ def _present_fields(constraints: dict[str, Any]) -> set[str]:
             present.add("net_classes[].width_mil")
         if any("priority" in c for c in constraints["net_classes"] if isinstance(c, dict)):
             present.add("net_classes[].priority")
+    if any(isinstance(d, dict) and d.get("positive_net") and d.get("negative_net")
+           for d in (constraints.get("diff_pairs") or [])):
+        present.add("diff_pairs[].positive_net/.negative_net")
     for key, name in (("skip_nets", "skip_nets"), ("layer_dirs", "layer_dirs"),
                       ("diff_pairs", "diff_pairs"), ("keepouts", "keepouts"),
                       ("existing_copper", "existing_copper"), ("optimization", "optimization")):
@@ -125,9 +135,29 @@ def translate(constraints: dict[str, Any], board: dict[str, Any]) -> dict[str, A
             {**{"pairs": [dp.get("name")]}, **({"layers": list(dp["layers"])} if "layers" in dp else {})}
             for dp in diff_pairs if isinstance(dp, dict)
         ]
+        # extraPairs：由 diff_pairs[].positive_net/negative_net 定义差分对（板内无既有差分对时必需）
+        extra_pairs: list[dict[str, Any]] = []
+        missing_nets: list[Any] = []
+        board_diff_pairs = {str(x) for x in (board.get("diff_pairs") or [])}
+        for dp in diff_pairs:
+            if not isinstance(dp, dict):
+                continue
+            pos = dp.get("positive_net")
+            neg = dp.get("negative_net")
+            if isinstance(pos, str) and isinstance(neg, str) and pos and neg:
+                extra_pairs.append({"name": dp.get("name"), "p": pos, "n": neg})
+            elif dp.get("name") not in board_diff_pairs:
+                missing_nets.append(dp.get("name"))
+        if extra_pairs:
+            engine_config["extraPairs"] = extra_pairs
         warnings.append(
-            "diff_pairs → engineConfig.pairClasses：S0 探针 6 未单独实测（unverified），"
-            "M4 需实测确认后再作为硬门依据")
+            "diff_pairs → engineConfig.pairClasses：M4 探针对照实测——需「差分对存在」才生效"
+            "（extraPairs 或板内既有对）；匹配后 width 生效；gap 未观测到差异（unverified）；"
+            "layers 必须是数字数组（对象型会同步 INVALID_PARAM）")
+        if missing_nets:
+            warnings.append(
+                "diff_pairs %s 未给 positive_net/negative_net 且板内无同名差分对（现有: %s）："
+                "pairClasses 将静默不生效" % (missing_nets, sorted(board_diff_pairs)))
 
     existing_copper = constraints.get("existing_copper")
     if existing_copper is not None:
@@ -182,6 +212,7 @@ def translate(constraints: dict[str, Any], board: dict[str, Any]) -> dict[str, A
             "skip_nets": len(engine_config.get("skipNets") or []),
             "layers": len(engine_config.get("layers") or []),
             "pair_classes": len(engine_config.get("pairClasses") or []),
+            "extra_pairs": len(engine_config.get("extraPairs") or []),
             "keepouts": len(prologue_ops),
         },
     }

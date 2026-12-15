@@ -1,0 +1,9 @@
+COMMAND: <EDA_EXE> open --path <REPO>/.work/runs/pcb-pairp-match-5643608/esp32-s31/esp32-s31.eprj3 --headless true
+EXIT: 0
+---STDOUT---
+
+{"ok":true,"value":{"sessionId":"a7e82e09-9e1e-467f-8252-972e99039e0e","renderId":20,"path":"<REPO>/.work/runs/pcb-pairp-match-5643608/esp32-s31/esp32-s31.eprj3","headless":true},"logs":[],"durationMs":507}
+
+---STDERR---
+[1215/224044.068:ERROR:electron\shell\common\node_bindings.cc:485] Most NODE_OPTIONs are not supported in packaged apps. See documentation for more details.
+

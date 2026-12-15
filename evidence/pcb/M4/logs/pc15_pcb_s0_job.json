@@ -1,0 +1,9 @@
+COMMAND: <EDA_EXE> invoke --session a6852ace-b892-42d4-b5a4-5875cd669645 --code-file <REPO>/scripts/pcb_s0_job.js --timeout 180000 --args {"action": "cancel", "jobId": "fe-auto-mxot4z0d-kjahpb"}
+EXIT: 0
+---STDOUT---
+
+{"ok":true,"value":{"probeAction":"cancel","generatedAt":"2026-12-15T14:39:25.210Z","open":{"pcbCount":1,"pcbName":"PCB2","pcbUuid":"5997b37ea4c65fd9","tabId":"5997b37ea4c65fd9@1aa9925e039a247ffb5fef74d540695115e50ea90784924fd6e1915a0e3ab8ea","ready":true,"activated":true},"cancel":false},"logs":[],"durationMs":8}
+
+---STDERR---
+[1215/223923.473:ERROR:electron\shell\common\node_bindings.cc:485] Most NODE_OPTIONs are not supported in packaged apps. See documentation for more details.
+

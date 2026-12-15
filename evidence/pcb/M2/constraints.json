@@ -1,6 +1,6 @@
 {
   "schema": "pcb-constraints-evidence/1",
-  "generatedAt": "2026-12-15T21:45:16+0800",
+  "generatedAt": "2026-12-15T22:46:14+0800",
   "pcb": "PCB2.epcb2",
   "pcbSha256": "15e6c230a1b6f3ef4249d54799d4bf3a39792510a8574abd49cffd5487e0f65a",
   "boardId": "pcb2",
@@ -11,38 +11,67 @@
   "constraints": {
     "schema": "pcb-constraint/1",
     "board_id": "pcb2",
-    "intent": "USB差分对与时钟信号优先布线；VBUS/ESP_3V3加宽至20mil并高优先级；GND本轮跳过；U2周边120mil禁布；已有走线全部重布；极速模式。",
+    "intent": "USB差分对与时钟优先走线，VBUS/ESP_3V3加宽至20mil并高优先级，GND本轮跳过，U2周边120mil禁布，已有铜全部重布，极速模式。",
     "net_classes": [
       {
-        "name": "USB_DIFF",
+        "name": "90OHM-USB",
         "nets": [
           "USB0_DP",
           "USB0_DN"
         ],
-        "width_mil": 8,
+        "width_mil": 6,
         "priority": 95
       },
       {
-        "name": "CLOCK",
-        "nets": [
-          "XTAL_N",
-          "XTAL_P",
-          "SPICLK",
-          "SD_CLK",
-          "DVP_XCLK",
-          "DVP_PCLK"
-        ],
-        "width_mil": 6,
-        "priority": 85
-      },
-      {
-        "name": "POWER_20MIL",
+        "name": "PWR-20MIL",
         "nets": [
           "VBUS",
           "ESP_3V3"
         ],
         "width_mil": 20,
         "priority": 90
+      },
+      {
+        "name": "CLK-PRI",
+        "nets": [
+          "XTAL_N",
+          "XTAL_P",
+          "DVP_XCLK",
+          "SD_CLK",
+          "SPICLK"
+        ],
+        "width_mil": 4.5,
+        "priority": 85
+      },
+      {
+        "name": "POW-3V3",
+        "nets": [
+          "AUD_3V3",
+          "IMU_3V3",
+          "LCD_3V3",
+          "PORT_3V3",
+          "SD_3V3",
+          "VDD_SPI"
+        ],
+        "width_mil": 12,
+        "priority": 70
+      },
+      {
+        "name": "POW-5V",
+        "nets": [
+          "PORT_5V",
+          "VCC"
+        ],
+        "width_mil": 12,
+        "priority": 70
+      },
+      {
+        "name": "POW-BAT",
+        "nets": [
+          "VBAT"
+        ],
+        "width_mil": 12,
+        "priority": 65
       }
     ],
     "skip_nets": [
@@ -50,7 +79,9 @@
     ],
     "diff_pairs": [
       {
-        "name": "USB0",
+        "name": "90OHM-USB",
+        "positive_net": "USB0_DP",
+        "negative_net": "USB0_DN",
         "layers": [
           1,
           2

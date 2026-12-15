@@ -69,13 +69,36 @@ const netSet = new Set();
 for (const p of geo.pads) if (p.net) netSet.add(String(p.net));
 for (const t of geo.tracks) if (t.net) netSet.add(String(t.net));
 for (const v of geo.vias) if (v.net) netSet.add(String(v.net));
-// 也纳入 NET 记录里声明的网名（可能只有单端/未布线）
+// 离线收集 netType（网络类）与 differentialName（差分对名，通常为空）。
+// 注意：NET 记录 id 里的网名（["NET","<name>"]）含 220 个，其中 44 个无任何焊盘/走线几何
+// （如 USB_DM/GPIO* 等残留声明）；在线 pcb_Net.getAllNetsName() 与几何网名一致 = 176。
+// 为与在线口径一致，nets 只取几何网名（焊盘/走线/过孔），不把 NET 记录声明名并入。
+const netClassMap = {};
+const diffPairSet = new Set();
+const declaredNetNames = new Set();
 for (const r of main.records) {
   if (r.type === 'NET' && r.body) {
-    const n = r.body.name || r.body.netName || r.body.net;
-    if (n) netSet.add(String(n));
+    let n = r.body.name || r.body.netName || r.body.net;
+    if (!n) {
+      try {
+        const a = JSON.parse(String(r.id));
+        if (Array.isArray(a) && a.length > 1) n = a[1];
+      } catch (e) { /* ignore */ }
+    }
+    if (n) declaredNetNames.add(String(n));
+    const t = r.body.netType;
+    if (n && t) {
+      const key = String(t);
+      if (!netClassMap[key]) netClassMap[key] = new Set();
+      netClassMap[key].add(String(n));
+    }
+    if (r.body.differentialName) diffPairSet.add(String(r.body.differentialName));
   }
 }
+const netClasses = Object.keys(netClassMap).sort().map((name) => ({
+  name, nets: Array.from(netClassMap[name]).sort(),
+}));
+const diffPairs = Array.from(diffPairSet).sort();
 const refSet = new Set();
 for (const p of geo.pads) if (p.ref) refSet.add(String(p.ref));
 for (const r of componentRefs) refSet.add(r); // 组件位号全集（含 0 焊盘元件）
@@ -108,6 +131,8 @@ const out = {
   layers,
   nets: Array.from(netSet).sort(),
   refs: Array.from(refSet).sort(),
+  net_classes: netClasses,
+  diff_pairs: diffPairs,
   counts: {
     components: componentCount,
     pads: geo.pads.length,
@@ -116,6 +141,7 @@ const out = {
     strings: geo.strings.length,
     nets: netSet.size,
     refs: refSet.size,
+    declared_nets: declaredNetNames.size,
   },
   min_trace_width_mil: minTrace,
 };

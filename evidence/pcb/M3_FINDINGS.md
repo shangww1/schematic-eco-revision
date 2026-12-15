@@ -100,7 +100,7 @@
 | 项 | 结果 |
 |---|---|
 | `pytest pcb_cases/test_pcb_m3_board.py -q` | **7 passed** |
-| `pytest pcb_cases/ -q` | **75 passed / 7 skipped**（6 在线 EDA gate + 1 真实 LLM gate） |
+| `pytest pcb_cases/ -q` | **75 passed / 7 skipped**（6 在线 EDA gate + 1 真实 LLM gate；M4 探针加入后为 8 skipped，见 `M4_PRECHECK.md`） |
 | `pytest pcb_cases/test_pcb_m2_constraints.py pcb_cases/test_pcb_m2_translate.py -q` | 43 passed |
 | `pytest cases/ -q` | 102 passed / 25 skipped（零回归） |
 | `check_no_secrets` 五面 | 0 命中 |

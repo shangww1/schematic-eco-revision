@@ -186,6 +186,18 @@ def validate_against_board(obj: Any, board: dict[str, Any]) -> list[dict[str, An
                 errors.append({"code": "UNKNOWN_LAYER",
                                "path": "$.diff_pairs[%d].layers[%d]" % (i, j),
                                "detail": "铜层 %s 不存在（可用: %s）" % (lid, sorted(layer_ids))})
+        pos = dp.get("positive_net")
+        neg = dp.get("negative_net")
+        for field, net in (("positive_net", pos), ("negative_net", neg)):
+            if isinstance(net, str) and net:
+                if net not in nets:
+                    errors.append({"code": "UNKNOWN_NET",
+                                   "path": "$.diff_pairs[%d].%s" % (i, field),
+                                   "detail": "板况中不存在网名: %s" % net})
+        if isinstance(pos, str) and isinstance(neg, str) and pos and pos == neg:
+            errors.append({"code": "DIFF_PAIR_SAME_NET",
+                           "path": "$.diff_pairs[%d].negative_net" % i,
+                           "detail": "差分对正负网络不能相同: %s" % pos})
 
     for i, ko in enumerate(obj.get("keepouts") or []):
         if not isinstance(ko, dict):
@@ -297,7 +309,11 @@ def valid_constraints(board: dict[str, Any]) -> dict[str, Any]:
             {"layer_id": layer_ids[1], "dir": "H"},
         ]
     if usb:
-        out["diff_pairs"] = [{"name": "USB0_DP_DN", "layers": layer_ids[:2] if layer_ids else []}]
+        dp: dict[str, Any] = {"name": "USB0_DP_DN", "layers": layer_ids[:2] if layer_ids else []}
+        if len(usb) >= 2 and usb[0] != usb[1]:
+            dp["positive_net"] = usb[0]
+            dp["negative_net"] = usb[1]
+        out["diff_pairs"] = [dp]
     out["keepouts"] = [{"anchor_ref": anchor, "radius_mil": 120, "rule_type": "no_route"}]
     out["existing_copper"] = "remove"
     out["optimization"] = "ultra_fast"
@@ -373,6 +389,12 @@ def negative_controls(board: dict[str, Any]) -> dict[str, Any]:
     def _unknown_net(o: dict[str, Any]) -> None:
         o["skip_nets"] = ["NOT_A_NET"]
 
+    def _dp_unknown_net(o: dict[str, Any]) -> None:
+        o["diff_pairs"][0]["positive_net"] = "NOT_A_NET"
+
+    def _dp_same_net(o: dict[str, Any]) -> None:
+        o["diff_pairs"][0]["negative_net"] = o["diff_pairs"][0]["positive_net"]
+
     cases_spec = [
         _negative_case("NC01", "根级塞入 x/y 坐标字段", _mut(lambda o: o.update({"x": 10, "y": 20})),
                        expected_error_codes=["GEOMETRY_FIELD"]),
@@ -402,6 +424,10 @@ def negative_controls(board: dict[str, Any]) -> dict[str, Any]:
         _negative_case("NC14", "board_id 与板况不一致",
                        _mut(lambda o: o.update({"board_id": "not_this_board"})),
                        expected_error_codes=["BOARD_ID_MISMATCH"]),
+        _negative_case("NC15", "diff_pairs[0].positive_net 为发明网名 NOT_A_NET", _dp_unknown_net,
+                       expected_error_codes=["UNKNOWN_NET"]),
+        _negative_case("NC16", "diff_pairs[0] 正负网络同名", _dp_same_net,
+                       expected_error_codes=["DIFF_PAIR_SAME_NET"]),
     ]
 
     cases: list[dict[str, Any]] = []
@@ -457,7 +483,8 @@ SYSTEM_PROMPT = """你是 PCB 布线约束编译器。你只输出「约束」�
 5. layer_dirs[].layer_id 与 diff_pairs[].layers 必须来自给定板况的铜层 id。
 6. keepouts 只给 anchor_ref（位号）+ radius_mil + rule_type，不要给坐标。
 7. width_mil 单位 mil，必须 >= min_trace_width_mil；priority 0..100；diff_pairs 的 name 是差分对名（不是网名列表）。
-8. board_id 必须逐字等于给定板况的 board_id；intent 用一句话概括（不超过 200 字符，不得含坐标）。
+8. diff_pairs 建议同时给出 positive_net 与 negative_net（两个不同的真实网络名，来自板况 nets）：翻译层会用它们写 engineConfig.extraPairs 定义差分对；若板内已有同名差分对（见板况 diff_pairs）可省略。
+9. board_id 必须逐字等于给定板况的 board_id；intent 用一句话概括（不超过 200 字符，不得含坐标）。
 """
 
 
@@ -468,6 +495,8 @@ def _board_context(board: dict[str, Any]) -> dict[str, Any]:
         "layers": board.get("layers"),
         "nets": board.get("nets"),
         "refs": board.get("refs"),
+        "net_classes": board.get("net_classes"),
+        "diff_pairs": board.get("diff_pairs"),
         "min_trace_width_mil": board.get("min_trace_width_mil"),
         "counts": board.get("counts"),
     }
@@ -675,6 +704,8 @@ def write_evidence(pcb_path: str | Path, intent: str, *,
         "layers": board.get("layers"),
         "nets": board.get("nets"),
         "refs": board.get("refs"),
+        "net_classes": board.get("net_classes"),
+        "diff_pairs": board.get("diff_pairs"),
         "counts": board.get("counts"),
         "min_trace_width_mil": board.get("min_trace_width_mil"),
     }
