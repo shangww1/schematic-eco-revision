@@ -88,8 +88,8 @@ const c = {}; for (const f of res.findings) c[f.code] = (c[f.code]||0)+1;
 console.log(JSON.stringify({codes: c}));
 """)
     assert "D005" not in r["codes"], "D005 仍在：板框识别改动没生效"
-    # D001/D002 计数与改 drc.js 之前一致（DEFAULTS 下）
-    assert r["codes"].get("D001", 0) == 4823
+    # D002 计数与改 drc.js 之前一致（DEFAULTS 下）；D001 为精确几何口径（M4 修正 bbox 近似后 4823→2787）
+    assert r["codes"].get("D001", 0) == 2787
     assert r["codes"].get("D002", 0) == 1231
 
 
@@ -110,7 +110,7 @@ def test_review_real_board_statuses(tmp_path):
     assert rules["R3"]["status"] == "fail" and rules["R3"]["violations_count"] == 11
     assert rules["R4"]["status"] == "skip"
     assert rules["R5"]["status"] == "fail"
-    assert rules["R5"]["counts"]["D001"] == 2748
+    assert rules["R5"]["counts"]["D001"] == 792  # 精确几何口径（M4 修正 bbox 近似后 2748→792）
     assert d["summary"] == {"pass": 1, "fail": 3, "skip": 1}
     assert d["pcbSha256"].startswith("15e6c230")
 

@@ -35,7 +35,7 @@
 | **R2 回流连续性** | **pass**（0 条） | `coverage_radius_mil=30`；ground_nets=[GND, AGND] | 436 个 via 全部被 GND/AGND 铜多边形覆盖（点到多边形距离 0，`vias_covered=436`，220 个地铜多边形） |
 | **R3 去耦距离** | **fail**（11 条） | `max_distance_mil=200`；52 对显式配对（标定生成：2 脚电容一端 GND/AGND、另一端电源网 → 同网最近 IC 引脚） | 41 对 ≤200 mil，**11 对超阈**（最远：C13→U2 202.7、C82→U3 204.4、C12→U2 235.9、C55→U5 242、…、C78→U4 434 mil） |
 | **R4 开尔文接法** | **skip** | 无阈值（拓扑判定） | PCB2.epcb2 **无 shunt/sense/current 声明组**（`rules.R4.groups=[]`）→ 不判；合成几何明/暗两态在负对照里验过 |
-| **R5 线宽/间距** | **fail**（2748 条） | `clearance=3.54mil, min_track=3.54mil`（嘉立创 FR4 4 层 1oz → 0.09mm，`jlc-dfm-standards.json`）；经 `drc.runDrc` 过滤 D001/D002 | D001 **2748**、D002 0（`drc_all_codes`：D001 2748 / D003 9 / D004 61 / D007 1 / D010 436 / D011 12）；证据只存前 20 条样本 + 计数 |
+| **R5 线宽/间距** | **fail**（792 条） | `clearance=3.54mil, min_track=3.54mil`（嘉立创 FR4 4 层 1oz → 0.09mm，`jlc-dfm-standards.json`）；经 `drc.runDrc` 过滤 D001/D002 | D001 **792**、D002 0（`drc_all_codes`：D001 792 / D003 9 / D004 61 / D007 1 / D010 436 / D011 12）；证据只存前 20 条样本 + 计数。**2026-12-16 口径修订**：D001 由「线段外接矩形 bbox 间距」改为**精确几何间距**（线段到矩形/线段的真实距离 − 线宽一半），PCB2 上 D001 由 2748 → 792（旧值高估源于 45° 斜线的 bbox 远大于铜皮；修订说明见 §6） |
 
 - 几何摘要：pads 792 / tracks 2263 / vias 436 / strings 21 / 铜多边形 315（fill 13 + pour 15 + poured 287；孤立 POURED 8）/ parse_errors 0。
 - 板框：layer 11 的 14 条 POLY 合并 bbox = `0,0 → 2519.685, 2519.6856` mil（64.00×64.00 mm）；改 drc.js 后 `runDrc` 不再报 D005。
@@ -48,7 +48,7 @@
 | R1 凸包面积 | n=8：min 228.8 / p50 14592 / p90 21637 / max 199424 mil² | 50000 mil²（≈32 mm²，取在 p90 与 max 之间，SD_CLK 命中） |
 | R2 via→地铜距离 | 436 个 via：min=p50=p90=p99=max=0 | 半径 30 mil（≥ 过孔盘量级；所有通过） |
 | R3 配对距离 | 52 对：min 6.1 / p50 … / max 434 mil | 200 mil（计划经验值；41 通过 / 11 超阈） |
-| R5 DRC | DEFAULTS（10/8 mil）：D001 4823、D002 1231；嘉立创 4 层 1oz（3.54 mil）：D001 2748、D002 0 | 用嘉立创阈值（不用 drc DEFAULTS，否则全是误报） |
+| R5 DRC | DEFAULTS（10/8 mil）：D001 2787、D002 1231；嘉立创 4 层 1oz（3.54 mil）：D001 792、D002 0（2026-12-16 精确几何口径；旧 bbox 口径为 4823 / 2748） | 用嘉立创阈值（不用 drc DEFAULTS，否则全是误报） |
 
 ### 2.2 负对照（P2，`negative_control.json`）——`all_detected: true`
 
@@ -58,7 +58,7 @@
 | R2 | 把一个 via 挪到远离 GND 铜的空白点 (40,1680)（距 230 mil） | fail，1 条违规 |
 | R3 | C17 的 COMPONENT.x 右移 1500 | fail，12 条违规（含 C17） |
 | R4 | 合成几何：sense 引脚 net === 电流路径 net | fail 1 条；换成独立网络 → pass（明/暗两态） |
-| R5 | 一条走线 width 改 1 mil | fail，D002 1 条（D001 2747） |
+| R5 | 一条走线 width 改 1 mil | fail，D002 1 条（D001 791） |
 
 ---
 
@@ -137,6 +137,19 @@
 - DFM 为**离线移植**（数据来自 `.epcb2` 而非在线 API），与扩展在线版的数值可能有差（tier=offline-parse）；已移植 18 项之外 7 项 skip。
 - DFM 的板材/板厚由参数给定（FR4 / 1.6mm），与扩展对话框手填一致（非设计文件读取）。
 - M1 只做审查（不写 PCB）；after 对比留给 M4。
+
+### 6.1 2026-12-16 口径修订（M4 真实布线暴露的测量缺陷）
+
+M4 在 INA199 上跑官方自动布线后，离线 DRC 给出 24 条「新违规」，逐条复核发现三处测量缺陷并已修（`scripts/lib/drc.js`）：
+
+| 项 | 问题 | 修订 | 影响（PCB2 母本） |
+|---|---|---|---|
+| **D001 间距** | 旧实现用线段**外接矩形 bbox** 再算 rect 间距；45° 斜线的 bbox 远大于真实铜皮 → 误报（INA199 上 9 条 D001 精确间距 6.33–30.97 mil 全部达标） | 改为**精确几何**：track–track 用线段间距 − 两线宽/2；track–pad 用线段到矩形距离 − 线宽/2；pad–pad 不变 | D001：R5 口径 2748 → **792**；DEFAULTS 口径 4823 → **2787** |
+| **D009 钻径** | `minDrill: 12` mil 与 0.30 mm（=11.811 mil）取整不一致 → 0.3 mm 标准过孔（hole=11.811）被误判 | `minDrill` 改 11.81（0.30 mm 精确值） | PCB2 无 D009（无影响） |
+| **D012 折角** | 0.35 mil 的焊盘旁微段（路由器数值尾巴）与 45° 段相接，算出 44.84° < 45° → 误报 | 折角检查忽略 < 1 mil 的微段 | PCB2 无 D012（无影响） |
+
+- 受影响的 M1 证据已重生成：`review_before.json`、`geometry_before.json`、`threshold_calibration.json`、`negative_control.json`；`test_pcb_m1_review.py` 对应数字更新（4823→2787、2748→792）。
+- 另有 P6 口径对齐（M4 编排器）：`drc_before/after` 统一按 routed 规则集评估（0 走线的 before 板也评 D004/D006），不再与 placed-only 模式的 0 条混比。
 
 ---
 

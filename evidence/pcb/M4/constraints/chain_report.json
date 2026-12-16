@@ -1,0 +1,152 @@
+{
+  "schema": "pcb-m4-constraints-report/1",
+  "generatedAt": "2026-12-16T22:17:31+0800",
+  "board": {
+    "pcb": "PCB1.epcb2",
+    "sha256": "30936ec55803d108a5bc9dfe09247fa7a19d67852f7125ce5a40abdd3d518b81",
+    "board_id": "ina199_demo"
+  },
+  "keyNets": [
+    "ADC_IN",
+    "INA_OUT",
+    "SENSE_IN_N",
+    "SENSE_IN_P"
+  ],
+  "skipNets": [
+    "3V3",
+    "GND",
+    "I2C_SCL",
+    "I2C_SDA",
+    "LED_A",
+    "LED_DRV",
+    "LOAD_5V",
+    "NC",
+    "RESET",
+    "VBUS_5V"
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "intent": "本轮只布电流检测与采样关键网络：ADC_IN、INA_OUT、SENSE_IN_P、SENSE_IN_N 四网组成一个网络类（线宽 8mil、优先级 50）；其余网络（3V3、GND、I2C_SCL、I2C_SDA、LED_A、LED_DRV、LOAD_5V、NC、RESET、VBUS_5V）本轮不参与自动布线；已有走线全部重布；使用极速模式；不要禁布区、差分对和层方向。",
+      "intentLength": 187,
+      "useLlm": true,
+      "accepted": true,
+      "reason": null,
+      "errors": [],
+      "attempts": 1,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "latency_ms": 1483,
+      "usage": {
+        "prompt_tokens": 1607,
+        "completion_tokens": 240,
+        "total_tokens": 1847,
+        "prompt_tokens_details": {
+          "cached_tokens": 1408
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 48
+        },
+        "prompt_cache_hit_tokens": 1408,
+        "prompt_cache_miss_tokens": 199
+      },
+      "finishReason": "stop",
+      "negativeTotal": 16,
+      "negativeBlocked": 16,
+      "negativeAllBlocked": true,
+      "constraintsSnapshot": {
+        "schema": "pcb-constraint/1",
+        "board_id": "ina199_demo",
+        "intent": "本轮只布电流检测与采样关键网络（ADC_IN、INA_OUT、SENSE_IN_P、SENSE_IN_N），8mil 线宽、优先级 50，其余网络本轮跳过，已有走线全部重布，极速模式，不加禁布区/差分对/层方向。",
+        "net_classes": [
+          {
+            "name": "CURRENT_SENSE",
+            "nets": [
+              "ADC_IN",
+              "INA_OUT",
+              "SENSE_IN_P",
+              "SENSE_IN_N"
+            ],
+            "width_mil": 8,
+            "priority": 50
+          }
+        ],
+        "skip_nets": [
+          "3V3",
+          "GND",
+          "I2C_SCL",
+          "I2C_SDA",
+          "LED_A",
+          "LED_DRV",
+          "LOAD_5V",
+          "NC",
+          "RESET",
+          "VBUS_5V"
+        ],
+        "existing_copper": "remove",
+        "optimization": "ultra_fast"
+      },
+      "equiv": true,
+      "diffs": [],
+      "translationCounts": {
+        "classes": 1,
+        "skip_nets": 10,
+        "layers": 0,
+        "pair_classes": 0,
+        "extra_pairs": 0,
+        "keepouts": 0
+      },
+      "warnings": [],
+      "propsSummary": {
+        "classes": [
+          {
+            "name": "CURRENT_SENSE",
+            "nets": [
+              "ADC_IN",
+              "INA_OUT",
+              "SENSE_IN_P",
+              "SENSE_IN_N"
+            ],
+            "width": 8,
+            "priority": 50
+          }
+        ],
+        "skipCount": 10,
+        "optimization": 2,
+        "existingPrimitiveMode": "remove"
+      }
+    }
+  ],
+  "final": {
+    "source": "llm",
+    "equiv": true,
+    "diffs": [],
+    "round": 1,
+    "constraintsSha256": "f31b2bbffa9f5e15ba03f6db07e26bc7b306ac62b8b3788cac92146f29c42922",
+    "translationSha256": "e8fc5ff4e727c190a3b10b8b98cc6539a44830029e630973234de6ffa495d237",
+    "propsSummary": {
+      "classes": [
+        {
+          "name": "CURRENT_SENSE",
+          "nets": [
+            "ADC_IN",
+            "INA_OUT",
+            "SENSE_IN_P",
+            "SENSE_IN_N"
+          ],
+          "width": 8,
+          "priority": 50
+        }
+      ],
+      "skipCount": 10,
+      "optimization": 2,
+      "existingPrimitiveMode": "remove"
+    }
+  },
+  "fallback": false,
+  "notes": [
+    "board_summary 由现版 pcb_board_summary.js 生成（含 net_classes/diff_pairs/counts.declared_nets）",
+    "首跑固定参数：4 关键网进 net_classes、其余 10 网 skipNets、optimization=2、existingPrimitiveMode=remove、不传 layers/pairClasses/extraPairs",
+    "等价策略：语义等价为准 + 一次重试（最多 2 轮）；仍不等价则 fallback=true 并如实记录"
+  ]
+}

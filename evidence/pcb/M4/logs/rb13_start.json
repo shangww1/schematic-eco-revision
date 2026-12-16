@@ -1,0 +1,9 @@
+COMMAND: <EDA_EXE> invoke --session 31d48827-20af-4072-9af7-98af06bdf2fa --code-file <REPO>/scripts/pcb_autoroute_invoke.js --timeout 180000 --args {"action": "start", "props": {"optimization": 2, "existingPrimitiveMode": "remove", "engineConfig": {"classes": [{"name": "M4_KEY", "nets": ["ADC_IN", "INA_OUT", "SENSE_IN_N", "SENSE_IN_P"], "width": 8, "priority": 50}], "skipNets": ["3V3", "GND", "I2C_SCL", "I2C_SDA", "LED_A", "LED_DRV", "LOAD_5V", "NC", "RESET", "VBUS_5V"]}}}
+EXIT: 0
+---STDOUT---
+
+{"ok":true,"value":{"action":"start","generatedAt":"2026-12-16T08:38:38.569Z","open":{"pcbCount":1,"pcbName":"PCB1","pcbUuid":"bd39c128c9ed4f47","tabId":"bd39c128c9ed4f47@12295811cf14f40bf08d56715dc1fd648f2bc8c932fd8a86105a3a3029617c03","ready":true,"activated":true},"props":{"optimization":2,"existingPrimitiveMode":"remove","engineConfig":{"classes":[{"name":"M4_KEY","nets":["ADC_IN","INA_OUT","SENSE_IN_N","SENSE_IN_P"],"width":8,"priority":50}],"skipNets":["3V3","GND","I2C_SCL","I2C_SDA","LED_A","LED_DRV","LOAD_5V","NC","RESET","VBUS_5V"]}},"start":{"threw":false,"job":{"jobId":"fe-auto-mxpvp1wu-qaawjg"}}},"logs":[],"durationMs":11}
+
+---STDERR---
+[1216/163836.798:ERROR:electron\shell\common\node_bindings.cc:485] Most NODE_OPTIONs are not supported in packaged apps. See documentation for more details.
+

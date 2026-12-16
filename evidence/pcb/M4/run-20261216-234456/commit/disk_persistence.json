@@ -1,0 +1,41 @@
+{
+  "schema": "pcb-disk-persistence/1",
+  "before": {
+    "file_sha256": "30936ec55803d108a5bc9dfe09247fa7a19d67852f7125ce5a40abdd3d518b81",
+    "size": 240580,
+    "tracks": 0
+  },
+  "after": {
+    "file_sha256": "91333ae4e7bceaf0fc053d2fb6b808d73bb4029dd503dc85f057cfde1731e977",
+    "size": 248351,
+    "tracks": 28
+  },
+  "stableReads": [
+    {
+      "t_ms": 0,
+      "sha256": "91333ae4e7bceaf0fc053d2fb6b808d73bb4029dd503dc85f057cfde1731e977",
+      "size": 248351,
+      "mtime_ns": 1797435926671569100
+    },
+    {
+      "t_ms": 502,
+      "sha256": "91333ae4e7bceaf0fc053d2fb6b808d73bb4029dd503dc85f057cfde1731e977",
+      "size": 248351,
+      "mtime_ns": 1797435926671569100
+    },
+    {
+      "t_ms": 1003,
+      "sha256": "91333ae4e7bceaf0fc053d2fb6b808d73bb4029dd503dc85f057cfde1731e977",
+      "size": 248351,
+      "mtime_ns": 1797435926671569100
+    }
+  ],
+  "stable": true,
+  "changed": true,
+  "persisted": true,
+  "crossCheck": {
+    "onlineLines": 30,
+    "offlineTracks": 28,
+    "equal": false
+  }
+}

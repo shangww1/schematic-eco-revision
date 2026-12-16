@@ -1,0 +1,9 @@
+COMMAND: <EDA_EXE> invoke --session cddf683f-d1fe-4192-b701-743a51fc0cbb --code-file <REPO>/scripts/pcb_autoroute_invoke.js --timeout 180000 --args {"action": "readback"}
+EXIT: 0
+---STDOUT---
+
+{"ok":true,"value":{"action":"readback","generatedAt":"2026-12-16T08:37:59.925Z","open":{"pcbCount":1,"pcbName":"PCB1","pcbUuid":"bd39c128c9ed4f47","tabId":"bd39c128c9ed4f47@89f6e0dcf84c51c1f33cd03c9139e3214f8048adf9d59b8a0765ea5c60b08165","ready":true,"activated":true},"counts":{"lines":0,"vias":0,"pads":55,"nets":14,"byNet":{}}},"logs":[],"durationMs":277}
+
+---STDERR---
+[1216/163758.223:ERROR:electron\shell\common\node_bindings.cc:485] Most NODE_OPTIONs are not supported in packaged apps. See documentation for more details.
+

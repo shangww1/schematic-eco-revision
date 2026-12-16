@@ -1,6 +1,6 @@
 {
   "schema": "pcb-negative-control/1",
-  "generatedAt": "2026-12-15T13:08:14.106Z",
+  "generatedAt": "2026-12-16T16:16:50.133Z",
   "pcb": "PCB2.epcb2",
   "pcbSha256": "15e6c230a1b6f3ef4249d54799d4bf3a39792510a8574abd49cffd5487e0f65a",
   "note": "每条规则造一处违规，必须被检出；detected=false 表示规则恒真/失效",
@@ -89,9 +89,9 @@
       "expected": "fail with D002",
       "detected": true,
       "status": "fail",
-      "violations_count": 2748,
+      "violations_count": 792,
       "counts": {
-        "D001": 2747,
+        "D001": 791,
         "D002": 1
       }
     }

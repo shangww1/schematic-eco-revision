@@ -1,0 +1,71 @@
+{
+  "schema": "pcb-board-summary/1",
+  "generatedAt": "2026-12-16T22:17:30+0800",
+  "board_id": "ina199_demo",
+  "pcb": "PCB1.epcb2",
+  "pcbSha256": "30936ec55803d108a5bc9dfe09247fa7a19d67852f7125ce5a40abdd3d518b81",
+  "layers": [
+    {
+      "id": 1,
+      "name": "Top Layer",
+      "type": "TOP"
+    },
+    {
+      "id": 2,
+      "name": "Bottom Layer",
+      "type": "BOTTOM"
+    }
+  ],
+  "nets": [
+    "3V3",
+    "ADC_IN",
+    "GND",
+    "I2C_SCL",
+    "I2C_SDA",
+    "INA_OUT",
+    "LED_A",
+    "LED_DRV",
+    "LOAD_5V",
+    "NC",
+    "RESET",
+    "SENSE_IN_N",
+    "SENSE_IN_P",
+    "VBUS_5V"
+  ],
+  "refs": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "D1",
+    "J1",
+    "J2",
+    "J3",
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "U1",
+    "U2",
+    "U3"
+  ],
+  "net_classes": [],
+  "diff_pairs": [],
+  "counts": {
+    "components": 21,
+    "pads": 55,
+    "tracks": 0,
+    "vias": 0,
+    "strings": 0,
+    "nets": 14,
+    "refs": 21,
+    "declared_nets": 14
+  },
+  "min_trace_width_mil": 3.94
+}

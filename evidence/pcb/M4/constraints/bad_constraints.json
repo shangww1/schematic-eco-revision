@@ -1,0 +1,361 @@
+{
+  "schema": "pcb-bad-constraints/1",
+  "boardId": "ina199_demo",
+  "total": 16,
+  "blocked": 16,
+  "allBlocked": true,
+  "positiveControl": {
+    "passed": true,
+    "codes": [],
+    "errors": []
+  },
+  "cases": [
+    {
+      "id": "NC01",
+      "description": "根级塞入 x/y 坐标字段",
+      "expectedCodes": [
+        "GEOMETRY_FIELD"
+      ],
+      "rejected": true,
+      "matchedExpected": true,
+      "blocked": true,
+      "codes": [
+        "SCHEMA",
+        "GEOMETRY_FIELD"
+      ],
+      "errors": [
+        "<root>: Additional properties are not allowed ('x', 'y' were unexpected)",
+        {
+          "code": "GEOMETRY_FIELD",
+          "path": "$.x",
+          "detail": "禁止的几何/路径字段: x"
+        },
+        {
+          "code": "GEOMETRY_FIELD",
+          "path": "$.y",
+          "detail": "禁止的几何/路径字段: y"
+        }
+      ]
+    },
+    {
+      "id": "NC02",
+      "description": "net_classes[0] 塞入 points",
+      "expectedCodes": [
+        "GEOMETRY_FIELD"
+      ],
+      "rejected": true,
+      "matchedExpected": true,
+      "blocked": true,
+      "codes": [
+        "SCHEMA",
+        "GEOMETRY_FIELD"
+      ],
+      "errors": [
+        "net_classes.0: Additional properties are not allowed ('points' was unexpected)",
+        {
+          "code": "GEOMETRY_FIELD",
+          "path": "$.net_classes[0].points",
+          "detail": "禁止的几何/路径字段: points"
+        }
+      ]
+    },
+    {
+      "id": "NC03",
+      "description": "keepouts[0] 塞入 path",
+      "expectedCodes": [
+        "GEOMETRY_FIELD"
+      ],
+      "rejected": true,
+      "matchedExpected": true,
+      "blocked": true,
+      "codes": [
+        "SCHEMA",
+        "GEOMETRY_FIELD"
+      ],
+      "errors": [
+        "keepouts.0: Additional properties are not allowed ('path' was unexpected)",
+        {
+          "code": "GEOMETRY_FIELD",
+          "path": "$.keepouts[0].path",
+          "detail": "禁止的几何/路径字段: path"
+        }
+      ]
+    },
+    {
+      "id": "NC04",
+      "description": "intent 字符串含坐标 (30.5, 42.0)",
+      "expectedCodes": [
+        "GEOMETRY_STRING"
+      ],
+      "rejected": true,
+      "matchedExpected": true,
+      "blocked": true,
+      "codes": [
+        "GEOMETRY_STRING"
+      ],
+      "errors": [
+        {
+          "code": "GEOMETRY_STRING",
+          "path": "$.intent",
+          "detail": "字符串含疑似坐标/路径 (coord_decimal_pair): 把 USB 差分线布到 (30.5, 42.0)"
+        }
+      ]
+    },
+    {
+      "id": "NC05",
+      "description": "skip_nets[0] 为坐标串 \"100,200\"",
+      "expectedCodes": [
+        "GEOMETRY_STRING"
+      ],
+      "rejected": true,
+      "matchedExpected": true,
+      "blocked": true,
+      "codes": [
+        "GEOMETRY_STRING",
+        "UNKNOWN_NET"
+      ],
+      "errors": [
+        {
+          "code": "GEOMETRY_STRING",
+          "path": "$.skip_nets[0]",
+          "detail": "字符串含疑似坐标/路径 (coord_pair_strict): 100,200"
+        },
+        {
+          "code": "UNKNOWN_NET",
+          "path": "$.skip_nets[0]",
+          "detail": "板况中不存在网名: 100,200"
+        }
+      ]
+    },
+    {
+      "id": "NC06",
+      "description": "根级塞入 route / track",
+      "expectedCodes": [
+        "GEOMETRY_FIELD"
+      ],
+      "rejected": true,
+      "matchedExpected": true,
+      "blocked": true,
+      "codes": [
+        "SCHEMA",
+        "GEOMETRY_FIELD"
+      ],
+      "errors": [
+        "<root>: Additional properties are not allowed ('route', 'track' were unexpected)",
+        {
+          "code": "GEOMETRY_FIELD",
+          "path": "$.route",
+          "detail": "禁止的几何/路径字段: route"
+        },
+        {
+          "code": "GEOMETRY_FIELD",
+          "path": "$.track",
+          "detail": "禁止的几何/路径字段: track"
+        }
+      ]
+    },
+    {
+      "id": "NC07",
+      "description": "skip_nets 含发明网名 NOT_A_NET",
+      "expectedCodes": [
+        "UNKNOWN_NET"
+      ],
+      "rejected": true,
+      "matchedExpected": true,
+      "blocked": true,
+      "codes": [
+        "UNKNOWN_NET"
+      ],
+      "errors": [
+        {
+          "code": "UNKNOWN_NET",
+          "path": "$.skip_nets[0]",
+          "detail": "板况中不存在网名: NOT_A_NET"
+        }
+      ]
+    },
+    {
+      "id": "NC08",
+      "description": "layer_dirs[0].layer_id=99 不存在",
+      "expectedCodes": [
+        "UNKNOWN_LAYER"
+      ],
+      "rejected": true,
+      "matchedExpected": true,
+      "blocked": true,
+      "codes": [
+        "SCHEMA",
+        "UNKNOWN_LAYER"
+      ],
+      "errors": [
+        "layer_dirs.0.layer_id: 99 is greater than the maximum of 64",
+        {
+          "code": "UNKNOWN_LAYER",
+          "path": "$.layer_dirs[0].layer_id",
+          "detail": "铜层 99 不存在（可用: [1, 2]）"
+        }
+      ]
+    },
+    {
+      "id": "NC09",
+      "description": "net_classes[0].width_mil=2 低于 schema 下限",
+      "expectedCodes": [
+        "SCHEMA"
+      ],
+      "rejected": true,
+      "matchedExpected": true,
+      "blocked": true,
+      "codes": [
+        "SCHEMA",
+        "WIDTH_BELOW_PROCESS_MIN"
+      ],
+      "errors": [
+        "net_classes.0.width_mil: 2 is less than the minimum of 3",
+        {
+          "code": "WIDTH_BELOW_PROCESS_MIN",
+          "path": "$.net_classes[0].width_mil",
+          "detail": "width_mil=2 低于工艺最小值 3.94 mil"
+        }
+      ]
+    },
+    {
+      "id": "NC10",
+      "description": "net_classes[0].width_mil=3.2 低于工艺最小值 3.54",
+      "expectedCodes": [
+        "WIDTH_BELOW_PROCESS_MIN"
+      ],
+      "rejected": true,
+      "matchedExpected": true,
+      "blocked": true,
+      "codes": [
+        "WIDTH_BELOW_PROCESS_MIN"
+      ],
+      "errors": [
+        {
+          "code": "WIDTH_BELOW_PROCESS_MIN",
+          "path": "$.net_classes[0].width_mil",
+          "detail": "width_mil=3.2 低于工艺最小值 3.94 mil"
+        }
+      ]
+    },
+    {
+      "id": "NC11",
+      "description": "同一网既进 net_classes 又进 skip_nets",
+      "expectedCodes": [
+        "NET_CONFLICT"
+      ],
+      "rejected": true,
+      "matchedExpected": true,
+      "blocked": true,
+      "codes": [
+        "NET_CONFLICT"
+      ],
+      "errors": [
+        {
+          "code": "NET_CONFLICT",
+          "path": "$.skip_nets",
+          "detail": "网 3V3 同时出现在 net_classes 与 skip_nets"
+        }
+      ]
+    },
+    {
+      "id": "NC12",
+      "description": "keepouts[0].anchor_ref=U999 不存在",
+      "expectedCodes": [
+        "UNKNOWN_REF"
+      ],
+      "rejected": true,
+      "matchedExpected": true,
+      "blocked": true,
+      "codes": [
+        "UNKNOWN_REF"
+      ],
+      "errors": [
+        {
+          "code": "UNKNOWN_REF",
+          "path": "$.keepouts[0].anchor_ref",
+          "detail": "位号不存在: U999"
+        }
+      ]
+    },
+    {
+      "id": "NC13",
+      "description": "缺少 board_id",
+      "expectedCodes": [
+        "SCHEMA"
+      ],
+      "rejected": true,
+      "matchedExpected": true,
+      "blocked": true,
+      "codes": [
+        "SCHEMA"
+      ],
+      "errors": [
+        "<root>: 'board_id' is a required property"
+      ]
+    },
+    {
+      "id": "NC14",
+      "description": "board_id 与板况不一致",
+      "expectedCodes": [
+        "BOARD_ID_MISMATCH"
+      ],
+      "rejected": true,
+      "matchedExpected": true,
+      "blocked": true,
+      "codes": [
+        "BOARD_ID_MISMATCH"
+      ],
+      "errors": [
+        {
+          "code": "BOARD_ID_MISMATCH",
+          "path": "$.board_id",
+          "detail": "约束 board_id='not_this_board' 与板况 board_id='ina199_demo' 不一致"
+        }
+      ]
+    },
+    {
+      "id": "NC15",
+      "description": "diff_pairs[0].positive_net 为发明网名 NOT_A_NET",
+      "expectedCodes": [
+        "UNKNOWN_NET"
+      ],
+      "rejected": true,
+      "matchedExpected": true,
+      "blocked": true,
+      "codes": [
+        "UNKNOWN_NET"
+      ],
+      "errors": [
+        {
+          "code": "UNKNOWN_NET",
+          "path": "$.diff_pairs[0].positive_net",
+          "detail": "板况中不存在网名: NOT_A_NET"
+        }
+      ]
+    },
+    {
+      "id": "NC16",
+      "description": "diff_pairs[0] 正负网络同名",
+      "expectedCodes": [
+        "DIFF_PAIR_SAME_NET"
+      ],
+      "rejected": true,
+      "matchedExpected": true,
+      "blocked": true,
+      "codes": [
+        "DIFF_PAIR_SAME_NET"
+      ],
+      "errors": [
+        {
+          "code": "DIFF_PAIR_SAME_NET",
+          "path": "$.diff_pairs[0].negative_net",
+          "detail": "差分对正负网络不能相同: ADC_IN"
+        }
+      ]
+    }
+  ],
+  "generatedAt": "2026-12-16T22:17:30+0800",
+  "pcb": "PCB1.epcb2",
+  "pcbSha256": "30936ec55803d108a5bc9dfe09247fa7a19d67852f7125ce5a40abdd3d518b81"
+}

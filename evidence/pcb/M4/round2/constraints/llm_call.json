@@ -1,0 +1,56 @@
+{
+  "schema": "pcb-llm-call/1",
+  "generatedAt": "2026-12-16T23:59:57+0800",
+  "pcb": "PCB1.epcb2",
+  "pcbSha256": "30936ec55803d108a5bc9dfe09247fa7a19d67852f7125ce5a40abdd3d518b81",
+  "boardId": "ina199_demo",
+  "intent": "本轮只布 7 个关键网络：ADC_IN、INA_OUT、SENSE_IN_P、SENSE_IN_N、I2C_SDA、I2C_SCL、3V3 组成一个网络类（线宽 8mil、优先级 50）；其余网络（GND、LED_A、LED_DRV、LOAD_5V、NC、RESET、VBUS_5V）本轮不参与自动布线；已有走线全部重布；使用极速模式；不要禁布区、差分对和层方向。",
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "api_version": "openai-compatible-chat-completions",
+  "endpoint": "https://api.deepseek.com/chat/completions",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "你是 PCB 布线约束编译器。你只输出「约束」，绝不输出坐标、路径、多边形或任何几何数值。\n规则：\n1. 只输出一个 JSON 对象，符合 schema `pcb-constraint/1`；不要 markdown 代码块，不要解释文字。\n2. 只允许这些顶层字段：schema, board_id, intent, net_classes, skip_nets, layer_dirs, diff_pairs, keepouts, existing_copper, optimization。\n3. 严禁出现任何坐标/路径字段（x, y, points, path, route, track, polygon, region, outline 等），也不要在字符串里写坐标。\n4. net_classes[].nets 与 skip_nets 的网名必须逐字来自给定板况的 nets；不要发明网名。\n5. layer_dirs[].layer_id 与 diff_pairs[].layers 必须来自给定板况的铜层 id。\n6. keepouts 只给 anchor_ref（位号）+ radius_mil + rule_type，不要给坐标。\n7. width_mil 单位 mil，必须 >= min_trace_width_mil；priority 0..100；diff_pairs 的 name 是差分对名（不是网名列表）。\n8. diff_pairs 建议同时给出 positive_net 与 negative_net（两个不同的真实网络名，来自板况 nets）：翻译层会用它们写 engineConfig.extraPairs 定义差分对；若板内已有同名差分对（见板况 diff_pairs）可省略。\n9. board_id 必须逐字等于给定板况的 board_id；intent 用一句话概括（不超过 200 字符，不得含坐标）。\n"
+    },
+    {
+      "role": "user",
+      "content": "用户意图：\n本轮只布 7 个关键网络：ADC_IN、INA_OUT、SENSE_IN_P、SENSE_IN_N、I2C_SDA、I2C_SCL、3V3 组成一个网络类（线宽 8mil、优先级 50）；其余网络（GND、LED_A、LED_DRV、LOAD_5V、NC、RESET、VBUS_5V）本轮不参与自动布线；已有走线全部重布；使用极速模式；不要禁布区、差分对和层方向。\n\n板况摘要（JSON，只能使用其中列出的网名/铜层/位号）：\n{\"board_id\": \"ina199_demo\", \"layers\": [{\"id\": 1, \"name\": \"Top Layer\", \"type\": \"TOP\"}, {\"id\": 2, \"name\": \"Bottom Layer\", \"type\": \"BOTTOM\"}], \"nets\": [\"3V3\", \"ADC_IN\", \"GND\", \"I2C_SCL\", \"I2C_SDA\", \"INA_OUT\", \"LED_A\", \"LED_DRV\", \"LOAD_5V\", \"NC\", \"RESET\", \"SENSE_IN_N\", \"SENSE_IN_P\", \"VBUS_5V\"], \"refs\": [\"C1\", \"C2\", \"C3\", \"C4\", \"C5\", \"C6\", \"D1\", \"J1\", \"J2\", \"J3\", \"R1\", \"R2\", \"R3\", \"R4\", \"R5\", \"R6\", \"R7\", \"R8\", \"U1\", \"U2\", \"U3\"], \"net_classes\": [], \"diff_pairs\": [], \"min_trace_width_mil\": 3.94, \"counts\": {\"components\": 21, \"pads\": 55, \"tracks\": 0, \"vias\": 0, \"strings\": 0, \"nets\": 14, \"refs\": 21, \"declared_nets\": 14}}\n\n约束 JSON Schema：\n{\"$schema\": \"https://json-schema.org/draft/2020-12/schema\", \"title\": \"PCB 布线约束 /1\", \"type\": \"object\", \"additionalProperties\": false, \"required\": [\"schema\", \"board_id\"], \"properties\": {\"schema\": {\"const\": \"pcb-constraint/1\"}, \"board_id\": {\"type\": \"string\", \"pattern\": \"^[A-Za-z0-9_-]{1,64}$\"}, \"intent\": {\"type\": \"string\", \"maxLength\": 200}, \"net_classes\": {\"type\": \"array\", \"maxItems\": 64, \"items\": {\"type\": \"object\", \"additionalProperties\": false, \"required\": [\"name\", \"nets\"], \"properties\": {\"name\": {\"type\": \"string\", \"maxLength\": 32}, \"nets\": {\"type\": \"array\", \"minItems\": 1, \"maxItems\": 256, \"items\": {\"type\": \"string\"}}, \"width_mil\": {\"type\": \"number\", \"minimum\": 3, \"maximum\": 200}, \"priority\": {\"type\": \"integer\", \"minimum\": 0, \"maximum\": 100}}}}, \"skip_nets\": {\"type\": \"array\", \"maxItems\": 256, \"items\": {\"type\": \"string\"}}, \"layer_dirs\": {\"type\": \"array\", \"maxItems\": 32, \"description\": \"按层 id 指定走线方向；未列出的层保持引擎默认\", \"items\": {\"type\": \"object\", \"additionalProperties\": false, \"required\": [\"layer_id\", \"dir\"], \"properties\": {\"layer_id\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 64}, \"dir\": {\"enum\": [\"V\", \"H\", \"ANY\"]}}}}, \"diff_pairs\": {\"type\": \"array\", \"maxItems\": 32, \"description\": \"差分对：name 为差分对名；可选 positive_net/negative_net 为两个真实不同的网络名（翻译层据此生成 engineConfig.extraPairs，板内无既有差分对时必需）\", \"items\": {\"type\": \"object\", \"additionalProperties\": false, \"required\": [\"name\"], \"dependentRequired\": {\"positive_net\": [\"negative_net\"], \"negative_net\": [\"positive_net\"]}, \"properties\": {\"name\": {\"type\": \"string\"}, \"positive_net\": {\"type\": \"string\"}, \"negative_net\": {\"type\": \"string\"}, \"layers\": {\"type\": \"array\", \"items\": {\"type\": \"integer\"}}}}}, \"keepouts\": {\"type\": \"array\", \"maxItems\": 32, \"description\": \"只给锚点位号与半径，坐标由代码取锚点几何生成 Region\", \"items\": {\"type\": \"object\", \"additionalProperties\": false, \"required\": [\"anchor_ref\", \"rule_type\"], \"properties\": {\"anchor_ref\": {\"type\": \"string\", \"description\": \"器件位号，代码据此取几何\"}, \"radius_mil\": {\"type\": \"number\", \"minimum\": 10, \"maximum\": 2000}, \"rule_type\": {\"enum\": [\"no_route\", \"no_place\", \"no_route_no_place\"]}}}}, \"existing_copper\": {\"enum\": [\"keep\", \"remove\"]}, \"optimization\": {\"enum\": [\"ultra_fast\", \"completion\"]}}}\n\n请只输出一个符合上述 schema 的 JSON 对象。"
+    }
+  ],
+  "success": true,
+  "accepted": true,
+  "reason": null,
+  "errors": [],
+  "attempts": [
+    {
+      "attempt": 1,
+      "ok": true,
+      "latency_ms": 1357,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "endpoint_used": "https://api.deepseek.com/chat/completions",
+      "finish_reason": "stop",
+      "reasoning_chars": 0,
+      "usage": {
+        "prompt_tokens": 1605,
+        "completion_tokens": 166,
+        "total_tokens": 1771,
+        "prompt_tokens_details": {
+          "cached_tokens": 1408
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 1408,
+        "prompt_cache_miss_tokens": 197
+      },
+      "adaptations": [],
+      "raw": "{\"schema\":\"pcb-constraint/1\",\"board_id\":\"ina199_demo\",\"intent\":\"仅布 7 个关键网络（8mil，优先级50），其余网络跳过；已有走线全部重布；极速模式；无禁布区、差分对与层方向\",\"net_classes\":[{\"name\":\"critical\",\"nets\":[\"ADC_IN\",\"INA_OUT\",\"SENSE_IN_P\",\"SENSE_IN_N\",\"I2C_SDA\",\"I2C_SCL\",\"3V3\"],\"width_mil\":8,\"priority\":50}],\"skip_nets\":[\"GND\",\"LED_A\",\"LED_DRV\",\"LOAD_5V\",\"NC\",\"RESET\",\"VBUS_5V\"],\"existing_copper\":\"remove\",\"optimization\":\"ultra_fast\"}",
+      "codes": [],
+      "errors": []
+    }
+  ],
+  "note": "字段白名单输出；API key 只在环境变量中，未写入任何证据"
+}

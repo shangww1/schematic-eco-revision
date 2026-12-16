@@ -1,6 +1,6 @@
 {
   "schema": "pcb-board-summary/1",
-  "generatedAt": "2026-12-15T13:58:29.088Z",
+  "generatedAt": "2026-12-16T14:15:27.474Z",
   "board_id": "ina199_demo",
   "pcb": "PCB1.epcb2",
   "pcbSha256": "78812845964e7f0db2be308746f4da3d513cf702a53fce6a95b6dc030d3ae501",
@@ -50,6 +50,8 @@
     "U2",
     "U3"
   ],
+  "net_classes": [],
+  "diff_pairs": [],
   "counts": {
     "components": 18,
     "pads": 49,
@@ -57,7 +59,8 @@
     "vias": 0,
     "strings": 0,
     "nets": 12,
-    "refs": 18
+    "refs": 18,
+    "declared_nets": 12
   },
   "min_trace_width_mil": 3.94
 }

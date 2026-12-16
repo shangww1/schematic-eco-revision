@@ -1,6 +1,6 @@
 {
   "schema": "pcb-m1-calibration/1",
-  "generatedAt": "2026-12-15T12:55:57.755Z",
+  "generatedAt": "2026-12-16T15:40:21.816Z",
   "pcb": "PCB2.epcb2",
   "note": "先量后定：以下为 PCB2.epcb2 上实测分布与阈值选择依据；阈值已写入 rules/pcb-rules.json",
   "R1": {
@@ -118,26 +118,26 @@
       "min_track_mil": 8,
       "counts": {
         "D002": 1231,
-        "D001": 4823,
+        "D001": 2787,
         "D003": 9,
         "D004": 61,
         "D007": 1,
         "D010": 436,
         "D011": 12
       },
-      "errors": 6124,
+      "errors": 4088,
       "warnings": 449
     },
     "jlc_threshold": {
       "counts": {
-        "D001": 2748,
+        "D001": 792,
         "D003": 9,
         "D004": 61,
         "D007": 1,
         "D010": 436,
         "D011": 12
       },
-      "errors": 2818,
+      "errors": 862,
       "warnings": 449
     }
   }

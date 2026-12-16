@@ -42,10 +42,14 @@ const RULES = {
   D012: { level: 'warn', weight: 2, text: 'track bends at an acute angle' }
 };
 
-// minDrill 12 mil = 0.30 mm (JLC basic process); minRing 4 mil ≈ 0.10 mm,
-// deliberately below the ~0.15 mm most fabs ask for so the rule warns only on
+// minDrill: JLC basic process 最小钻径 0.30 mm = 11.811 mil（用 11.81，不能四舍五入到 12 mil，
+// 否则 0.30 mm 标准过孔会被误判——M4 实测 2 个 0.3 mm 过孔 hole=11.811 被旧的 12 mil 误报）；
+// minRing 4 mil ≈ 0.10 mm, deliberately below the ~0.15 mm most fabs ask for so the rule warns only on
 // clear violations; minAngle 45 keeps a 45° corner/chamfer legal.
-const DEFAULTS = { clearance: 10, minTrack: 8, edge: 12, viaMin: 16, viaMax: 60, minDrill: 12, minRing: 4, minAngle: 45 };
+const DEFAULTS = { clearance: 10, minTrack: 8, edge: 12, viaMin: 16, viaMax: 60, minDrill: 11.81, minRing: 4, minAngle: 45 };
+// 折角检查忽略短于此长度（mil）的“微段”：路由器在焊盘边留下的数值尾巴（如 0.35 mil），
+// 其方向不可靠，会算出 44.84° 这类假折角（M4 实测）
+const MIN_BEND_ARM_MIL = 1;
 
 function docSplit(lines) {
   const docs = [];
@@ -306,6 +310,49 @@ function rectGap(a, b) {
   return Math.hypot(dx, dy);
 }
 
+function ptRectDist(p, r) {
+  const dx = Math.max(r.x1 - p.x, 0, p.x - r.x2);
+  const dy = Math.max(r.y1 - p.y, 0, p.y - r.y2);
+  return Math.hypot(dx, dy);
+}
+
+/** 线段（中心线）到轴对齐矩形的最短距离；相交 = 0。 */
+function segRectDist(s, r) {
+  if (G.segIntersectsRect(s, r)) return 0;
+  let m = Math.min(ptRectDist({ x: s.x1, y: s.y1 }, r), ptRectDist({ x: s.x2, y: s.y2 }, r));
+  for (const c of [{ x: r.x1, y: r.y1 }, { x: r.x2, y: r.y1 }, { x: r.x2, y: r.y2 }, { x: r.x1, y: r.y2 }]) {
+    m = Math.min(m, G.pointSegDist(c, s));
+  }
+  return m;
+}
+
+/** 两线段（中心线）之间的最短距离；相交/共端点 = 0。 */
+function segSegDist(a, b) {
+  if (G.segsIntersect(a, b, true)) return 0;
+  return Math.min(
+    G.pointSegDist({ x: a.x1, y: a.y1 }, b), G.pointSegDist({ x: a.x2, y: a.y2 }, b),
+    G.pointSegDist({ x: b.x1, y: b.y1 }, a), G.pointSegDist({ x: b.x2, y: b.y2 }, a)
+  );
+}
+
+/**
+ * D001 铜皮间距（精确几何，M4 修正）：
+ * - pad–pad：矩形间距（不变）；
+ * - track–track：线段间距 − 两线宽的一半（Minkowski 外扩，圆头近似）；
+ * - track–pad ：线段到矩形距离 − 线宽的一半。
+ * 旧实现用线段外接矩形（segRect）算 rect 间距，斜线（45°）外接矩形远大于真实铜皮 → 误报
+ * （INA199 布线后 9 条 D001 全是 bbox 误报，精确间距 6.33–30.97 mil ≥ 3.94）。
+ */
+function copperGap(a, b) {
+  if (a.kind === 'pad' && b.kind === 'pad') return rectGap(a.rect, b.rect);
+  if (a.kind === 'track' && b.kind === 'track') {
+    return Math.max(0, segSegDist(a.seg, b.seg) - a.half - b.half);
+  }
+  const t = a.kind === 'track' ? a : b;
+  const p = a.kind === 'pad' ? a : b;
+  return Math.max(0, segRectDist(t.seg, p.rect) - t.half);
+}
+
 function rectEdgeGap(r, board) {
   const gaps = [r.x1 - board.x1, board.x2 - r.x2, r.y1 - board.y1, board.y2 - r.y2];
   return Math.min(...gaps);
@@ -388,7 +435,9 @@ function runDrc(file, opts) {
   // D001 — copper spacing. Copper on DIFFERENT layers never conflicts, except
   // through-hole pads (MULTI, layer 12) which exist on every layer.
   const copper = [];
-  for (const t of geo.tracks) copper.push({ net: t.net, rect: segRect(t), kind: 'track', layer: t.layer });
+  for (const t of geo.tracks) {
+    copper.push({ net: t.net, rect: segRect(t), kind: 'track', layer: t.layer, seg: t, half: (t.width || 10) / 2 });
+  }
   for (const p of geo.pads) {
     copper.push({ net: p.net, rect: padRect(p), kind: 'pad', ref: p.ref, num: p.num, layer: p.layer });
   }
@@ -401,7 +450,7 @@ function runDrc(file, opts) {
       // pads of the SAME footprint are the package's own business — their
       // spacing comes from the datasheet land pattern, not a routing rule
       if (a.kind === 'pad' && b.kind === 'pad' && a.ref && a.ref === b.ref) continue;
-      const gap = rectGap(a.rect, b.rect);
+      const gap = copperGap(a, b);
       if (gap < rules.clearance - 0.001) {
         const la = a.kind === 'pad' ? `pad ${a.ref}.${a.num}` : 'track';
         const lb = b.kind === 'pad' ? `pad ${b.ref}.${b.num}` : 'track';
@@ -576,6 +625,8 @@ function runDrc(file, opts) {
   geo.tracks.forEach((t, ti) => {
     if (!t.net) return;
     if (t.layer !== 1 && t.layer !== 2) return; // copper layers only
+    // 微段（< MIN_BEND_ARM_MIL，路由器在焊盘边的数值尾巴）不参与折角：方向不可靠
+    if (Math.hypot(t.x2 - t.x1, t.y2 - t.y1) < MIN_BEND_ARM_MIL) return;
     const ends = [
       { vx: t.x2 - t.x1, vy: t.y2 - t.y1, x: t.x1, y: t.y1 },
       { vx: t.x1 - t.x2, vy: t.y1 - t.y2, x: t.x2, y: t.y2 }

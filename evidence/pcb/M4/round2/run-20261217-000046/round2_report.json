@@ -1,0 +1,161 @@
+{
+  "schema": "pcb-m4-round2-report/1",
+  "generatedAt": "2026-12-17T00:02:13+0800",
+  "runId": "run-20261217-000046",
+  "board": {
+    "pcb": "PCB1.epcb2",
+    "sha256": "30936ec55803d108a5bc9dfe09247fa7a19d67852f7125ce5a40abdd3d518b81",
+    "boardId": "ina199_demo"
+  },
+  "keyNets": [
+    "ADC_IN",
+    "INA_OUT",
+    "SENSE_IN_N",
+    "SENSE_IN_P",
+    "3V3",
+    "I2C_SDA",
+    "I2C_SCL"
+  ],
+  "skipNets": [
+    "GND",
+    "LED_A",
+    "LED_DRV",
+    "LOAD_5V",
+    "NC",
+    "RESET",
+    "VBUS_5V"
+  ],
+  "constraints": {
+    "path": "evidence/pcb/M4/round2/constraints/constraints.json",
+    "sha256": "46a2083abce642adb87325f70ea595d05121cb396861e9442e6d825fcf8cceb1",
+    "source": "llm"
+  },
+  "props": {
+    "existingPrimitiveMode": "remove",
+    "optimization": 2,
+    "engineConfig": {
+      "classes": [
+        {
+          "name": "critical",
+          "nets": [
+            "ADC_IN",
+            "INA_OUT",
+            "SENSE_IN_P",
+            "SENSE_IN_N",
+            "I2C_SDA",
+            "I2C_SCL",
+            "3V3"
+          ],
+          "width": 8,
+          "priority": 50
+        }
+      ],
+      "skipNets": [
+        "GND",
+        "LED_A",
+        "LED_DRV",
+        "LOAD_5V",
+        "NC",
+        "RESET",
+        "VBUS_5V"
+      ]
+    }
+  },
+  "commit": {
+    "verdict": "COMMIT",
+    "P5": {
+      "passed": true,
+      "rate": 0.7,
+      "required": 20,
+      "routed": 14
+    },
+    "P6": {
+      "passed": true,
+      "netlistEqual": true,
+      "drcTotalBefore": 14,
+      "drcTotalAfter": 11,
+      "drcDelta": {
+        "D004": -4,
+        "D012": 1
+      }
+    },
+    "P7": {
+      "passed": null,
+      "status": "not_exercised",
+      "performed": null,
+      "rollbackOk": null,
+      "method": null
+    },
+    "P10": {
+      "passed": true,
+      "violationsBefore": 0,
+      "violationsAfter": 0
+    },
+    "diskPersisted": true,
+    "diskStable": true,
+    "reason": null,
+    "dir": "round2/run-20261217-000046/commit"
+  },
+  "rollback": {
+    "verdict": "ROLLBACK",
+    "P5": {
+      "passed": true,
+      "rate": 0.7,
+      "required": 20,
+      "routed": 14
+    },
+    "P6": {
+      "passed": true,
+      "netlistEqual": true,
+      "drcTotalBefore": 14,
+      "drcTotalAfter": 11,
+      "drcDelta": {
+        "D004": -4,
+        "D012": 1
+      }
+    },
+    "P7": {
+      "passed": true,
+      "status": null,
+      "performed": true,
+      "rollbackOk": true,
+      "method": "byte-level restore"
+    },
+    "P10": {
+      "passed": true,
+      "violationsBefore": 0,
+      "violationsAfter": 0
+    },
+    "diskPersisted": true,
+    "diskStable": true,
+    "reason": null,
+    "dir": "round2/run-20261217-000046/rollback"
+  },
+  "sessions": {
+    "aliveAfter": 0
+  },
+  "round1": {
+    "runId": "run-20261216-234456",
+    "keyNets": 4,
+    "P5": {
+      "passed": true,
+      "rate": 0.7143,
+      "required": 7,
+      "routed": 5
+    },
+    "P6": {
+      "passed": true,
+      "netlistEqual": true,
+      "drcTotalBefore": 14,
+      "drcTotalAfter": 12,
+      "drcDelta": {
+        "D004": -2
+      }
+    },
+    "P10": {
+      "passed": true,
+      "violationsBefore": 0,
+      "violationsAfter": 0
+    }
+  }
+}

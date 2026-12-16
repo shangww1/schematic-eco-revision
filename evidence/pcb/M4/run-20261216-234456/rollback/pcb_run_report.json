@@ -1,0 +1,307 @@
+{
+  "schema": "pcb-run-report/1",
+  "runId": "rollback",
+  "generatedAt": "2026-12-16T23:46:16+0800",
+  "verdict": "ROLLBACK",
+  "keyNets": [
+    "ADC_IN",
+    "INA_OUT",
+    "SENSE_IN_N",
+    "SENSE_IN_P"
+  ],
+  "P5": {
+    "passed": true,
+    "detail": {
+      "criterion": "autoRouting state=completed 且 partial!=true 且 布通率(离线几何 routed/required)>0 且 目标网全部 present",
+      "jobState": "completed",
+      "partial": false,
+      "rate": 0.7143,
+      "required": 7,
+      "routed": 5,
+      "unroutedNets": [
+        "ADC_IN",
+        "INA_OUT"
+      ],
+      "targets": [
+        {
+          "net": "ADC_IN",
+          "pads": 3,
+          "required": 2,
+          "routed": 1,
+          "rate": 0.5
+        },
+        {
+          "net": "INA_OUT",
+          "pads": 2,
+          "required": 1,
+          "routed": 0,
+          "rate": 0
+        },
+        {
+          "net": "SENSE_IN_N",
+          "pads": 3,
+          "required": 2,
+          "routed": 2,
+          "rate": 1
+        },
+        {
+          "net": "SENSE_IN_P",
+          "pads": 3,
+          "required": 2,
+          "routed": 2,
+          "rate": 1
+        }
+      ],
+      "reasons": [],
+      "dataSource": "offline-parse (scripts/pcb_route_rate.js ← drc.pcbGeometry)",
+      "tier": "offline-parse"
+    }
+  },
+  "P6": {
+    "passed": true,
+    "detail": {
+      "criterion": "焊盘级网表 digest 相等（成员级 diff=0）且 离线 DRC 违规总数不增（before/after 同一 routed 规则集口径）",
+      "netlistDigestBefore": "ef5a3dbfe8a148a804f81ef02cdc0b83c62680c69050474c21ec6ca2ad6e4735",
+      "netlistDigestAfter": "ef5a3dbfe8a148a804f81ef02cdc0b83c62680c69050474c21ec6ca2ad6e4735",
+      "netlistEqual": true,
+      "drcTotalBefore": 14,
+      "drcTotalAfter": 12,
+      "drcDelta": {
+        "D004": -2
+      },
+      "drcBeforeCodes": {
+        "D004": 13,
+        "D006": 1
+      },
+      "drcAfterCodes": {
+        "D004": 11,
+        "D006": 1
+      },
+      "reasons": [],
+      "tier": "offline-parse"
+    }
+  },
+  "P7": {
+    "passed": true,
+    "detail": {
+      "criterion": "回滚已执行且 rollback_ok 且 语义指纹==before（字节级路径另要求 file sha256==before）",
+      "performed": true,
+      "rollbackOk": true,
+      "method": "byte-level restore",
+      "semanticBefore": "6fa14299a0fec6e11b77819e4a95a90ff76e106b5f34c0783cb140be16019184",
+      "semanticAfter": "6fa14299a0fec6e11b77819e4a95a90ff76e106b5f34c0783cb140be16019184",
+      "fileShaBefore": "30936ec55803d108a5bc9dfe09247fa7a19d67852f7125ce5a40abdd3d518b81",
+      "fileShaAfter": "30936ec55803d108a5bc9dfe09247fa7a19d67852f7125ce5a40abdd3d518b81",
+      "reasons": [],
+      "tier": "offline-parse"
+    }
+  },
+  "P10": {
+    "passed": true,
+    "detail": {
+      "criterion": "25 项结构化 DFM（18 PCB + 7 SMT）；violations_count 总和与 warning/error 项数不增；config 齐备",
+      "before": {
+        "total": 25,
+        "success": 25,
+        "warning": 0,
+        "error": 0,
+        "skip": 0,
+        "violations": 0
+      },
+      "after": {
+        "total": 25,
+        "success": 25,
+        "warning": 0,
+        "error": 0,
+        "skip": 0,
+        "violations": 0
+      },
+      "configBefore": {
+        "material": "FR4",
+        "thickness_mm": 1.6,
+        "smtStandard": "economy"
+      },
+      "configAfter": {
+        "material": "FR4",
+        "thickness_mm": 1.6,
+        "smtStandard": "economy"
+      },
+      "reasons": [],
+      "tier": "offline-parse"
+    }
+  },
+  "states": [
+    {
+      "state": "LOAD",
+      "ok": true,
+      "t_ms": 333,
+      "pcb": "PCB1.epcb2",
+      "tracks": 0
+    },
+    {
+      "state": "PROPS",
+      "ok": true,
+      "t_ms": 676,
+      "classes": 1,
+      "skipNets": 10
+    },
+    {
+      "state": "BEFORE",
+      "ok": true,
+      "t_ms": 2567,
+      "drcTotal": 14,
+      "dfmViolations": 0
+    },
+    {
+      "state": "OPEN",
+      "ok": true,
+      "t_ms": 19441,
+      "tabId": "e8ccff02a60cacfe@89736791c92158736fc1b4125b9cb64dcffe40dbbe643086de85f8e109ab416b"
+    },
+    {
+      "state": "GROUP",
+      "ok": true,
+      "t_ms": 19441,
+      "groupId": "apigroup-e8ccff02a60cacfe-1797435956821-1",
+      "error": null
+    },
+    {
+      "state": "START",
+      "ok": true,
+      "t_ms": 21400,
+      "jobId": "fe-auto-mxqaym1e-g1gug0"
+    },
+    {
+      "state": "POLL",
+      "ok": true,
+      "t_ms": 25177,
+      "jobState": "completed",
+      "partial": false,
+      "polls": 1,
+      "timedOut": false
+    },
+    {
+      "state": "COMMIT",
+      "ok": true,
+      "t_ms": 27111,
+      "groupId": "apigroup-e8ccff02a60cacfe-1797435956821-1",
+      "error": null
+    },
+    {
+      "state": "SAVE",
+      "ok": true,
+      "t_ms": 29470,
+      "error": null
+    },
+    {
+      "state": "VERIFY_DISK",
+      "ok": true,
+      "t_ms": 36715,
+      "stable": true,
+      "persisted": true
+    },
+    {
+      "state": "REVIEW",
+      "ok": true,
+      "t_ms": 38693,
+      "rate": 0.7143,
+      "drcTotal": 12,
+      "tracks": true
+    },
+    {
+      "state": "EVAL",
+      "ok": true,
+      "t_ms": 38693,
+      "P5": true,
+      "P6": true,
+      "P10": true
+    },
+    {
+      "state": "ROLLBACK",
+      "ok": true,
+      "t_ms": 39088,
+      "trigger": "forced",
+      "forced": true
+    },
+    {
+      "state": "EVIDENCE",
+      "ok": true,
+      "t_ms": 39088
+    }
+  ],
+  "timingMs": 39088,
+  "props": {
+    "existingPrimitiveMode": "remove",
+    "optimization": 2,
+    "engineConfig": {
+      "classes": [
+        {
+          "name": "CURRENT_SENSE",
+          "nets": [
+            "ADC_IN",
+            "INA_OUT",
+            "SENSE_IN_P",
+            "SENSE_IN_N"
+          ],
+          "width": 8,
+          "priority": 50
+        }
+      ],
+      "skipNets": [
+        "3V3",
+        "GND",
+        "I2C_SCL",
+        "I2C_SDA",
+        "LED_A",
+        "LED_DRV",
+        "LOAD_5V",
+        "NC",
+        "RESET",
+        "VBUS_5V"
+      ]
+    }
+  },
+  "reason": null,
+  "forcedRollback": true,
+  "diskPersistence": {
+    "schema": "pcb-disk-persistence/1",
+    "before": {
+      "file_sha256": "30936ec55803d108a5bc9dfe09247fa7a19d67852f7125ce5a40abdd3d518b81",
+      "size": 240580,
+      "tracks": 0
+    },
+    "after": {
+      "file_sha256": "858c5fb95c4109c6284f31c8a842179e3fc2aa8e73325aee854eb2e00dcb43a8",
+      "size": 248351,
+      "tracks": 28
+    },
+    "stableReads": [
+      {
+        "t_ms": 1,
+        "sha256": "858c5fb95c4109c6284f31c8a842179e3fc2aa8e73325aee854eb2e00dcb43a8",
+        "size": 248351,
+        "mtime_ns": 1797435966734627300
+      },
+      {
+        "t_ms": 502,
+        "sha256": "858c5fb95c4109c6284f31c8a842179e3fc2aa8e73325aee854eb2e00dcb43a8",
+        "size": 248351,
+        "mtime_ns": 1797435966734627300
+      },
+      {
+        "t_ms": 1004,
+        "sha256": "858c5fb95c4109c6284f31c8a842179e3fc2aa8e73325aee854eb2e00dcb43a8",
+        "size": 248351,
+        "mtime_ns": 1797435966734627300
+      }
+    ],
+    "stable": true,
+    "changed": true,
+    "persisted": true,
+    "crossCheck": {
+      "onlineLines": 30,
+      "offlineTracks": 28,
+      "equal": false
+    }
+  }
+}

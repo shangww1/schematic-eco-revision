@@ -1,0 +1,150 @@
+{
+  "schema": "pcb-translation-evidence/1",
+  "generatedAt": "2026-12-16T22:17:31+0800",
+  "pcb": "PCB1.epcb2",
+  "pcbSha256": "30936ec55803d108a5bc9dfe09247fa7a19d67852f7125ce5a40abdd3d518b81",
+  "boardId": "ina199_demo",
+  "constraintSource": "evidence/pcb/M4/constraints/constraints.json",
+  "constraintSourceSha256": "f31b2bbffa9f5e15ba03f6db07e26bc7b306ac62b8b3788cac92146f29c42922",
+  "translation": {
+    "schema": "pcb-translation/1",
+    "props": {
+      "existingPrimitiveMode": "remove",
+      "optimization": 2,
+      "engineConfig": {
+        "classes": [
+          {
+            "name": "CURRENT_SENSE",
+            "nets": [
+              "ADC_IN",
+              "INA_OUT",
+              "SENSE_IN_P",
+              "SENSE_IN_N"
+            ],
+            "width": 8,
+            "priority": 50
+          }
+        ],
+        "skipNets": [
+          "3V3",
+          "GND",
+          "I2C_SCL",
+          "I2C_SDA",
+          "LED_A",
+          "LED_DRV",
+          "LOAD_5V",
+          "NC",
+          "RESET",
+          "VBUS_5V"
+        ]
+      }
+    },
+    "prologue_ops": [],
+    "warnings": [],
+    "skipped": [],
+    "field_map": [
+      {
+        "from": "net_classes[].name",
+        "to": "engineConfig.classes[].name",
+        "tier": "verified",
+        "ref": "evidence/pcb/S0/probe6_engine_config.json",
+        "present": true
+      },
+      {
+        "from": "net_classes[].nets",
+        "to": "engineConfig.classes[].nets",
+        "tier": "verified",
+        "ref": "evidence/pcb/S0/probe6_engine_config.json",
+        "present": true
+      },
+      {
+        "from": "net_classes[].width_mil",
+        "to": "engineConfig.classes[].width",
+        "tier": "verified",
+        "ref": "evidence/pcb/S0/probe6_engine_config.json",
+        "note": "同数值，单位 mil（探针 6 实测 width 10→20 生效）",
+        "present": true
+      },
+      {
+        "from": "net_classes[].priority",
+        "to": "engineConfig.classes[].priority",
+        "tier": "accepted_unmeasured",
+        "ref": "evidence/pcb/S0/probe6_engine_config.json",
+        "note": "探针 6 下发 priority=100 被接受，未单独度量优先级效果",
+        "present": true
+      },
+      {
+        "from": "skip_nets",
+        "to": "engineConfig.skipNets",
+        "tier": "verified",
+        "ref": "evidence/pcb/S0/probe6_engine_config.json",
+        "note": "探针 6 实测跳过其余网后总线数 2263→27",
+        "present": true
+      },
+      {
+        "from": "layer_dirs",
+        "to": "engineConfig.layers",
+        "tier": "accepted_unmeasured",
+        "ref": "evidence/pcb/S0/probe6_engine_config.json",
+        "note": "探针 6 下发 1/2/15/16 的 V/H，未单独度量方向效果",
+        "present": false
+      },
+      {
+        "from": "diff_pairs",
+        "to": "engineConfig.pairClasses",
+        "tier": "verified_conditional",
+        "ref": "evidence/pcb/M4/pairclass_probe.json",
+        "note": "探针实测：pairClasses 接受（layers 必须是数字数组，对象型直接 INVALID_PARAM）；仅当差分对存在（板内既有或 extraPairs）时才匹配；匹配后 width 生效（12 覆盖 class 8）；pairs 可按差分对名或 P 网络名匹配；无 extraPairs 且板内无同名对 → 静默不生效；gap(20 vs 40) 无可观测差异",
+        "present": false
+      },
+      {
+        "from": "diff_pairs[].positive_net/.negative_net",
+        "to": "engineConfig.extraPairs",
+        "tier": "verified",
+        "ref": "evidence/pcb/M4/pairclass_probe.json",
+        "note": "探针实测：extraPairs + pairClasses 时 width=12 生效（覆盖 class width 8）；未给 nets 且板内无既有差分对时 pairClasses 静默不生效（宽度仍 8）",
+        "present": false
+      },
+      {
+        "from": "existing_copper",
+        "to": "props.existingPrimitiveMode",
+        "tier": "verified",
+        "ref": "evidence/pcb/S0/probe6_engine_config.json",
+        "note": "探针 6 以 \"remove\" 成功启动",
+        "present": true
+      },
+      {
+        "from": "optimization",
+        "to": "props.optimization",
+        "tier": "verified",
+        "ref": "evidence/pcb/S0/probe1_open_document.json",
+        "note": "枚举实读：FASTER=0 / COMPLETION=1 / ULTRA_FAST=2（探针 1/6 用 2）",
+        "present": true
+      },
+      {
+        "from": "keepouts",
+        "to": "prologue_ops[]",
+        "tier": "deferred_unverified",
+        "ref": "evidence/pcb/S0_FINDINGS.md",
+        "note": "需画布 Region API，S0 未实测；不硬塞进 engineConfig",
+        "present": false
+      }
+    ],
+    "counts": {
+      "classes": 1,
+      "skip_nets": 10,
+      "layers": 0,
+      "pair_classes": 0,
+      "extra_pairs": 0,
+      "keepouts": 0
+    }
+  },
+  "checks": {
+    "noGeometryInOutput": true,
+    "fieldMapComplete": true
+  },
+  "probeRefs": [
+    "evidence/pcb/S0/probe6_engine_config.json",
+    "evidence/pcb/S0/probe1_open_document.json"
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schema": "pcb-translation/1",
+  "source": "constraints",
+  "boardId": "ina199_demo",
+  "props": {
+    "existingPrimitiveMode": "remove",
+    "optimization": 2,
+    "engineConfig": {
+      "classes": [
+        {
+          "name": "CURRENT_SENSE",
+          "nets": [
+            "ADC_IN",
+            "INA_OUT",
+            "SENSE_IN_P",
+            "SENSE_IN_N"
+          ],
+          "width": 8,
+          "priority": 50
+        }
+      ],
+      "skipNets": [
+        "3V3",
+        "GND",
+        "I2C_SCL",
+        "I2C_SDA",
+        "LED_A",
+        "LED_DRV",
+        "LOAD_5V",
+        "NC",
+        "RESET",
+        "VBUS_5V"
+      ]
+    }
+  },
+  "warnings": [],
+  "skipped": [],
+  "counts": {
+    "classes": 1,
+    "skip_nets": 10,
+    "layers": 0,
+    "pair_classes": 0,
+    "extra_pairs": 0,
+    "keepouts": 0
+  }
+}

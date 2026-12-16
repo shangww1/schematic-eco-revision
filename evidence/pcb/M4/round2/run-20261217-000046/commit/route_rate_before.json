@@ -1,0 +1,123 @@
+{
+  "schema": "pcb-route-rate/1",
+  "pcb": "PCB1.epcb2",
+  "pcbSha256": "30936ec55803d108a5bc9dfe09247fa7a19d67852f7125ce5a40abdd3d518b81",
+  "generatedAt": "2026-12-16T16:00:50.373Z",
+  "toleranceMil": 0.51,
+  "targetNets": [
+    "3V3",
+    "ADC_IN",
+    "I2C_SCL",
+    "I2C_SDA",
+    "INA_OUT",
+    "SENSE_IN_N",
+    "SENSE_IN_P"
+  ],
+  "nets": [
+    {
+      "net": "3V3",
+      "present": true,
+      "pads": 10,
+      "tracks": 0,
+      "vias": 0,
+      "components": 10,
+      "required": 9,
+      "routed": 0,
+      "rate": 0,
+      "fullyRouted": false
+    },
+    {
+      "net": "ADC_IN",
+      "present": true,
+      "pads": 3,
+      "tracks": 0,
+      "vias": 0,
+      "components": 3,
+      "required": 2,
+      "routed": 0,
+      "rate": 0,
+      "fullyRouted": false
+    },
+    {
+      "net": "I2C_SCL",
+      "present": true,
+      "pads": 3,
+      "tracks": 0,
+      "vias": 0,
+      "components": 3,
+      "required": 2,
+      "routed": 0,
+      "rate": 0,
+      "fullyRouted": false
+    },
+    {
+      "net": "I2C_SDA",
+      "present": true,
+      "pads": 3,
+      "tracks": 0,
+      "vias": 0,
+      "components": 3,
+      "required": 2,
+      "routed": 0,
+      "rate": 0,
+      "fullyRouted": false
+    },
+    {
+      "net": "INA_OUT",
+      "present": true,
+      "pads": 2,
+      "tracks": 0,
+      "vias": 0,
+      "components": 2,
+      "required": 1,
+      "routed": 0,
+      "rate": 0,
+      "fullyRouted": false
+    },
+    {
+      "net": "SENSE_IN_N",
+      "present": true,
+      "pads": 3,
+      "tracks": 0,
+      "vias": 0,
+      "components": 3,
+      "required": 2,
+      "routed": 0,
+      "rate": 0,
+      "fullyRouted": false
+    },
+    {
+      "net": "SENSE_IN_P",
+      "present": true,
+      "pads": 3,
+      "tracks": 0,
+      "vias": 0,
+      "components": 3,
+      "required": 2,
+      "routed": 0,
+      "rate": 0,
+      "fullyRouted": false
+    }
+  ],
+  "totals": {
+    "required": 20,
+    "routed": 0,
+    "rate": 0,
+    "unroutedNets": [
+      "3V3",
+      "ADC_IN",
+      "I2C_SCL",
+      "I2C_SDA",
+      "INA_OUT",
+      "SENSE_IN_N",
+      "SENSE_IN_P"
+    ]
+  },
+  "counts": {
+    "pads": 55,
+    "tracks": 0,
+    "vias": 0
+  },
+  "method": "connectivity union-find over pad/track/via copper contact (same net); copper pours (FILL/POUR/POURED) not counted",
+  "tier": "offline-parse"
+}

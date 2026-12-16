@@ -1,0 +1,836 @@
+{
+  "schema": "pcb-rollback-probe/1",
+  "generatedAt": "2026-12-16T16:36:25+0800",
+  "board": "ina199_demo after（脚本生成，placement-only；工作副本，母本只读）",
+  "props": {
+    "optimization": 2,
+    "existingPrimitiveMode": "remove",
+    "engineConfig": {
+      "classes": [
+        {
+          "name": "M4_KEY",
+          "nets": [
+            "ADC_IN",
+            "INA_OUT",
+            "SENSE_IN_N",
+            "SENSE_IN_P"
+          ],
+          "width": 8,
+          "priority": 50
+        }
+      ],
+      "skipNets": [
+        "3V3",
+        "GND",
+        "I2C_SCL",
+        "I2C_SDA",
+        "LED_A",
+        "LED_DRV",
+        "LOAD_5V",
+        "NC",
+        "RESET",
+        "VBUS_5V"
+      ]
+    }
+  },
+  "runs": {
+    "wrap_control": {
+      "action": "wrap",
+      "generatedAt": "2026-12-16T08:36:31.250Z",
+      "mode": "control",
+      "open": {
+        "pcbCount": 1,
+        "pcbName": "PCB1",
+        "pcbUuid": "bd39c128c9ed4f47",
+        "tabId": "bd39c128c9ed4f47@ccdc742ba951056c4eb1176bd5860c3b61f483aad320d88e4501c9799a0eccb0",
+        "ready": true,
+        "activated": true
+      },
+      "linesBefore": {
+        "lines": 0,
+        "vias": 0,
+        "pads": 55,
+        "nets": 14,
+        "byNet": {}
+      },
+      "start": {
+        "threw": false,
+        "job": {
+          "jobId": "fe-auto-mxpvml9x-vxu0pj"
+        }
+      },
+      "lastStatus": {
+        "jobId": "fe-auto-mxpvml9x-vxu0pj",
+        "state": "completed",
+        "progress": 100,
+        "partial": false
+      },
+      "polls": [
+        {
+          "t": 1,
+          "state": "running",
+          "progress": 2
+        },
+        {
+          "t": 1512,
+          "state": "completed",
+          "progress": 100,
+          "partial": false
+        }
+      ],
+      "logSummary": {
+        "logCount": 27,
+        "progress": {
+          "progress": 1
+        },
+        "tail": [
+          {
+            "level": "info",
+            "message": "写回-createLines 96%"
+          },
+          {
+            "level": "info",
+            "message": "写回-pour 99%"
+          },
+          {
+            "level": "info",
+            "message": "写回-done 100%"
+          },
+          {
+            "level": "info",
+            "message": "已写回：过孔 2、导线 33、新建铺铜 0、重建铺铜 0"
+          },
+          {
+            "level": "info",
+            "message": "极速引擎布线完成"
+          }
+        ]
+      },
+      "linesAfterRoute": {
+        "lines": 30,
+        "vias": 2,
+        "pads": 55,
+        "nets": 14,
+        "byNet": {
+          "ADC_IN": {
+            "count": 5,
+            "widths": {
+              "8": 5
+            }
+          },
+          "INA_OUT": {
+            "count": 6,
+            "widths": {
+              "8": 6
+            }
+          },
+          "SENSE_IN_N": {
+            "count": 8,
+            "widths": {
+              "8": 8
+            }
+          },
+          "SENSE_IN_P": {
+            "count": 11,
+            "widths": {
+              "8": 11
+            }
+          }
+        }
+      },
+      "workCopy": "pcb-m4-s1-180502/wrap_control/ina199_after"
+    },
+    "wrap_rollback": {
+      "action": "wrap",
+      "generatedAt": "2026-12-16T08:36:55.595Z",
+      "mode": "rollback",
+      "open": {
+        "pcbCount": 1,
+        "pcbName": "PCB1",
+        "pcbUuid": "bd39c128c9ed4f47",
+        "tabId": "bd39c128c9ed4f47@39959aaf9012fa860186396b81758c26b5e604810faad647d0e07d70624f0077",
+        "ready": true,
+        "activated": true
+      },
+      "linesBefore": {
+        "lines": 0,
+        "vias": 0,
+        "pads": 55,
+        "nets": 14,
+        "byNet": {}
+      },
+      "group": {
+        "groupId": "apigroup-bd39c128c9ed4f47-1797410228405-1"
+      },
+      "start": {
+        "threw": false,
+        "job": {
+          "jobId": "fe-auto-mxpvn4cd-qyhxph"
+        }
+      },
+      "lastStatus": {
+        "jobId": "fe-auto-mxpvn4cd-qyhxph",
+        "state": "completed",
+        "progress": 100,
+        "partial": false
+      },
+      "polls": [
+        {
+          "t": 1,
+          "state": "running",
+          "progress": 2
+        },
+        {
+          "t": 1502,
+          "state": "completed",
+          "progress": 100,
+          "partial": false
+        }
+      ],
+      "logSummary": {
+        "logCount": 27,
+        "progress": {
+          "progress": 1
+        },
+        "tail": [
+          {
+            "level": "info",
+            "message": "写回-createLines 96%"
+          },
+          {
+            "level": "info",
+            "message": "写回-pour 99%"
+          },
+          {
+            "level": "info",
+            "message": "写回-done 100%"
+          },
+          {
+            "level": "info",
+            "message": "已写回：过孔 2、导线 33、新建铺铜 0、重建铺铜 0"
+          },
+          {
+            "level": "info",
+            "message": "极速引擎布线完成"
+          }
+        ]
+      },
+      "linesAfterRoute": {
+        "lines": 30,
+        "vias": 2,
+        "pads": 55,
+        "nets": 14,
+        "byNet": {
+          "ADC_IN": {
+            "count": 5,
+            "widths": {
+              "8": 5
+            }
+          },
+          "INA_OUT": {
+            "count": 6,
+            "widths": {
+              "8": 6
+            }
+          },
+          "SENSE_IN_N": {
+            "count": 8,
+            "widths": {
+              "8": 8
+            }
+          },
+          "SENSE_IN_P": {
+            "count": 11,
+            "widths": {
+              "8": 11
+            }
+          }
+        }
+      },
+      "rollback": {
+        "ok": true
+      },
+      "linesAfterRollback": {
+        "lines": 2,
+        "vias": 0,
+        "pads": 55,
+        "nets": 14,
+        "byNet": {
+          "ADC_IN": {
+            "count": 1,
+            "widths": {
+              "8": 1
+            }
+          },
+          "INA_OUT": {
+            "count": 1,
+            "widths": {
+              "8": 1
+            }
+          }
+        }
+      },
+      "workCopy": "pcb-m4-s1-180502/wrap_rollback/ina199_after"
+    },
+    "wrap_commitUndo": {
+      "action": "wrap",
+      "generatedAt": "2026-12-16T08:37:20.636Z",
+      "mode": "commitUndo",
+      "open": {
+        "pcbCount": 1,
+        "pcbName": "PCB1",
+        "pcbUuid": "bd39c128c9ed4f47",
+        "tabId": "bd39c128c9ed4f47@284ecc8678ee5250bf9f84ece8f931950f798e1a9a9e1cf828d618aae6249918",
+        "ready": true,
+        "activated": true
+      },
+      "linesBefore": {
+        "lines": 0,
+        "vias": 0,
+        "pads": 55,
+        "nets": 14,
+        "byNet": {}
+      },
+      "group": {
+        "groupId": "apigroup-bd39c128c9ed4f47-1797410253269-1"
+      },
+      "start": {
+        "threw": false,
+        "job": {
+          "jobId": "fe-auto-mxpvnnmv-kvz6lw"
+        }
+      },
+      "lastStatus": {
+        "jobId": "fe-auto-mxpvnnmv-kvz6lw",
+        "state": "completed",
+        "progress": 100,
+        "partial": false
+      },
+      "polls": [
+        {
+          "t": 0,
+          "state": "running",
+          "progress": 2
+        },
+        {
+          "t": 1515,
+          "state": "completed",
+          "progress": 100,
+          "partial": false
+        }
+      ],
+      "logSummary": {
+        "logCount": 27,
+        "progress": {
+          "progress": 1
+        },
+        "tail": [
+          {
+            "level": "info",
+            "message": "写回-createLines 96%"
+          },
+          {
+            "level": "info",
+            "message": "写回-pour 99%"
+          },
+          {
+            "level": "info",
+            "message": "写回-done 100%"
+          },
+          {
+            "level": "info",
+            "message": "已写回：过孔 2、导线 33、新建铺铜 0、重建铺铜 0"
+          },
+          {
+            "level": "info",
+            "message": "极速引擎布线完成"
+          }
+        ]
+      },
+      "linesAfterRoute": {
+        "lines": 30,
+        "vias": 2,
+        "pads": 55,
+        "nets": 14,
+        "byNet": {
+          "ADC_IN": {
+            "count": 5,
+            "widths": {
+              "8": 5
+            }
+          },
+          "INA_OUT": {
+            "count": 6,
+            "widths": {
+              "8": 6
+            }
+          },
+          "SENSE_IN_N": {
+            "count": 8,
+            "widths": {
+              "8": 8
+            }
+          },
+          "SENSE_IN_P": {
+            "count": 11,
+            "widths": {
+              "8": 11
+            }
+          }
+        }
+      },
+      "commit": {
+        "ok": true
+      },
+      "linesAfterCommit": {
+        "lines": 30,
+        "vias": 2,
+        "pads": 55,
+        "nets": 14,
+        "byNet": {
+          "ADC_IN": {
+            "count": 5,
+            "widths": {
+              "8": 5
+            }
+          },
+          "INA_OUT": {
+            "count": 6,
+            "widths": {
+              "8": 6
+            }
+          },
+          "SENSE_IN_N": {
+            "count": 8,
+            "widths": {
+              "8": 8
+            }
+          },
+          "SENSE_IN_P": {
+            "count": 11,
+            "widths": {
+              "8": 11
+            }
+          }
+        }
+      },
+      "undo": {
+        "ok": true
+      },
+      "linesAfterUndo": {
+        "lines": 2,
+        "vias": 0,
+        "pads": 55,
+        "nets": 14,
+        "byNet": {
+          "ADC_IN": {
+            "count": 1,
+            "widths": {
+              "8": 1
+            }
+          },
+          "INA_OUT": {
+            "count": 1,
+            "widths": {
+              "8": 1
+            }
+          }
+        }
+      },
+      "workCopy": "pcb-m4-s1-180502/wrap_commitUndo/ina199_after"
+    },
+    "cross_rollback": {
+      "mode": "crossInvoke:rollback",
+      "workCopy": "pcb-m4-s1-180502/cross_rollback/ina199_after",
+      "begin": {
+        "open": {
+          "pcbCount": 1,
+          "pcbName": "PCB1",
+          "pcbUuid": "bd39c128c9ed4f47",
+          "tabId": "bd39c128c9ed4f47@89f6e0dcf84c51c1f33cd03c9139e3214f8048adf9d59b8a0765ea5c60b08165",
+          "ready": true,
+          "activated": true
+        },
+        "group": {
+          "groupId": "apigroup-bd39c128c9ed4f47-1797410277772-1"
+        },
+        "groupError": null
+      },
+      "groupId": "apigroup-bd39c128c9ed4f47-1797410277772-1",
+      "linesBefore": {
+        "lines": 0,
+        "vias": 0,
+        "pads": 55,
+        "nets": 14,
+        "byNet": {}
+      },
+      "start": {
+        "threw": false,
+        "job": {
+          "jobId": "fe-auto-mxpvoa0f-8i37dx"
+        }
+      },
+      "polls": [
+        {
+          "t": 2.1,
+          "state": "completed",
+          "progress": 100,
+          "partial": false,
+          "found": true
+        }
+      ],
+      "lastStatus": {
+        "jobId": "fe-auto-mxpvoa0f-8i37dx",
+        "state": "completed",
+        "progress": 100,
+        "partial": false
+      },
+      "linesAfterRoute": {
+        "lines": 30,
+        "vias": 2,
+        "pads": 55,
+        "nets": 14,
+        "byNet": {
+          "ADC_IN": {
+            "count": 5,
+            "widths": {
+              "8": 5
+            }
+          },
+          "INA_OUT": {
+            "count": 6,
+            "widths": {
+              "8": 6
+            }
+          },
+          "SENSE_IN_N": {
+            "count": 8,
+            "widths": {
+              "8": 8
+            }
+          },
+          "SENSE_IN_P": {
+            "count": 11,
+            "widths": {
+              "8": 11
+            }
+          }
+        }
+      },
+      "byNetAfterRoute": null,
+      "rollback": {
+        "result": {
+          "ok": true
+        },
+        "error": null
+      },
+      "linesAfterRollback": {
+        "lines": 2,
+        "vias": 0,
+        "pads": 55,
+        "nets": 14,
+        "byNet": {
+          "ADC_IN": {
+            "count": 1,
+            "widths": {
+              "8": 1
+            }
+          },
+          "INA_OUT": {
+            "count": 1,
+            "widths": {
+              "8": 1
+            }
+          }
+        }
+      },
+      "byNetAfterRollback": null
+    },
+    "cross_commitUndo": {
+      "mode": "crossInvoke:commitUndo",
+      "workCopy": "pcb-m4-s1-180502/cross_commitUndo/ina199_after",
+      "begin": {
+        "open": {
+          "pcbCount": 1,
+          "pcbName": "PCB1",
+          "pcbUuid": "bd39c128c9ed4f47",
+          "tabId": "bd39c128c9ed4f47@12295811cf14f40bf08d56715dc1fd648f2bc8c932fd8a86105a3a3029617c03",
+          "ready": true,
+          "activated": true
+        },
+        "group": {
+          "groupId": "apigroup-bd39c128c9ed4f47-1797410313937-1"
+        },
+        "groupError": null
+      },
+      "groupId": "apigroup-bd39c128c9ed4f47-1797410313937-1",
+      "linesBefore": {
+        "lines": 0,
+        "vias": 0,
+        "pads": 55,
+        "nets": 14,
+        "byNet": {}
+      },
+      "start": {
+        "threw": false,
+        "job": {
+          "jobId": "fe-auto-mxpvp1wu-qaawjg"
+        }
+      },
+      "polls": [
+        {
+          "t": 2.1,
+          "state": "completed",
+          "progress": 100,
+          "partial": false,
+          "found": true
+        }
+      ],
+      "lastStatus": {
+        "jobId": "fe-auto-mxpvp1wu-qaawjg",
+        "state": "completed",
+        "progress": 100,
+        "partial": false
+      },
+      "linesAfterRoute": {
+        "lines": 30,
+        "vias": 2,
+        "pads": 55,
+        "nets": 14,
+        "byNet": {
+          "ADC_IN": {
+            "count": 5,
+            "widths": {
+              "8": 5
+            }
+          },
+          "INA_OUT": {
+            "count": 6,
+            "widths": {
+              "8": 6
+            }
+          },
+          "SENSE_IN_N": {
+            "count": 8,
+            "widths": {
+              "8": 8
+            }
+          },
+          "SENSE_IN_P": {
+            "count": 11,
+            "widths": {
+              "8": 11
+            }
+          }
+        }
+      },
+      "byNetAfterRoute": null,
+      "commit": {
+        "result": {
+          "ok": true
+        },
+        "error": null
+      },
+      "linesAfterCommit": {
+        "lines": 30,
+        "vias": 2,
+        "pads": 55,
+        "nets": 14,
+        "byNet": {
+          "ADC_IN": {
+            "count": 5,
+            "widths": {
+              "8": 5
+            }
+          },
+          "INA_OUT": {
+            "count": 6,
+            "widths": {
+              "8": 6
+            }
+          },
+          "SENSE_IN_N": {
+            "count": 8,
+            "widths": {
+              "8": 8
+            }
+          },
+          "SENSE_IN_P": {
+            "count": 11,
+            "widths": {
+              "8": 11
+            }
+          }
+        }
+      },
+      "undo": {
+        "result": {
+          "ok": true
+        },
+        "error": null
+      },
+      "linesAfterUndo": {
+        "lines": 2,
+        "vias": 0,
+        "pads": 55,
+        "nets": 14,
+        "byNet": {
+          "ADC_IN": {
+            "count": 1,
+            "widths": {
+              "8": 1
+            }
+          },
+          "INA_OUT": {
+            "count": 1,
+            "widths": {
+              "8": 1
+            }
+          }
+        }
+      },
+      "byNetAfterUndo": null
+    }
+  },
+  "followup": {
+    "residue_check": {
+      "workCopy": "pcb-m4-s1-180502/residue_check/ina199_after",
+      "groupId": "apigroup-bd39c128c9ed4f47-1797410354637-1",
+      "linesBefore": {
+        "lines": 0,
+        "vias": 0,
+        "pads": 55,
+        "nets": 14,
+        "byNet": {}
+      },
+      "start": {
+        "threw": false,
+        "job": {
+          "jobId": "fe-auto-mxpvpxa7-tl8p1m"
+        }
+      },
+      "polls": [
+        {
+          "t": 2.2,
+          "state": "completed",
+          "progress": 100,
+          "partial": false,
+          "found": true
+        }
+      ],
+      "lastStatus": {
+        "jobId": "fe-auto-mxpvpxa7-tl8p1m",
+        "state": "completed",
+        "progress": 100,
+        "partial": false
+      },
+      "linesAfterRoute": {
+        "lines": 30,
+        "vias": 2,
+        "pads": 55,
+        "nets": 14,
+        "byNet": {
+          "ADC_IN": {
+            "count": 5,
+            "widths": {
+              "8": 5
+            }
+          },
+          "INA_OUT": {
+            "count": 6,
+            "widths": {
+              "8": 6
+            }
+          },
+          "SENSE_IN_N": {
+            "count": 8,
+            "widths": {
+              "8": 8
+            }
+          },
+          "SENSE_IN_P": {
+            "count": 11,
+            "widths": {
+              "8": 11
+            }
+          }
+        }
+      },
+      "rollback": {
+        "result": {
+          "ok": true
+        },
+        "error": null
+      },
+      "linesAfterRollback": {
+        "lines": 2,
+        "vias": 0,
+        "pads": 55,
+        "nets": 14,
+        "byNet": {
+          "ADC_IN": {
+            "count": 1,
+            "widths": {
+              "8": 1
+            }
+          },
+          "INA_OUT": {
+            "count": 1,
+            "widths": {
+              "8": 1
+            }
+          }
+        }
+      },
+      "linesAfterRollbackSettle2s": {
+        "lines": 2,
+        "vias": 0,
+        "pads": 55,
+        "nets": 14,
+        "byNet": {
+          "ADC_IN": {
+            "count": 1,
+            "widths": {
+              "8": 1
+            }
+          },
+          "INA_OUT": {
+            "count": 1,
+            "widths": {
+              "8": 1
+            }
+          }
+        }
+      },
+      "undoAfterRollback": {
+        "result": null,
+        "error": {
+          "threw": true,
+          "name": "SYS_ApiError",
+          "message": "[NOTHING_TO_UNDO] 没有可撤销的历史记录",
+          "code": "NOTHING_TO_UNDO"
+        }
+      },
+      "linesAfterUndoAfterRollback": {
+        "lines": 2,
+        "vias": 0,
+        "pads": 55,
+        "nets": 14,
+        "byNet": {
+          "ADC_IN": {
+            "count": 1,
+            "widths": {
+              "8": 1
+            }
+          },
+          "INA_OUT": {
+            "count": 1,
+            "widths": {
+              "8": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}

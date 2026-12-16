@@ -1,0 +1,81 @@
+{
+  "schema": "pcb-review/1",
+  "pcb": "PCB1.epcb2",
+  "generatedAt": "2026-12-16T15:46:15.381Z",
+  "rules": {
+    "R1": {
+      "id": "R1",
+      "name": "环路面积",
+      "status": "skip",
+      "reason": "无地铜（GND/AGND 多边形缺失）→ 不判环路",
+      "violations": []
+    },
+    "R2": {
+      "id": "R2",
+      "name": "回流连续性",
+      "status": "skip",
+      "reason": "无地铜多边形（FILL/POUR/POURED 解析不到）→ 不判",
+      "violations": []
+    },
+    "R3": {
+      "id": "R3",
+      "name": "去耦距离",
+      "status": "pass",
+      "violations_count": 0,
+      "violations": [],
+      "max_distance_mil": 200,
+      "pairs_declared": 3,
+      "pairs_checked": 3
+    },
+    "R4": {
+      "id": "R4",
+      "name": "开尔文接法",
+      "status": "pass",
+      "violations_count": 0,
+      "violations": [],
+      "groups_declared": 1,
+      "groups_checked": 1
+    },
+    "R5": {
+      "id": "R5",
+      "name": "线宽/间距",
+      "status": "pass",
+      "violations_count": 0,
+      "violations": [],
+      "counts": {
+        "D001": 0,
+        "D002": 0
+      },
+      "thresholds": {
+        "clearance_mil": 3.94,
+        "min_track_mil": 3.94
+      },
+      "drc_all_codes": {
+        "D004": 11,
+        "D006": 1
+      }
+    }
+  },
+  "summary": {
+    "pass": 3,
+    "fail": 0,
+    "skip": 2
+  },
+  "pcbSha256": "858c5fb95c4109c6284f31c8a842179e3fc2aa8e73325aee854eb2e00dcb43a8",
+  "geometry": {
+    "pads": 55,
+    "tracks": 28,
+    "vias": 2,
+    "strings": 0,
+    "outline": {
+      "x1": 0,
+      "y1": 0,
+      "x2": 2810,
+      "y2": 1565
+    },
+    "copper_polygons": 0,
+    "unmatched_poured": 0,
+    "parse_errors": 0
+  },
+  "rulesPath": "rules/pcb-rules.ina199.json"
+}

@@ -1,0 +1,117 @@
+{
+  "schema": "pcb-m4-s4-report/1",
+  "generatedAt": "2026-12-16T23:46:19+0800",
+  "runId": "run-20261216-234456",
+  "board": {
+    "pcb": "PCB1.epcb2",
+    "sha256": "30936ec55803d108a5bc9dfe09247fa7a19d67852f7125ce5a40abdd3d518b81",
+    "boardId": "ina199_demo"
+  },
+  "constraints": {
+    "path": "evidence/pcb/M4/constraints/constraints.json",
+    "sha256": "f31b2bbffa9f5e15ba03f6db07e26bc7b306ac62b8b3788cac92146f29c42922",
+    "source": "llm"
+  },
+  "props": {
+    "existingPrimitiveMode": "remove",
+    "optimization": 2,
+    "engineConfig": {
+      "classes": [
+        {
+          "name": "CURRENT_SENSE",
+          "nets": [
+            "ADC_IN",
+            "INA_OUT",
+            "SENSE_IN_P",
+            "SENSE_IN_N"
+          ],
+          "width": 8,
+          "priority": 50
+        }
+      ],
+      "skipNets": [
+        "3V3",
+        "GND",
+        "I2C_SCL",
+        "I2C_SDA",
+        "LED_A",
+        "LED_DRV",
+        "LOAD_5V",
+        "NC",
+        "RESET",
+        "VBUS_5V"
+      ]
+    }
+  },
+  "commit": {
+    "verdict": "COMMIT",
+    "P5": {
+      "passed": true,
+      "rate": 0.7143,
+      "required": 7,
+      "routed": 5
+    },
+    "P6": {
+      "passed": true,
+      "netlistEqual": true,
+      "drcTotalBefore": 14,
+      "drcTotalAfter": 12,
+      "drcDelta": {
+        "D004": -2
+      }
+    },
+    "P7": {
+      "passed": null,
+      "status": "not_exercised",
+      "performed": null,
+      "rollbackOk": null,
+      "method": null
+    },
+    "P10": {
+      "passed": true,
+      "violationsBefore": 0,
+      "violationsAfter": 0
+    },
+    "diskPersisted": true,
+    "diskStable": true,
+    "reason": null,
+    "dir": "run-20261216-234456/commit"
+  },
+  "rollback": {
+    "verdict": "ROLLBACK",
+    "P5": {
+      "passed": true,
+      "rate": 0.7143,
+      "required": 7,
+      "routed": 5
+    },
+    "P6": {
+      "passed": true,
+      "netlistEqual": true,
+      "drcTotalBefore": 14,
+      "drcTotalAfter": 12,
+      "drcDelta": {
+        "D004": -2
+      }
+    },
+    "P7": {
+      "passed": true,
+      "status": null,
+      "performed": true,
+      "rollbackOk": true,
+      "method": "byte-level restore"
+    },
+    "P10": {
+      "passed": true,
+      "violationsBefore": 0,
+      "violationsAfter": 0
+    },
+    "diskPersisted": true,
+    "diskStable": true,
+    "reason": null,
+    "dir": "run-20261216-234456/rollback"
+  },
+  "sessions": {
+    "aliveAfter": 0
+  }
+}

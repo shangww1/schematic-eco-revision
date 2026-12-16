@@ -1,0 +1,31 @@
+{
+  "existingPrimitiveMode": "remove",
+  "optimization": 2,
+  "engineConfig": {
+    "classes": [
+      {
+        "name": "critical",
+        "nets": [
+          "ADC_IN",
+          "INA_OUT",
+          "SENSE_IN_P",
+          "SENSE_IN_N",
+          "I2C_SDA",
+          "I2C_SCL",
+          "3V3"
+        ],
+        "width": 8,
+        "priority": 50
+      }
+    ],
+    "skipNets": [
+      "GND",
+      "LED_A",
+      "LED_DRV",
+      "LOAD_5V",
+      "NC",
+      "RESET",
+      "VBUS_5V"
+    ]
+  }
+}

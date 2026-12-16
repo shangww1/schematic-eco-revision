@@ -1,7 +1,7 @@
 {
   "schema": "pcb-review/1",
   "pcb": "PCB2.epcb2",
-  "generatedAt": "2026-12-15T13:02:05.290Z",
+  "generatedAt": "2026-12-16T15:40:18.101Z",
   "rules": {
     "R1": {
       "id": "R1",
@@ -204,44 +204,8 @@
       "id": "R5",
       "name": "线宽/间距",
       "status": "fail",
-      "violations_count": 2748,
+      "violations_count": 792,
       "violations": [
-        {
-          "code": "D001",
-          "net": "",
-          "at": [
-            715,
-            589
-          ],
-          "msg": "track (VDD_SPI) is 0.0 mil from track ($1N95) at [715,589] — min 3.54"
-        },
-        {
-          "code": "D001",
-          "net": "",
-          "at": [
-            715,
-            589
-          ],
-          "msg": "track (VDD_SPI) is 0.0 mil from track ($1N90) at [715,589] — min 3.54"
-        },
-        {
-          "code": "D001",
-          "net": "",
-          "at": [
-            715,
-            589
-          ],
-          "msg": "track (VDD_SPI) is 0.0 mil from track ($1N90) at [715,589] — min 3.54"
-        },
-        {
-          "code": "D001",
-          "net": "",
-          "at": [
-            715,
-            589
-          ],
-          "msg": "track (VDD_SPI) is 0.0 mil from track ($1N94) at [715,589] — min 3.54"
-        },
         {
           "code": "D001",
           "net": "",
@@ -259,87 +223,6 @@
             589
           ],
           "msg": "track (VDD_SPI) is 0.0 mil from pad U2.40 ($1N90) at [715,589] — min 3.54"
-        },
-        {
-          "code": "D001",
-          "net": "",
-          "at": [
-            708,
-            576
-          ],
-          "msg": "track (VDD_SPI) is 3.0 mil from track ($1N95) at [708,576] — min 3.54"
-        },
-        {
-          "code": "D001",
-          "net": "",
-          "at": [
-            708,
-            576
-          ],
-          "msg": "track (VDD_SPI) is 0.0 mil from track ($1N94) at [708,576] — min 3.54"
-        },
-        {
-          "code": "D001",
-          "net": "",
-          "at": [
-            673,
-            605
-          ],
-          "msg": "track ($1N96) is 0.0 mil from track ($1N95) at [673,605] — min 3.54"
-        },
-        {
-          "code": "D001",
-          "net": "",
-          "at": [
-            673,
-            605
-          ],
-          "msg": "track ($1N96) is 0.0 mil from track (SD_CMD) at [673,605] — min 3.54"
-        },
-        {
-          "code": "D001",
-          "net": "",
-          "at": [
-            673,
-            605
-          ],
-          "msg": "track ($1N96) is 0.0 mil from track (SD_CMD) at [673,605] — min 3.54"
-        },
-        {
-          "code": "D001",
-          "net": "",
-          "at": [
-            673,
-            605
-          ],
-          "msg": "track ($1N96) is 0.0 mil from track ($1N95) at [673,605] — min 3.54"
-        },
-        {
-          "code": "D001",
-          "net": "",
-          "at": [
-            673,
-            605
-          ],
-          "msg": "track ($1N96) is 0.3 mil from track ($1N95) at [673,605] — min 3.54"
-        },
-        {
-          "code": "D001",
-          "net": "",
-          "at": [
-            673,
-            605
-          ],
-          "msg": "track ($1N96) is 0.0 mil from track ($1N94) at [673,605] — min 3.54"
-        },
-        {
-          "code": "D001",
-          "net": "",
-          "at": [
-            673,
-            605
-          ],
-          "msg": "track ($1N96) is 0.0 mil from track ($1N94) at [673,605] — min 3.54"
         },
         {
           "code": "D001",
@@ -363,10 +246,10 @@
           "code": "D001",
           "net": "",
           "at": [
-            673,
-            605
+            691,
+            603
           ],
-          "msg": "track ($1N96) is 1.7 mil from pad U2.38 ($1N94) at [673,605] — min 3.54"
+          "msg": "track ($1N95) is 0.0 mil from pad C19.2 (ESP_3V3) at [691,603] — min 3.54"
         },
         {
           "code": "D001",
@@ -375,20 +258,137 @@
             691,
             603
           ],
-          "msg": "track ($1N95) is 0.0 mil from track ($1N94) at [691,603] — min 3.54"
+          "msg": "track ($1N95) is 0.0 mil from pad U2.38 ($1N94) at [691,603] — min 3.54"
+        },
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            774,
+            615
+          ],
+          "msg": "track (ESP_3V3) is 0.0 mil from pad U2.42 ($1N98) at [774,615] — min 3.54"
+        },
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            782,
+            568
+          ],
+          "msg": "track ($1N97) is 0.0 mil from pad U2.42 ($1N98) at [782,568] — min 3.54"
+        },
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            683,
+            654
+          ],
+          "msg": "track (VDD_LDO_1V8) is 0.0 mil from pad U2.33 (SD_CMD) at [683,654] — min 3.54"
         },
         {
           "code": "D001",
           "net": "",
           "at": [
             691,
-            603
+            643
           ],
-          "msg": "track ($1N95) is 0.0 mil from track ($1N94) at [691,603] — min 3.54"
+          "msg": "track (VDD_LDO_1V8) is 1.4 mil from pad C19.2 (ESP_3V3) at [691,643] — min 3.54"
+        },
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            845,
+            597
+          ],
+          "msg": "track ($1N98) is 0.0 mil from pad R8.2 (ESP_3V3) at [845,597] — min 3.54"
+        },
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            845,
+            597
+          ],
+          "msg": "track ($1N98) is 1.4 mil from pad R8.1 ($1N130) at [845,597] — min 3.54"
+        },
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            782,
+            588
+          ],
+          "msg": "track ($1N98) is 0.0 mil from pad U2.43 (ESP_3V3) at [782,588] — min 3.54"
+        },
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            658,
+            649
+          ],
+          "msg": "track (SD_CMD) is 0.8 mil from pad C23.1 (VDD_LDO_1V8) at [658,649] — min 3.54"
+        },
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            658,
+            649
+          ],
+          "msg": "track (SD_CMD) is 0.0 mil from pad U2.34 (VDD_LDO_1V8) at [658,649] — min 3.54"
+        },
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            627,
+            656
+          ],
+          "msg": "track (SD_D3) is 1.7 mil from pad C23.1 (VDD_LDO_1V8) at [627,656] — min 3.54"
+        },
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            627,
+            656
+          ],
+          "msg": "track (SD_D3) is 0.0 mil from pad U2.32 (SD_CLK) at [627,656] — min 3.54"
+        },
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            627,
+            656
+          ],
+          "msg": "track (SD_D3) is 2.7 mil from pad U2.81 (GND) at [627,656] — min 3.54"
+        },
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            619,
+            688
+          ],
+          "msg": "track (SD_D2) is 1.8 mil from pad C24.1 (VDD_LDO_1V8) at [619,688] — min 3.54"
+        },
+        {
+          "code": "D001",
+          "net": "",
+          "at": [
+            619,
+            688
+          ],
+          "msg": "track (SD_D2) is 0.0 mil from pad U2.30 (VDD_LDO_1V8) at [619,688] — min 3.54"
         }
       ],
       "counts": {
-        "D001": 2748,
+        "D001": 792,
         "D002": 0
       },
       "thresholds": {
@@ -396,7 +396,7 @@
         "min_track_mil": 3.54
       },
       "drc_all_codes": {
-        "D001": 2748,
+        "D001": 792,
         "D003": 9,
         "D004": 61,
         "D007": 1,

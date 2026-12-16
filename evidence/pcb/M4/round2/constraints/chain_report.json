@@ -1,0 +1,158 @@
+{
+  "schema": "pcb-m4-constraints-report/1",
+  "generatedAt": "2026-12-16T23:59:57+0800",
+  "board": {
+    "pcb": "PCB1.epcb2",
+    "sha256": "30936ec55803d108a5bc9dfe09247fa7a19d67852f7125ce5a40abdd3d518b81",
+    "board_id": "ina199_demo"
+  },
+  "keyNets": [
+    "ADC_IN",
+    "INA_OUT",
+    "SENSE_IN_N",
+    "SENSE_IN_P",
+    "3V3",
+    "I2C_SDA",
+    "I2C_SCL"
+  ],
+  "skipNets": [
+    "GND",
+    "LED_A",
+    "LED_DRV",
+    "LOAD_5V",
+    "NC",
+    "RESET",
+    "VBUS_5V"
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "intent": "本轮只布 7 个关键网络：ADC_IN、INA_OUT、SENSE_IN_P、SENSE_IN_N、I2C_SDA、I2C_SCL、3V3 组成一个网络类（线宽 8mil、优先级 50）；其余网络（GND、LED_A、LED_DRV、LOAD_5V、NC、RESET、VBUS_5V）本轮不参与自动布线；已有走线全部重布；使用极速模式；不要禁布区、差分对和层方向。",
+      "intentLength": 182,
+      "useLlm": true,
+      "accepted": true,
+      "reason": null,
+      "errors": [],
+      "attempts": 1,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "latency_ms": 1357,
+      "usage": {
+        "prompt_tokens": 1605,
+        "completion_tokens": 166,
+        "total_tokens": 1771,
+        "prompt_tokens_details": {
+          "cached_tokens": 1408
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 1408,
+        "prompt_cache_miss_tokens": 197
+      },
+      "finishReason": "stop",
+      "negativeTotal": 16,
+      "negativeBlocked": 16,
+      "negativeAllBlocked": true,
+      "constraintsSnapshot": {
+        "schema": "pcb-constraint/1",
+        "board_id": "ina199_demo",
+        "intent": "仅布 7 个关键网络（8mil，优先级50），其余网络跳过；已有走线全部重布；极速模式；无禁布区、差分对与层方向",
+        "net_classes": [
+          {
+            "name": "critical",
+            "nets": [
+              "ADC_IN",
+              "INA_OUT",
+              "SENSE_IN_P",
+              "SENSE_IN_N",
+              "I2C_SDA",
+              "I2C_SCL",
+              "3V3"
+            ],
+            "width_mil": 8,
+            "priority": 50
+          }
+        ],
+        "skip_nets": [
+          "GND",
+          "LED_A",
+          "LED_DRV",
+          "LOAD_5V",
+          "NC",
+          "RESET",
+          "VBUS_5V"
+        ],
+        "existing_copper": "remove",
+        "optimization": "ultra_fast"
+      },
+      "equiv": true,
+      "diffs": [],
+      "translationCounts": {
+        "classes": 1,
+        "skip_nets": 7,
+        "layers": 0,
+        "pair_classes": 0,
+        "extra_pairs": 0,
+        "keepouts": 0
+      },
+      "warnings": [],
+      "propsSummary": {
+        "classes": [
+          {
+            "name": "critical",
+            "nets": [
+              "ADC_IN",
+              "INA_OUT",
+              "SENSE_IN_P",
+              "SENSE_IN_N",
+              "I2C_SDA",
+              "I2C_SCL",
+              "3V3"
+            ],
+            "width": 8,
+            "priority": 50
+          }
+        ],
+        "skipCount": 7,
+        "optimization": 2,
+        "existingPrimitiveMode": "remove"
+      }
+    }
+  ],
+  "final": {
+    "source": "llm",
+    "equiv": true,
+    "diffs": [],
+    "round": 1,
+    "constraintsSha256": "46a2083abce642adb87325f70ea595d05121cb396861e9442e6d825fcf8cceb1",
+    "translationSha256": "ab09a1f07b077d0575559abc8ff1b354251fc67269e4bd40a912330c2a644ece",
+    "propsSummary": {
+      "classes": [
+        {
+          "name": "critical",
+          "nets": [
+            "ADC_IN",
+            "INA_OUT",
+            "SENSE_IN_P",
+            "SENSE_IN_N",
+            "I2C_SDA",
+            "I2C_SCL",
+            "3V3"
+          ],
+          "width": 8,
+          "priority": 50
+        }
+      ],
+      "skipCount": 7,
+      "optimization": 2,
+      "existingPrimitiveMode": "remove"
+    }
+  },
+  "fallback": false,
+  "notes": [
+    "board_summary 由现版 pcb_board_summary.js 生成（含 net_classes/diff_pairs/counts.declared_nets）",
+    "7 关键网进 net_classes、其余 7 网 skipNets、optimization=2、existingPrimitiveMode=remove、不传 layers/pairClasses/extraPairs",
+    "等价策略：语义等价为准 + 一次重试（最多 2 轮）；仍不等价则 fallback=true 并如实记录"
+  ]
+}

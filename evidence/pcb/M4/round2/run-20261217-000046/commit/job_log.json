@@ -1,0 +1,55 @@
+{
+  "schema": "pcb-job-log/1",
+  "jobId": "fe-auto-mxqbi3x8-qcvhic",
+  "polls": [
+    {
+      "t_ms": 1992,
+      "state": "running",
+      "progress": 97,
+      "partial": null,
+      "found": true
+    },
+    {
+      "t_ms": 5892,
+      "state": "completed",
+      "progress": 100,
+      "partial": false,
+      "found": true
+    }
+  ],
+  "logSummary": {
+    "logCount": 28,
+    "progress": {
+      "progress": 1
+    },
+    "tail": [
+      {
+        "level": "info",
+        "message": "写回-createLines 97%"
+      },
+      {
+        "level": "info",
+        "message": "写回-pour 99%"
+      },
+      {
+        "level": "info",
+        "message": "写回-done 100%"
+      },
+      {
+        "level": "info",
+        "message": "已写回：过孔 9、导线 97、新建铺铜 0、重建铺铜 0"
+      },
+      {
+        "level": "info",
+        "message": "极速引擎布线完成"
+      }
+    ]
+  },
+  "lastStatus": {
+    "jobId": "fe-auto-mxqbi3x8-qcvhic",
+    "state": "completed",
+    "progress": 100,
+    "partial": false
+  },
+  "timedOut": false
+}

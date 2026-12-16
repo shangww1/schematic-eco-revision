@@ -1,0 +1,45 @@
+{
+  "schema": "pcb-route-result/1",
+  "props": {
+    "existingPrimitiveMode": "remove",
+    "optimization": 2,
+    "engineConfig": {
+      "classes": [
+        {
+          "name": "CURRENT_SENSE",
+          "nets": [
+            "ADC_IN",
+            "INA_OUT",
+            "SENSE_IN_P",
+            "SENSE_IN_N"
+          ],
+          "width": 8,
+          "priority": 50
+        }
+      ],
+      "skipNets": [
+        "3V3",
+        "GND",
+        "I2C_SCL",
+        "I2C_SDA",
+        "LED_A",
+        "LED_DRV",
+        "LOAD_5V",
+        "NC",
+        "RESET",
+        "VBUS_5V"
+      ]
+    }
+  },
+  "groupId": "apigroup-e8ccff02a60cacfe-1797435916628-1",
+  "jobId": "fe-auto-mxqaxr04-t8ypl4",
+  "start": {
+    "threw": false,
+    "error": null
+  },
+  "state": "completed",
+  "partial": false,
+  "timedOut": false,
+  "geometryDiscarded": false,
+  "committed": true
+}

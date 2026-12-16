@@ -1,0 +1,50 @@
+{
+  "schema": "pcb-constraints-evidence/1",
+  "generatedAt": "2026-12-16T23:59:57+0800",
+  "pcb": "PCB1.epcb2",
+  "pcbSha256": "30936ec55803d108a5bc9dfe09247fa7a19d67852f7125ce5a40abdd3d518b81",
+  "boardId": "ina199_demo",
+  "intent": "本轮只布 7 个关键网络：ADC_IN、INA_OUT、SENSE_IN_P、SENSE_IN_N、I2C_SDA、I2C_SCL、3V3 组成一个网络类（线宽 8mil、优先级 50）；其余网络（GND、LED_A、LED_DRV、LOAD_5V、NC、RESET、VBUS_5V）本轮不参与自动布线；已有走线全部重布；使用极速模式；不要禁布区、差分对和层方向。",
+  "source": "llm",
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "constraints": {
+    "schema": "pcb-constraint/1",
+    "board_id": "ina199_demo",
+    "intent": "仅布 7 个关键网络（8mil，优先级50），其余网络跳过；已有走线全部重布；极速模式；无禁布区、差分对与层方向",
+    "net_classes": [
+      {
+        "name": "critical",
+        "nets": [
+          "ADC_IN",
+          "INA_OUT",
+          "SENSE_IN_P",
+          "SENSE_IN_N",
+          "I2C_SDA",
+          "I2C_SCL",
+          "3V3"
+        ],
+        "width_mil": 8,
+        "priority": 50
+      }
+    ],
+    "skip_nets": [
+      "GND",
+      "LED_A",
+      "LED_DRV",
+      "LOAD_5V",
+      "NC",
+      "RESET",
+      "VBUS_5V"
+    ],
+    "existing_copper": "remove",
+    "optimization": "ultra_fast"
+  },
+  "validation": {
+    "schema_errors": [],
+    "geometry_errors": [],
+    "board_errors": [],
+    "passed": true
+  },
+  "attempts": 1
+}
