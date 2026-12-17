@@ -2,7 +2,7 @@
   "schema": "pcb-drc-full/1",
   "pcb": "after.epcb2",
   "pcbSha256": "a2404de03af566062ef6fe987fae9a56cceee291a96bcf17bae27f2637ac2636",
-  "generatedAt": "2026-12-17T05:03:09.573Z",
+  "generatedAt": "2026-12-17T05:37:48.605Z",
   "rules": {
     "clearance": 3.94,
     "minTrack": 3.94

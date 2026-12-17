@@ -1,6 +1,6 @@
 {
   "schema": "pcb-negative-control/1",
-  "generatedAt": "2026-12-17T05:21:28.886Z",
+  "generatedAt": "2026-12-17T05:53:04.854Z",
   "pcb": "PCB2.epcb2",
   "pcbSha256": "15e6c230a1b6f3ef4249d54799d4bf3a39792510a8574abd49cffd5487e0f65a",
   "note": "每条规则造一处违规，必须被检出；detected=false 表示规则恒真/失效",

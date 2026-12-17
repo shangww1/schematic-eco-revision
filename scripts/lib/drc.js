@@ -220,6 +220,12 @@ function pcbGeometry(file) {
       // dfm_check.js 保留 rotRad 走多边形口径，两者不冲突。
       const rotDeg = (Number(b.angle) || 0) + (Number(pb.padAngle) || 0);
       const swapWH = Math.abs(rotDeg % 180) === 90;
+      // epcb2 的焊盘孔存成对象 {"holeType":"ROUND","width":40,"height":40}（mil），
+      // 旧实现只认 number → 通孔焊盘 hole 恒为 null（M5 核对钻孔数时暴露，2026-12-17 修）。
+      const holeRaw = pb.hole;
+      const holeWidth = holeRaw && typeof holeRaw === 'object'
+        ? (Number(holeRaw.width) || 0)
+        : (typeof holeRaw === 'number' ? holeRaw : 0);
       pads.push({
         ref,
         num: String(pb.num),
@@ -228,7 +234,7 @@ function pcbGeometry(file) {
         y: G.round(b.y + off.y),
         w: swapWH ? (d.height || 20) : (d.width || 20),
         h: swapWH ? (d.width || 20) : (d.height || 20),
-        hole: typeof pb.hole === 'number' && pb.hole > 0 ? pb.hole : null,
+        hole: holeWidth > 0 ? holeWidth : null,
         layer: Number(pb.layerId) === 12 ? 12 : (compOnBottom ? 2 : 1)
       });
     }
