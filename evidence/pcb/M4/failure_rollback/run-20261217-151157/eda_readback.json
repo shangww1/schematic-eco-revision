@@ -1,0 +1,16 @@
+{
+  "schema": "pcb-eda-readback/1",
+  "generatedAt": "2026-12-17T15:12:43+0800",
+  "attempted": true,
+  "ok": true,
+  "skipped": false,
+  "error": null,
+  "counts": {
+    "lines": 0,
+    "vias": 0,
+    "pads": 55,
+    "nets": 14,
+    "byNet": {}
+  },
+  "expectTracks": 0
+}

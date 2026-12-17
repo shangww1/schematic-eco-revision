@@ -1,0 +1,79 @@
+{
+  "schema": "pcb-route-rate/1",
+  "pcb": "PCB1.epcb2",
+  "pcbSha256": "59c379962d9d860ebba2124ac25a0af9a30e983c44150829d02337dd7c4a875f",
+  "generatedAt": "2026-12-17T07:12:41.068Z",
+  "toleranceMil": 0.51,
+  "targetNets": [
+    "ADC_IN",
+    "INA_OUT",
+    "SENSE_IN_N",
+    "SENSE_IN_P"
+  ],
+  "nets": [
+    {
+      "net": "ADC_IN",
+      "present": true,
+      "pads": 3,
+      "tracks": 4,
+      "vias": 0,
+      "components": 2,
+      "required": 2,
+      "routed": 1,
+      "rate": 0.5,
+      "fullyRouted": false
+    },
+    {
+      "net": "INA_OUT",
+      "present": true,
+      "pads": 2,
+      "tracks": 5,
+      "vias": 0,
+      "components": 2,
+      "required": 1,
+      "routed": 0,
+      "rate": 0,
+      "fullyRouted": false
+    },
+    {
+      "net": "SENSE_IN_N",
+      "present": true,
+      "pads": 3,
+      "tracks": 8,
+      "vias": 0,
+      "components": 1,
+      "required": 2,
+      "routed": 2,
+      "rate": 1,
+      "fullyRouted": true
+    },
+    {
+      "net": "SENSE_IN_P",
+      "present": true,
+      "pads": 3,
+      "tracks": 11,
+      "vias": 2,
+      "components": 1,
+      "required": 2,
+      "routed": 2,
+      "rate": 1,
+      "fullyRouted": true
+    }
+  ],
+  "totals": {
+    "required": 7,
+    "routed": 5,
+    "rate": 0.7143,
+    "unroutedNets": [
+      "ADC_IN",
+      "INA_OUT"
+    ]
+  },
+  "counts": {
+    "pads": 55,
+    "tracks": 28,
+    "vias": 2
+  },
+  "method": "connectivity union-find over pad/track/via copper contact (same net); copper pours (FILL/POUR/POURED) not counted",
+  "tier": "offline-parse"
+}

@@ -1,0 +1,40 @@
+{
+  "schema": "pcb-m4-failure-rollback/1",
+  "generatedAt": "2026-12-17T15:13:09+0800",
+  "runId": "run-20261217-151157",
+  "trigger": "guard_failed",
+  "forced": false,
+  "verdict": "ROLLBACK",
+  "reason": "guard_failed",
+  "P5": true,
+  "P6": false,
+  "P7": true,
+  "sha_equal": true,
+  "semantic_equal": true,
+  "strictMinTrackMil": 20,
+  "drcAfter": {
+    "D002": 28,
+    "D004": 11,
+    "D006": 1
+  },
+  "edaReadback": {
+    "schema": "pcb-eda-readback/1",
+    "generatedAt": "2026-12-17T15:12:43+0800",
+    "attempted": true,
+    "ok": true,
+    "skipped": false,
+    "error": null,
+    "counts": {
+      "lines": 0,
+      "vias": 0,
+      "pads": 55,
+      "nets": 14,
+      "byNet": {}
+    },
+    "expectTracks": 0
+  },
+  "board": {
+    "pcb": "PCB1.epcb2",
+    "sha256": "30936ec55803d108a5bc9dfe09247fa7a19d67852f7125ce5a40abdd3d518b81"
+  }
+}

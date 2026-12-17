@@ -1,0 +1,39 @@
+{
+  "schema": "pcb-translation/1",
+  "source": "key_nets",
+  "boardId": "ina199_demo",
+  "props": {
+    "optimization": 2,
+    "existingPrimitiveMode": "remove",
+    "engineConfig": {
+      "classes": [
+        {
+          "name": "M4_KEY",
+          "nets": [
+            "ADC_IN",
+            "INA_OUT",
+            "SENSE_IN_N",
+            "SENSE_IN_P"
+          ],
+          "width": 8,
+          "priority": 50
+        }
+      ],
+      "skipNets": [
+        "3V3",
+        "GND",
+        "I2C_SCL",
+        "I2C_SDA",
+        "LED_A",
+        "LED_DRV",
+        "LOAD_5V",
+        "NC",
+        "RESET",
+        "VBUS_5V"
+      ]
+    }
+  },
+  "warnings": [
+    "constraints=None：按 key_nets 构造最小 props（未走 LLM/翻译链）"
+  ]
+}

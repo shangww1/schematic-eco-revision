@@ -1,0 +1,100 @@
+{
+  "schema": "pcb-rules/1",
+  "board": {
+    "name": "ina199_demo",
+    "material": "FR4",
+    "thickness_mm": 1.6,
+    "copper_oz": 1,
+    "layers": 2,
+    "source": "案例板（M3，脚本生成，placement-only 2 层）；板材/板厚为配置值，与 DFM 参数一致"
+  },
+  "rules": {
+    "R1": {
+      "id": "R1",
+      "name": "环路面积",
+      "enabled": true,
+      "level": "warn",
+      "scope": "rules.high_dit 声明的网",
+      "high_dit": [
+        "SENSE_IN_P",
+        "SENSE_IN_N",
+        "INA_OUT",
+        "ADC_IN",
+        "I2C_SDA",
+        "I2C_SCL"
+      ],
+      "ground_nets": [
+        "GND",
+        "AGND"
+      ],
+      "max_loop_area_mil2": 50000,
+      "source": "经验值；2026-12-15 在 PCB2.epcb2 上实测 high_dit 网凸包面积 229..199424 mil²，阈值取 50000 mil²（≈32 mm²）；本板 high_dit 清单为 INA199 采样/I2C 信号网（人工声明，不进约束 schema）",
+      "tier": "calibrated"
+    },
+    "R2": {
+      "id": "R2",
+      "name": "回流连续性",
+      "enabled": true,
+      "level": "warn",
+      "ground_nets": [
+        "GND",
+        "AGND"
+      ],
+      "coverage_radius_mil": 30,
+      "source": "2026-12-15 在 PCB2.epcb2 上实测：436 个 via 到 GND/AGND 铜多边形距离均为 0（p50=max=0）；半径取 30 mil",
+      "tier": "calibrated"
+    },
+    "R3": {
+      "id": "R3",
+      "name": "去耦距离",
+      "enabled": true,
+      "level": "warn",
+      "max_distance_mil": 200,
+      "pairs": [
+        {
+          "cap": "C1",
+          "target": "U2",
+          "net": "3V3"
+        },
+        {
+          "cap": "C2",
+          "target": "U3",
+          "net": "3V3"
+        },
+        {
+          "cap": "C5",
+          "target": "U1",
+          "net": "3V3"
+        }
+      ],
+      "source": "阈值沿用 pcb-rules.json 200 mil；配对为本板 3 个 3V3 去耦电容→对应 IC 电源脚（C1→U2 INA199、C2→U3 MCU、C5→U1 LDO）",
+      "tier": "calibrated"
+    },
+    "R4": {
+      "id": "R4",
+      "name": "开尔文接法",
+      "enabled": true,
+      "level": "warn",
+      "groups": [
+        {
+          "shunt": "R1",
+          "sense": "U2",
+          "sense_pin": "4",
+          "current_net": "VBUS_5V"
+        }
+      ],
+      "source": "本板声明组：R1 2mΩ 分流（电流路径 VBUS_5V 侧）→ U2 INA199 的 IN+ 脚（pin 4）；before 直接并网=非开尔文，after 经 R2 独立采样网",
+      "tier": "needs-input"
+    },
+    "R5": {
+      "id": "R5",
+      "name": "线宽/间距",
+      "enabled": true,
+      "level": "error",
+      "clearance_mil": 3.94,
+      "min_track_mil": 20,
+      "source": "JLC DFM standards（rules/jlc-dfm-standards.json）：FR4 2 层 1oz → minWidth/minSpacing 0.10mm = 3.94 mil；经 drc.runDrc 过滤 D001/D002",
+      "tier": "standard"
+    }
+  }
+}

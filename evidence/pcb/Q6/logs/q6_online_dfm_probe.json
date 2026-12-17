@@ -1,0 +1,9 @@
+COMMAND: <EDA_EXE> invoke --session 88a67e59-996b-44d3-8d50-7db4bcf3bded --code-file <REPO>/scripts/pcb_online_dfm_probe.js --timeout 120000
+EXIT: 0
+---STDOUT---
+
+{"ok":true,"value":{"schema":"pcb-online-dfm-probe/1","generatedAt":"2026-12-17T07:17:03.885Z","ok":true,"open":{"pcbCount":1,"tabId":"e8ccff02a60cacfe@d8086644e9f6474b910b05c702568a7878d1b199fea2bf0bff62ffabf506fe19","ready":true,"activated":true,"pcbName":"PCB1"},"availability":{"available":false,"reason":"NOT_PRIVATE","buildType":"unknown"},"status":"unavailable","reason":"NOT_PRIVATE","buildType":"unknown"},"logs":[],"durationMs":12259}
+
+---STDERR---
+[1217/151702.069:ERROR:electron\shell\common\node_bindings.cc:485] Most NODE_OPTIONs are not supported in packaged apps. See documentation for more details.
+

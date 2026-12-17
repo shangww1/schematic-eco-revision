@@ -68,10 +68,10 @@
 | P4 | 约束 → `engineConfig` 翻译正确 | `evidence/pcb/M2/translation.json`、`M4/constraints/translation.json` | 已验证 |
 | P5 | 官方 `autoRouting` 跑通，布通率可量化 | `evidence/pcb/M4/run-*/commit/route_rate_after.json`（71.43% / 70.0%） | 已验证（4/7 网，非全板） |
 | P6 | 布线后 DRC 违规数不增、网表一致（逐码 + 严重度门禁） | `drc_before/after.json`、`netlist_*.json`、`pcb_run_report.json` | 已验证（14→12 / 14→11） |
-| P7 | 失败后 `.epcb2` 回到 before 指纹 | `rollback.json`、`disk_persistence.json`（`sha_equal=true`） | 已验证（强制回滚注入；命令组路径残 2 条线） |
+| P7 | 失败后 `.epcb2` 回到 before 指纹 | `rollback.json`、`disk_persistence.json`、`M4/failure_rollback/run-*/`（真实失败）、`M4/run-*/rollback/`（强制回滚） | 已验证（① 真实失败：收紧 R5 min_track=20mil → P6 guard_failed → 自动 ROLLBACK，`forced=false`、`sha_equal/semantic_equal=true`、回滚后另开会话读回 `eda_readback.json` ok、lines=0；② `force_rollback` 注入运行；命令组 rollback 路径残 2 条线，主路径=字节级恢复） |
 | P8 | 制造数据最小集 + 四级一致性 L1–L4 | `evidence/pcb/M5/{manufacture_consistency.json,negative_control.json,manufacture/*}` + `M5_FINDINGS.md` | 已验证（4/4 PASS：L1 在线/离线网表 55 引脚相等；L2 Gerber 8 层+GDD 无缺/无空；L3 去重后 17 孔==9 过孔+8 THT，逐孔径一致；L4 位号 21 三方一致；负对照 13/13；未实际下单/打板） |
 | P9 | `pytest cases/ -q` 零回归 | CI 输出（102 passed / 25 skipped） | 已验证 |
-| P10 | DFM 硬门：25 项 before/after 结构化结果且违规不增 | `dfm_before.json` / `dfm_after.json`（25/25 success，0 违规） | 已验证（offline-parse，Q6 在线交叉未做） |
+| P10 | DFM 硬门：25 项 before/after 结构化结果且违规不增 | `dfm_before.json` / `dfm_after.json`（25/25 success，0 违规）、`evidence/pcb/Q6/online_dfm_crosscheck.json` | 已验证（offline-parse；Q6 在线对照**已探测**：官方 `PCB_Dfm.getDfmAvailability()` 返回 `available=false / reason=NOT_PRIVATE`，属构建限制，离线口径维持并如实标注） |
 
 ## 验收方法
 

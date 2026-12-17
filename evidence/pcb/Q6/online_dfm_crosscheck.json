@@ -1,0 +1,39 @@
+{
+  "schema": "pcb-q6-online-dfm/1",
+  "generatedAt": "2026-12-17T15:17:22+0800",
+  "probe": {
+    "schema": "pcb-online-dfm-probe/1",
+    "generatedAt": "2026-12-17T07:17:03.885Z",
+    "ok": true,
+    "open": {
+      "pcbCount": 1,
+      "tabId": "e8ccff02a60cacfe@d8086644e9f6474b910b05c702568a7878d1b199fea2bf0bff62ffabf506fe19",
+      "ready": true,
+      "activated": true,
+      "pcbName": "PCB1"
+    },
+    "availability": {
+      "available": false,
+      "reason": "NOT_PRIVATE",
+      "buildType": "unknown"
+    },
+    "status": "unavailable",
+    "reason": "NOT_PRIVATE",
+    "buildType": "unknown"
+  },
+  "offlineDfm": {
+    "path": "evidence/pcb/M1/dfm_before.json",
+    "summary": {
+      "total": 25,
+      "success": 21,
+      "warning": 0,
+      "error": 4,
+      "skip": 0
+    },
+    "tier": "offline-parse",
+    "items": 25
+  },
+  "verdict": "skipped_not_private_build",
+  "note": "官方 PCB_Dfm.getDfmAvailability() 可用性探测；非私有化构建不可用属预期（pro-api 文档明确 DFM 仅私有化构建可用）",
+  "tier": "online-api-probe"
+}

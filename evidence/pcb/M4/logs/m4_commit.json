@@ -1,9 +1,9 @@
-COMMAND: <EDA_EXE> invoke --session 8f42104d-4501-4229-9f20-52d63146dfa8 --code-file <REPO>/scripts/pcb_autoroute_invoke.js --timeout 60000 --args {"action": "commit", "groupId": "apigroup-e8ccff02a60cacfe-1797436908228-1"}
+COMMAND: <EDA_EXE> invoke --session 72451d22-eb62-4001-b061-7885bdd8fd6d --code-file <REPO>/scripts/pcb_autoroute_invoke.js --timeout 60000 --args {"action": "commit", "groupId": "apigroup-e8ccff02a60cacfe-1797491540653-1"}
 EXIT: 0
 ---STDOUT---
 
-{"ok":true,"value":{"action":"commit","generatedAt":"2026-12-16T16:02:00.052Z","open":{"pcbCount":1,"pcbName":"PCB1","pcbUuid":"e8ccff02a60cacfe","tabId":"e8ccff02a60cacfe@6de138de9aa700b4ce091a75ba79936639e181b8f212dbd9a2262fbc0f34c60c","ready":true,"activated":true},"commit":{"ok":true}},"logs":[],"durationMs":10}
+{"ok":true,"value":{"action":"commit","generatedAt":"2026-12-17T07:12:29.636Z","open":{"pcbCount":1,"pcbName":"PCB1","pcbUuid":"e8ccff02a60cacfe","tabId":"e8ccff02a60cacfe@bc66b2866e5e3541b8c995735022cf7d7ac6ca1af0e2191223f1059d16325267","ready":true,"activated":true},"commit":{"ok":true}},"logs":[],"durationMs":17}
 
 ---STDERR---
-[1217/000158.502:ERROR:electron\shell\common\node_bindings.cc:485] Most NODE_OPTIONs are not supported in packaged apps. See documentation for more details.
+[1217/151227.809:ERROR:electron\shell\common\node_bindings.cc:485] Most NODE_OPTIONs are not supported in packaged apps. See documentation for more details.
 

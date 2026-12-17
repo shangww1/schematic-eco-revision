@@ -139,7 +139,7 @@ M4 首次真实布线后离线 DRC 报「24 条新违规」，逐条复核发现
 3. **在线回读 / 离线解析 / 作业日志计数不一致**（30/28/33；95/88/97）原因未查明。
 4. **布通率是下界**：铺铜不参与连通判定；INA199 无铺铜故精确，有铺铜的板（如母本 PCB2）偏低。
 5. **未实测项**：`priority` / `layer_dirs` 效果；`gap`（M4 前置探针未见差异）；`pairClasses` / `extraPairs` 在 INA199 上未验证（两轮都未启用）；`keepouts` 未落地（`prologue_ops` 标 `deferred_unverified`，Region API 未实测）。
-6. **审核遗留 Q6 未做**：25 项 DFM 无官方开源扩展的在线交叉对照（`tier=offline-parse` 自证）→ 仍待补。
+6. **Q6 已探测（2026-12-17）**：新增 `scripts/pcb_online_dfm_probe.js` 直连官方 pro-api `PCB_Dfm.getDfmAvailability()` → 返回 `{available:false, reason:"NOT_PRIVATE", buildType:"unknown"}`（pro-api 文档：DFM 仅私有化构建可用）；证据 `evidence/pcb/Q6/online_dfm_crosscheck.json`（`verdict=skipped_not_private_build`），离线 25 项维持 `tier=offline-parse` 并如实标注。
 7. **未做**：全板布线（GND 等 7 网仍 skip）；母本 PCB2 自动布线（只作审查器基准）；Gerber/制造证据（M5）；演示视频（M7）。
 8. 实测仅一块板（INA199 after，55 焊盘级别小板）：结论外推到其他板/更大板**未验证**。
 

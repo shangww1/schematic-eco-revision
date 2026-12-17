@@ -1,0 +1,34 @@
+{
+  "schema": "pcb-rollback/1",
+  "generatedAt": "2026-12-17T15:12:43+0800",
+  "performed": true,
+  "trigger": "guard_failed",
+  "forced": false,
+  "method": "byte-level restore",
+  "commandGroup": null,
+  "restore": {
+    "before_copy_sha256": "30936ec55803d108a5bc9dfe09247fa7a19d67852f7125ce5a40abdd3d518b81",
+    "restored_sha256": "30936ec55803d108a5bc9dfe09247fa7a19d67852f7125ce5a40abdd3d518b81",
+    "sha_equal": true,
+    "size": 240580
+  },
+  "before_sha256": "30936ec55803d108a5bc9dfe09247fa7a19d67852f7125ce5a40abdd3d518b81",
+  "restored_sha256": "30936ec55803d108a5bc9dfe09247fa7a19d67852f7125ce5a40abdd3d518b81",
+  "semantic_before": "cb0c152e4a1f92873e76046a08976295f0d8d4268c35810e5fa6f4b2a275692e",
+  "semantic_after": "cb0c152e4a1f92873e76046a08976295f0d8d4268c35810e5fa6f4b2a275692e",
+  "sha_equal": true,
+  "semantic_equal": true,
+  "rollback_ok": true,
+  "edaReadback": {
+    "ok": true,
+    "skipped": false,
+    "attempted": true,
+    "counts": {
+      "lines": 0,
+      "vias": 0,
+      "pads": 55,
+      "nets": 14,
+      "byNet": {}
+    }
+  }
+}

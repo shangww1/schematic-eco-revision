@@ -1,0 +1,18 @@
+{
+  "schema": "pcb-drc-summary/1",
+  "total": 14,
+  "counts": {
+    "D004": 13,
+    "D006": 1
+  },
+  "levels": {
+    "D004": "error",
+    "D006": "warn"
+  },
+  "mode": "routed",
+  "skipped": [],
+  "errors": 13,
+  "warnings": 1,
+  "source": "pcb_drc_full.js (drc.runDrc, same-mode)",
+  "tier": "offline-parse"
+}

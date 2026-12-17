@@ -57,7 +57,7 @@ python scripts/load_models_env.py --provider kimi-k3.1-pro -- pytest cases/ -q
 
 **已验证范围**：在自绘 INA199 演示板（21 件 / 55 焊盘 / 14 网）上，用真实 `lceda-pro` CLI 跑通「LLM 生成约束（禁坐标、过 schema/护栏）→ 翻译 `engineConfig` → 官方 `startAutoRouting`（关键信号）→ 离线 DRC/DFM 护栏 → 字节级回滚 → 制造数据导出与四级一致性校验」。两轮实测：4 网布通率 71.43%（5/7），第二轮 7 网 70.0%（14/20）；网表 digest 相等，DRC 同口径不增，DFM 25 项 0 违规，回滚后 sha 回到 before。M5 在第二轮布线后板上导出 Gerber（8 层+GDD）/钻孔/BOM/PnP 并做 L1–L4 校验 **4/4 PASS**（L3：去重后 17 孔 == 9 过孔 + 8 THT，逐孔径一致；负对照 13/13）。证据在 `evidence/pcb/M4/`（`run-*/`、`round2/`、`constraints/`）与 `evidence/pcb/M5/`。
 
-**明确在研 / 未验证**：自动铺铜（GND 平面）未落地（D006=1 保留）、全板布线未做、`keepouts` 的 Region API 未实测、`priority`/`layer_dirs`/`gap` 效果未单独度量、DFM 为 `offline-parse` 移植阈值自算（未做官方扩展在线交叉）、M5 制造数据未实际下单/打板（L3 未知坐标级核对、4 层/NPTH 未验证）、P7 为 `force_rollback=True` 注入取证。布通率是**下界**（铺铜不参与连通判定）；命令组 `rollbackCommandGroup` 实测残 2 条线，故回滚主路径为字节级恢复。
+**明确在研 / 未验证**：自动铺铜（GND 平面）未落地（D006=1 保留）、全板布线未做、`keepouts` 的 Region API 未实测、`priority`/`layer_dirs`/`gap` 效果未单独度量、DFM 为 `offline-parse` 移植阈值自算（未做官方扩展在线交叉）、M5 制造数据未实际下单/打板（L3 未逐孔比坐标、4 层/NPTH 未验证）、P7 主证据为 `force_rollback=True` 注入（另有真实失败 `guard_failed` 自动回滚证据 `M4/failure_rollback/`）、Q6 在线 DFM 已探测但官方 `PCB_Dfm` 返回 `NOT_PRIVATE`（仅私有化构建可用）。布通率是**下界**（铺铜不参与连通判定）；命令组 `rollbackCommandGroup` 实测残 2 条线，故回滚主路径为字节级恢复。
 
 ```bash
 pytest pcb_cases/ -q                       # 离线：S0 探针 + M1 审查 + M2 约束 + M3 板 + M4 编排 + M5 制造（128 passed / 14 skipped）

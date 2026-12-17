@@ -1,0 +1,305 @@
+{
+  "schema": "pcb-drc-full/1",
+  "pcb": "PCB1.epcb2",
+  "pcbSha256": "59c379962d9d860ebba2124ac25a0af9a30e983c44150829d02337dd7c4a875f",
+  "generatedAt": "2026-12-17T07:12:42.333Z",
+  "rules": {
+    "clearance": 3.94,
+    "minTrack": 20
+  },
+  "drc": {
+    "mode": "routed",
+    "skipped": [],
+    "counts": {
+      "pads": 55,
+      "tracks": 28,
+      "vias": 2,
+      "pours": 0
+    },
+    "errors": 39,
+    "warnings": 1,
+    "score": 0,
+    "findings": [
+      {
+        "code": "D002",
+        "level": "error",
+        "msg": "track on net \"ADC_IN\" is 8 mil wide (min 20)",
+        "net": "ADC_IN",
+        "fix": "raise pcb.rules.trackWidth (or the net's width in \"nets\") and re-run build.js --force"
+      },
+      {
+        "code": "D002",
+        "level": "error",
+        "msg": "track on net \"ADC_IN\" is 8 mil wide (min 20)",
+        "net": "ADC_IN",
+        "fix": "raise pcb.rules.trackWidth (or the net's width in \"nets\") and re-run build.js --force"
+      },
+      {
+        "code": "D002",
+        "level": "error",
+        "msg": "track on net \"ADC_IN\" is 8 mil wide (min 20)",
+        "net": "ADC_IN",
+        "fix": "raise pcb.rules.trackWidth (or the net's width in \"nets\") and re-run build.js --force"
+      },
+      {
+        "code": "D002",
+        "level": "error",
+        "msg": "track on net \"ADC_IN\" is 8 mil wide (min 20)",
+        "net": "ADC_IN",
+        "fix": "raise pcb.rules.trackWidth (or the net's width in \"nets\") and re-run build.js --force"
+      },
+      {
+        "code": "D002",
+        "level": "error",
+        "msg": "track on net \"INA_OUT\" is 8 mil wide (min 20)",
+        "net": "INA_OUT",
+        "fix": "raise pcb.rules.trackWidth (or the net's width in \"nets\") and re-run build.js --force"
+      },
+      {
+        "code": "D002",
+        "level": "error",
+        "msg": "track on net \"INA_OUT\" is 8 mil wide (min 20)",
+        "net": "INA_OUT",
+        "fix": "raise pcb.rules.trackWidth (or the net's width in \"nets\") and re-run build.js --force"
+      },
+      {
+        "code": "D002",
+        "level": "error",
+        "msg": "track on net \"INA_OUT\" is 8 mil wide (min 20)",
+        "net": "INA_OUT",
+        "fix": "raise pcb.rules.trackWidth (or the net's width in \"nets\") and re-run build.js --force"
+      },
+      {
+        "code": "D002",
+        "level": "error",
+        "msg": "track on net \"INA_OUT\" is 8 mil wide (min 20)",
+        "net": "INA_OUT",
+        "fix": "raise pcb.rules.trackWidth (or the net's width in \"nets\") and re-run build.js --force"
+      },
+      {
+        "code": "D002",
+        "level": "error",
+        "msg": "track on net \"INA_OUT\" is 8 mil wide (min 20)",
+        "net": "INA_OUT",
+        "fix": "raise pcb.rules.trackWidth (or the net's width in \"nets\") and re-run build.js --force"
+      },
+      {
+        "code": "D002",
+        "level": "error",
+        "msg": "track on net \"SENSE_IN_N\" is 8 mil wide (min 20)",
+        "net": "SENSE_IN_N",
+        "fix": "raise pcb.rules.trackWidth (or the net's width in \"nets\") and re-run build.js --force"
+      },
+      {
+        "code": "D002",
+        "level": "error",
+        "msg": "track on net \"SENSE_IN_N\" is 8 mil wide (min 20)",
+        "net": "SENSE_IN_N",
+        "fix": "raise pcb.rules.trackWidth (or the net's width in \"nets\") and re-run build.js --force"
+      },
+      {
+        "code": "D002",
+        "level": "error",
+        "msg": "track on net \"SENSE_IN_N\" is 8 mil wide (min 20)",
+        "net": "SENSE_IN_N",
+        "fix": "raise pcb.rules.trackWidth (or the net's width in \"nets\") and re-run build.js --force"
+      },
+      {
+        "code": "D002",
+        "level": "error",
+        "msg": "track on net \"SENSE_IN_N\" is 8 mil wide (min 20)",
+        "net": "SENSE_IN_N",
+        "fix": "raise pcb.rules.trackWidth (or the net's width in \"nets\") and re-run build.js --force"
+      },
+      {
+        "code": "D002",
+        "level": "error",
+        "msg": "track on net \"SENSE_IN_N\" is 8 mil wide (min 20)",
+        "net": "SENSE_IN_N",
+        "fix": "raise pcb.rules.trackWidth (or the net's width in \"nets\") and re-run build.js --force"
+      },
+      {
+        "code": "D002",
+        "level": "error",
+        "msg": "track on net \"SENSE_IN_N\" is 8 mil wide (min 20)",
+        "net": "SENSE_IN_N",
+        "fix": "raise pcb.rules.trackWidth (or the net's width in \"nets\") and re-run build.js --force"
+      },
+      {
+        "code": "D002",
+        "level": "error",
+        "msg": "track on net \"SENSE_IN_N\" is 8 mil wide (min 20)",
+        "net": "SENSE_IN_N",
+        "fix": "raise pcb.rules.trackWidth (or the net's width in \"nets\") and re-run build.js --force"
+      },
+      {
+        "code": "D002",
+        "level": "error",
+        "msg": "track on net \"SENSE_IN_N\" is 8 mil wide (min 20)",
+        "net": "SENSE_IN_N",
+        "fix": "raise pcb.rules.trackWidth (or the net's width in \"nets\") and re-run build.js --force"
+      },
+      {
+        "code": "D002",
+        "level": "error",
+        "msg": "track on net \"SENSE_IN_P\" is 8 mil wide (min 20)",
+        "net": "SENSE_IN_P",
+        "fix": "raise pcb.rules.trackWidth (or the net's width in \"nets\") and re-run build.js --force"
+      },
+      {
+        "code": "D002",
+        "level": "error",
+        "msg": "track on net \"SENSE_IN_P\" is 8 mil wide (min 20)",
+        "net": "SENSE_IN_P",
+        "fix": "raise pcb.rules.trackWidth (or the net's width in \"nets\") and re-run build.js --force"
+      },
+      {
+        "code": "D002",
+        "level": "error",
+        "msg": "track on net \"SENSE_IN_P\" is 8 mil wide (min 20)",
+        "net": "SENSE_IN_P",
+        "fix": "raise pcb.rules.trackWidth (or the net's width in \"nets\") and re-run build.js --force"
+      },
+      {
+        "code": "D002",
+        "level": "error",
+        "msg": "track on net \"SENSE_IN_P\" is 8 mil wide (min 20)",
+        "net": "SENSE_IN_P",
+        "fix": "raise pcb.rules.trackWidth (or the net's width in \"nets\") and re-run build.js --force"
+      },
+      {
+        "code": "D002",
+        "level": "error",
+        "msg": "track on net \"SENSE_IN_P\" is 8 mil wide (min 20)",
+        "net": "SENSE_IN_P",
+        "fix": "raise pcb.rules.trackWidth (or the net's width in \"nets\") and re-run build.js --force"
+      },
+      {
+        "code": "D002",
+        "level": "error",
+        "msg": "track on net \"SENSE_IN_P\" is 8 mil wide (min 20)",
+        "net": "SENSE_IN_P",
+        "fix": "raise pcb.rules.trackWidth (or the net's width in \"nets\") and re-run build.js --force"
+      },
+      {
+        "code": "D002",
+        "level": "error",
+        "msg": "track on net \"SENSE_IN_P\" is 8 mil wide (min 20)",
+        "net": "SENSE_IN_P",
+        "fix": "raise pcb.rules.trackWidth (or the net's width in \"nets\") and re-run build.js --force"
+      },
+      {
+        "code": "D002",
+        "level": "error",
+        "msg": "track on net \"SENSE_IN_P\" is 8 mil wide (min 20)",
+        "net": "SENSE_IN_P",
+        "fix": "raise pcb.rules.trackWidth (or the net's width in \"nets\") and re-run build.js --force"
+      },
+      {
+        "code": "D002",
+        "level": "error",
+        "msg": "track on net \"SENSE_IN_P\" is 8 mil wide (min 20)",
+        "net": "SENSE_IN_P",
+        "fix": "raise pcb.rules.trackWidth (or the net's width in \"nets\") and re-run build.js --force"
+      },
+      {
+        "code": "D002",
+        "level": "error",
+        "msg": "track on net \"SENSE_IN_P\" is 8 mil wide (min 20)",
+        "net": "SENSE_IN_P",
+        "fix": "raise pcb.rules.trackWidth (or the net's width in \"nets\") and re-run build.js --force"
+      },
+      {
+        "code": "D002",
+        "level": "error",
+        "msg": "track on net \"SENSE_IN_P\" is 8 mil wide (min 20)",
+        "net": "SENSE_IN_P",
+        "fix": "raise pcb.rules.trackWidth (or the net's width in \"nets\") and re-run build.js --force"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"GND\" is not fully routed (0/13 pads have copper)",
+        "net": "GND",
+        "fix": "finish this net's routing in the EasyEDA client (this skill does not route); if the copper was already there, a track endpoint may have moved — check pads that lost their trace"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"3V3\" is not fully routed (0/10 pads have copper)",
+        "net": "3V3",
+        "fix": "finish this net's routing in the EasyEDA client (this skill does not route); if the copper was already there, a track endpoint may have moved — check pads that lost their trace"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"VBUS_5V\" is not fully routed (0/5 pads have copper)",
+        "net": "VBUS_5V",
+        "fix": "finish this net's routing in the EasyEDA client (this skill does not route); if the copper was already there, a track endpoint may have moved — check pads that lost their trace"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"INA_OUT\" is not fully routed (1/2 pads have copper)",
+        "net": "INA_OUT",
+        "fix": "finish this net's routing in the EasyEDA client (this skill does not route); if the copper was already there, a track endpoint may have moved — check pads that lost their trace"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"ADC_IN\" is not fully routed (2/3 pads have copper)",
+        "net": "ADC_IN",
+        "fix": "finish this net's routing in the EasyEDA client (this skill does not route); if the copper was already there, a track endpoint may have moved — check pads that lost their trace"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"LOAD_5V\" is not fully routed (0/3 pads have copper)",
+        "net": "LOAD_5V",
+        "fix": "finish this net's routing in the EasyEDA client (this skill does not route); if the copper was already there, a track endpoint may have moved — check pads that lost their trace"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"RESET\" is not fully routed (0/2 pads have copper)",
+        "net": "RESET",
+        "fix": "finish this net's routing in the EasyEDA client (this skill does not route); if the copper was already there, a track endpoint may have moved — check pads that lost their trace"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"I2C_SDA\" is not fully routed (0/3 pads have copper)",
+        "net": "I2C_SDA",
+        "fix": "finish this net's routing in the EasyEDA client (this skill does not route); if the copper was already there, a track endpoint may have moved — check pads that lost their trace"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"LED_DRV\" is not fully routed (0/2 pads have copper)",
+        "net": "LED_DRV",
+        "fix": "finish this net's routing in the EasyEDA client (this skill does not route); if the copper was already there, a track endpoint may have moved — check pads that lost their trace"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"I2C_SCL\" is not fully routed (0/3 pads have copper)",
+        "net": "I2C_SCL",
+        "fix": "finish this net's routing in the EasyEDA client (this skill does not route); if the copper was already there, a track endpoint may have moved — check pads that lost their trace"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"LED_A\" is not fully routed (0/2 pads have copper)",
+        "net": "LED_A",
+        "fix": "finish this net's routing in the EasyEDA client (this skill does not route); if the copper was already there, a track endpoint may have moved — check pads that lost their trace"
+      },
+      {
+        "code": "D006",
+        "level": "warn",
+        "msg": "no copper pour on the board (expected a ground plane)",
+        "fix": "add the ground pour in the EasyEDA client (this skill never pours); or if this board is intentionally planeless, run drc with --placed-only"
+      }
+    ]
+  },
+  "tier": "offline-parse"
+}

@@ -954,3 +954,135 @@ def test_mkdtemp_cleanup(tmp_path, monkeypatch):
                      board_id="ina199_demo", force_rollback=True,
                      timeout_ms=2000, poll_interval_ms=5)
     assert len(made) >= 2 and not made[-1].exists(), "force_rollback 临时目录未删"
+
+
+# ===========================================================================
+# 评审 D1：回滚后 EDA 读回旁证（可选，不影响 P7 硬门）
+# ===========================================================================
+
+class _RbBridge:
+    def __init__(self, *, lines=0, vias=0, open_raises=False, invoke_raises=False):
+        self.lines = lines
+        self.vias = vias
+        self.open_raises = open_raises
+        self.invoke_raises = invoke_raises
+        self.closed = 0
+
+    def open_project(self, path):
+        if self.open_raises:
+            raise RuntimeError("open boom")
+        return "s-rb"
+
+    def close_session(self, session):
+        self.closed += 1
+
+    def invoke(self, session, js, *, args=None, timeout_ms=180000, log_name=None, out=None):
+        if self.invoke_raises:
+            raise RuntimeError("invoke boom")
+        assert (args or {}).get("action") == "readback"
+        return {"counts": {"lines": self.lines, "vias": self.vias, "pads": 55, "nets": 14}}
+
+
+def test_eda_readback_verify_modes():
+    # bridge=None → skipped（不抛）
+    r = po.eda_readback_verify(None, "x.eprj3", expect_tracks=0)
+    assert r["skipped"] is True and r["ok"] is False and r["attempted"] is False
+
+    # 正常：lines==expect → ok
+    b = _RbBridge(lines=0)
+    r = po.eda_readback_verify(b, "x.eprj3", expect_tracks=0)
+    assert r["ok"] is True and r["skipped"] is False and r["counts"]["lines"] == 0
+    assert b.closed == 1
+
+    # 走线未归零 → ok=False 但仍是 attempted（不抛）
+    b2 = _RbBridge(lines=3)
+    r2 = po.eda_readback_verify(b2, "x.eprj3", expect_tracks=0)
+    assert r2["ok"] is False and r2["attempted"] is True and b2.closed == 1
+
+    # open 抛错 / invoke 抛错 → 记 error，不抛，会话尽量关闭
+    r3 = po.eda_readback_verify(_RbBridge(open_raises=True), "x.eprj3", expect_tracks=0)
+    assert r3["ok"] is False and "open boom" in (r3["error"] or "")
+    r4 = po.eda_readback_verify(_RbBridge(invoke_raises=True), "x.eprj3", expect_tracks=0)
+    assert r4["ok"] is False and "invoke boom" in (r4["error"] or "")
+
+
+def test_rollback_writes_eda_readback_without_affecting_p7(tmp_path, monkeypatch):
+    """回滚分支写 eda_readback.json（旁证）；即使读回 ok=False，P7 仍按 sha/semantic 判 PASS。"""
+    board_dir, pcb_path, ev, info = _setup_happy(tmp_path, monkeypatch)
+    bridge = FakeBridge(pcb_path=pcb_path)
+    # FakeBridge readback lines=30 ≠ before tracks(0) → ok=False，但 P7 必须仍 True
+    report = po.run_pcb_route(bridge, board_dir, None, evidence_dir=ev,
+                              board_id="ina199_demo", force_rollback=True,
+                              timeout_ms=2000, poll_interval_ms=5)
+    assert report["verdict"] == "ROLLBACK" and report["P7"]["passed"] is True
+    erb = json.loads((ev / "eda_readback.json").read_text(encoding="utf-8"))
+    assert erb["schema"] == "pcb-eda-readback/1"
+    assert erb["attempted"] is True
+    rb = json.loads((ev / "rollback.json").read_text(encoding="utf-8"))
+    assert "edaReadback" in rb and rb["edaReadback"]["attempted"] is True
+
+
+# ===========================================================================
+# 评审 D1：回滚后 EDA 读回旁证（可选，不影响 P7 硬门）
+# ===========================================================================
+
+class _RbBridge:
+    def __init__(self, *, lines=0, vias=0, open_raises=False, invoke_raises=False):
+        self.lines = lines
+        self.vias = vias
+        self.open_raises = open_raises
+        self.invoke_raises = invoke_raises
+        self.closed = 0
+
+    def open_project(self, path):
+        if self.open_raises:
+            raise RuntimeError("open boom")
+        return "s-rb"
+
+    def close_session(self, session):
+        self.closed += 1
+
+    def invoke(self, session, js, *, args=None, timeout_ms=180000, log_name=None, out=None):
+        if self.invoke_raises:
+            raise RuntimeError("invoke boom")
+        assert (args or {}).get("action") == "readback"
+        return {"counts": {"lines": self.lines, "vias": self.vias, "pads": 55, "nets": 14}}
+
+
+def test_eda_readback_verify_modes():
+    # bridge=None → skipped（不抛）
+    r = po.eda_readback_verify(None, "x.eprj3", expect_tracks=0)
+    assert r["skipped"] is True and r["ok"] is False and r["attempted"] is False
+
+    # 正常：lines==expect → ok
+    b = _RbBridge(lines=0)
+    r = po.eda_readback_verify(b, "x.eprj3", expect_tracks=0)
+    assert r["ok"] is True and r["skipped"] is False and r["counts"]["lines"] == 0
+    assert b.closed == 1
+
+    # 走线未归零 → ok=False 但仍是 attempted（不抛）
+    b2 = _RbBridge(lines=3)
+    r2 = po.eda_readback_verify(b2, "x.eprj3", expect_tracks=0)
+    assert r2["ok"] is False and r2["attempted"] is True and b2.closed == 1
+
+    # open 抛错 / invoke 抛错 → 记 error，不抛，会话尽量关闭
+    r3 = po.eda_readback_verify(_RbBridge(open_raises=True), "x.eprj3", expect_tracks=0)
+    assert r3["ok"] is False and "open boom" in (r3["error"] or "")
+    r4 = po.eda_readback_verify(_RbBridge(invoke_raises=True), "x.eprj3", expect_tracks=0)
+    assert r4["ok"] is False and "invoke boom" in (r4["error"] or "")
+
+
+def test_rollback_writes_eda_readback_without_affecting_p7(tmp_path, monkeypatch):
+    """回滚分支写 eda_readback.json（旁证）；即使读回 ok=False，P7 仍按 sha/semantic 判 PASS。"""
+    board_dir, pcb_path, ev, info = _setup_happy(tmp_path, monkeypatch)
+    bridge = FakeBridge(pcb_path=pcb_path)
+    # FakeBridge readback lines=30 ≠ before tracks(0) → ok=False，但 P7 必须仍 True
+    report = po.run_pcb_route(bridge, board_dir, None, evidence_dir=ev,
+                              board_id="ina199_demo", force_rollback=True,
+                              timeout_ms=2000, poll_interval_ms=5)
+    assert report["verdict"] == "ROLLBACK" and report["P7"]["passed"] is True
+    erb = json.loads((ev / "eda_readback.json").read_text(encoding="utf-8"))
+    assert erb["schema"] == "pcb-eda-readback/1"
+    assert erb["attempted"] is True
+    rb = json.loads((ev / "rollback.json").read_text(encoding="utf-8"))
+    assert "edaReadback" in rb and rb["edaReadback"]["attempted"] is True

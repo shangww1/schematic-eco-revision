@@ -1,9 +1,9 @@
-COMMAND: <EDA_EXE> open --path <REPO>/.work/runs/pcb-m4-s4-r2-run-20261217-000046/rollback/ina199_after/ina199_demo.eprj3 --headless true
+COMMAND: <EDA_EXE> open --path <REPO>/.work/runs/pcb-m4-fr-20261217-151157/ina199_after/ina199_demo.eprj3 --headless true
 EXIT: 0
 ---STDOUT---
 
-{"ok":true,"value":{"sessionId":"8f42104d-4501-4229-9f20-52d63146dfa8","renderId":43,"path":"<REPO>/.work/runs/pcb-m4-s4-r2-run-20261217-000046/rollback/ina199_after/ina199_demo.eprj3","headless":true},"logs":[],"durationMs":441}
+{"ok":true,"value":{"sessionId":"e692d458-09ce-4326-a8a5-200b5d1bf75b","renderId":52,"path":"<REPO>/.work/runs/pcb-m4-fr-20261217-151157/ina199_after/ina199_demo.eprj3","headless":true},"logs":[],"durationMs":513}
 
 ---STDERR---
-[1217/000132.404:ERROR:electron\shell\common\node_bindings.cc:485] Most NODE_OPTIONs are not supported in packaged apps. See documentation for more details.
+[1217/151243.464:ERROR:electron\shell\common\node_bindings.cc:485] Most NODE_OPTIONs are not supported in packaged apps. See documentation for more details.
 

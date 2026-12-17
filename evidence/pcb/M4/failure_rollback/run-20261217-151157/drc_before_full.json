@@ -1,0 +1,123 @@
+{
+  "schema": "pcb-drc-full/1",
+  "pcb": "PCB1.epcb2",
+  "pcbSha256": "30936ec55803d108a5bc9dfe09247fa7a19d67852f7125ce5a40abdd3d518b81",
+  "generatedAt": "2026-12-17T07:12:02.134Z",
+  "rules": {
+    "clearance": 3.94,
+    "minTrack": 20
+  },
+  "drc": {
+    "mode": "routed",
+    "skipped": [],
+    "counts": {
+      "pads": 55,
+      "tracks": 0,
+      "vias": 0,
+      "pours": 0
+    },
+    "errors": 13,
+    "warnings": 1,
+    "score": 0,
+    "findings": [
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"GND\" is not fully routed (0/13 pads have copper)",
+        "net": "GND",
+        "fix": "finish this net's routing in the EasyEDA client (this skill does not route); if the copper was already there, a track endpoint may have moved — check pads that lost their trace"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"3V3\" is not fully routed (0/10 pads have copper)",
+        "net": "3V3",
+        "fix": "finish this net's routing in the EasyEDA client (this skill does not route); if the copper was already there, a track endpoint may have moved — check pads that lost their trace"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"VBUS_5V\" is not fully routed (0/5 pads have copper)",
+        "net": "VBUS_5V",
+        "fix": "finish this net's routing in the EasyEDA client (this skill does not route); if the copper was already there, a track endpoint may have moved — check pads that lost their trace"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"SENSE_IN_P\" is not fully routed (0/3 pads have copper)",
+        "net": "SENSE_IN_P",
+        "fix": "finish this net's routing in the EasyEDA client (this skill does not route); if the copper was already there, a track endpoint may have moved — check pads that lost their trace"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"SENSE_IN_N\" is not fully routed (0/3 pads have copper)",
+        "net": "SENSE_IN_N",
+        "fix": "finish this net's routing in the EasyEDA client (this skill does not route); if the copper was already there, a track endpoint may have moved — check pads that lost their trace"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"INA_OUT\" is not fully routed (0/2 pads have copper)",
+        "net": "INA_OUT",
+        "fix": "finish this net's routing in the EasyEDA client (this skill does not route); if the copper was already there, a track endpoint may have moved — check pads that lost their trace"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"ADC_IN\" is not fully routed (0/3 pads have copper)",
+        "net": "ADC_IN",
+        "fix": "finish this net's routing in the EasyEDA client (this skill does not route); if the copper was already there, a track endpoint may have moved — check pads that lost their trace"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"LOAD_5V\" is not fully routed (0/3 pads have copper)",
+        "net": "LOAD_5V",
+        "fix": "finish this net's routing in the EasyEDA client (this skill does not route); if the copper was already there, a track endpoint may have moved — check pads that lost their trace"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"RESET\" is not fully routed (0/2 pads have copper)",
+        "net": "RESET",
+        "fix": "finish this net's routing in the EasyEDA client (this skill does not route); if the copper was already there, a track endpoint may have moved — check pads that lost their trace"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"I2C_SDA\" is not fully routed (0/3 pads have copper)",
+        "net": "I2C_SDA",
+        "fix": "finish this net's routing in the EasyEDA client (this skill does not route); if the copper was already there, a track endpoint may have moved — check pads that lost their trace"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"LED_DRV\" is not fully routed (0/2 pads have copper)",
+        "net": "LED_DRV",
+        "fix": "finish this net's routing in the EasyEDA client (this skill does not route); if the copper was already there, a track endpoint may have moved — check pads that lost their trace"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"I2C_SCL\" is not fully routed (0/3 pads have copper)",
+        "net": "I2C_SCL",
+        "fix": "finish this net's routing in the EasyEDA client (this skill does not route); if the copper was already there, a track endpoint may have moved — check pads that lost their trace"
+      },
+      {
+        "code": "D004",
+        "level": "error",
+        "msg": "net \"LED_A\" is not fully routed (0/2 pads have copper)",
+        "net": "LED_A",
+        "fix": "finish this net's routing in the EasyEDA client (this skill does not route); if the copper was already there, a track endpoint may have moved — check pads that lost their trace"
+      },
+      {
+        "code": "D006",
+        "level": "warn",
+        "msg": "no copper pour on the board (expected a ground plane)",
+        "fix": "add the ground pour in the EasyEDA client (this skill never pours); or if this board is intentionally planeless, run drc with --placed-only"
+      }
+    ]
+  },
+  "tier": "offline-parse"
+}

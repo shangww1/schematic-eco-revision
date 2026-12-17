@@ -688,6 +688,52 @@ def verify_disk(pcb_path: str | Path, before_fp: dict[str, Any], *, online_lines
     }
 
 
+def eda_readback_verify(bridge: Any, project_path: str | Path, *,
+                        expect_tracks: int | None = None,
+                        timeout_ms: int = 90000) -> dict[str, Any]:
+    """D1（可选旁证，不影响 P7 硬门）：字节级恢复后另开 EDA 无头会话读回，确认恢复后的工程能
+    重新打开、且在线走线/过孔计数回到 before（只读，不改盘）。
+
+    返回 `{schema, attempted, ok, skipped, error, counts, expectTracks}`；
+    任何异常 → `skipped=True` 并记 error，不抛给调用方。
+    """
+    res: dict[str, Any] = {
+        "schema": "pcb-eda-readback/1", "generatedAt": _now(),
+        "attempted": False, "ok": False, "skipped": False,
+        "error": None, "counts": None, "expectTracks": expect_tracks,
+    }
+    if bridge is None:
+        res["skipped"] = True
+        res["error"] = "bridge=None（离线/无会话）"
+        return res
+    res["attempted"] = True
+    session = None
+    try:
+        session = bridge.open_project(project_path)
+        r = _invoke(bridge, session, "readback", log_name="m4_rollback_readback.json",
+                    timeout_ms=timeout_ms)
+        counts = r.get("counts") if isinstance(r, dict) else None
+        res["counts"] = counts if isinstance(counts, dict) else None
+        lines = (counts or {}).get("lines") if isinstance(counts, dict) else None
+        # ok = 能打开 + 读回成功 + （给了 expectTracks 时）走线数与 before 一致
+        if isinstance(lines, int):
+            if expect_tracks is None:
+                res["ok"] = True
+            else:
+                res["ok"] = (lines == int(expect_tracks))
+        else:
+            res["error"] = "readback 未返回 counts.lines"
+    except Exception as exc:  # noqa: BLE001
+        res["error"] = str(exc)[:400]
+    finally:
+        if session is not None:
+            try:
+                _close(bridge, session)
+            except Exception:  # noqa: BLE001
+                pass
+    return res
+
+
 def restore_from_copy(pcb_path: str | Path, before_copy: str | Path) -> dict[str, Any]:
     """字节级恢复（回滚主路径）：把 before 副本覆盖回工作副本，返回 sha 对比。
 
@@ -1024,6 +1070,20 @@ def run_pcb_route(bridge: Any, board_dir: str | Path, constraints: dict[str, Any
     }
     rec["rollback_ok"] = bool(rec["sha_equal"] and rec["semantic_equal"])
     evals.update(evaluate_p7(before_fp, fp_after, rec))
+    # D1 可选旁证：恢复后另开会话读回（失败记 skipped，不改变 P7 结论）
+    try:
+        project_path = find_project(board_dir)
+        rb_verify = eda_readback_verify(
+            bridge, project_path,
+            expect_tracks=(before_fp.get("counts") or {}).get("tracks"))
+    except Exception as exc:  # noqa: BLE001
+        rb_verify = {"schema": "pcb-eda-readback/1", "attempted": False, "ok": False,
+                     "skipped": True, "error": str(exc)[:300], "counts": None}
+    _write_json(ev / "eda_readback.json", rb_verify)
+    rec["edaReadback"] = {"ok": bool(rb_verify.get("ok")),
+                          "skipped": bool(rb_verify.get("skipped")),
+                          "attempted": bool(rb_verify.get("attempted")),
+                          "counts": rb_verify.get("counts")}
     _write_json(ev / "rollback.json", rec)
     mark("ROLLBACK", bool(rec["rollback_ok"]), trigger=trigger, forced=rec["forced"])
     mark("EVIDENCE", True)
