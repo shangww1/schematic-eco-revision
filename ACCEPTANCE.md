@@ -64,7 +64,7 @@
 |---|---|---|---|
 | P1 | 审查器在 `PCB2.epcb2` 上产出可复现几何与规则结果（含 sha256） | `evidence/pcb/M1/review_before.json`、`geometry_before.json` | 已验证 |
 | P2 | 负对照：故意错配必须被规则检出 | `evidence/pcb/M1/negative_control.json`（`allBlocked=true`） | 已验证 |
-| P3 | LLM 约束 100% 过 schema + 护栏，出现坐标/路径即拒 | `evidence/pcb/M2/constraints.json`、`bad_constraints.json`（16/16） | 已验证 |
+| P3 | LLM 约束 100% 过 schema + 护栏，出现坐标/路径即拒 | `evidence/pcb/M2/constraints.json`、`bad_constraints.json`（16/16）、`evidence/pcb/M4/multimodel/` | 已验证（PCB 约束链 3 家厂商 deepseek-flash / kimi-k3.1-pro / glm-5.3 均 1 次通过且 equiv=true；intent 网名枚举度 1.0，不宣称泛化） |
 | P4 | 约束 → `engineConfig` 翻译正确 | `evidence/pcb/M2/translation.json`、`M4/constraints/translation.json` | 已验证 |
 | P5 | 官方 `autoRouting` 跑通，布通率可量化 | `evidence/pcb/M4/run-*/commit/route_rate_after.json`（71.43% / 70.0%） | 已验证（4/7 网，非全板） |
 | P6 | 布线后 DRC 违规数不增、网表一致（逐码 + 严重度门禁） | `drc_before/after.json`、`netlist_*.json`、`pcb_run_report.json` | 已验证（14→12 / 14→11） |

@@ -1,0 +1,128 @@
+{
+  "schema": "pcb-multimodel-constraints/1",
+  "model": "kimi-k3.1-pro",
+  "provider": "kimi",
+  "accepted": true,
+  "reason": null,
+  "attempts": 1,
+  "latency_ms": 8195,
+  "usage": {
+    "prompt_tokens": 1634,
+    "completion_tokens": 347,
+    "total_tokens": 1981,
+    "completion_tokens_details": {
+      "reasoning_tokens": 202
+    },
+    "prompt_tokens_details": {
+      "cache_write_tokens": 1536
+    }
+  },
+  "finishReason": "stop",
+  "validation": {
+    "passed": true,
+    "codes": [],
+    "errors": []
+  },
+  "constraints": {
+    "schema": "pcb-constraint/1",
+    "board_id": "ina199_demo",
+    "intent": "本轮仅以极速模式重布电流检测与采样关键四网，其余网络跳过自动布线。",
+    "net_classes": [
+      {
+        "name": "sense_critical",
+        "nets": [
+          "ADC_IN",
+          "INA_OUT",
+          "SENSE_IN_P",
+          "SENSE_IN_N"
+        ],
+        "width_mil": 8,
+        "priority": 50
+      }
+    ],
+    "skip_nets": [
+      "3V3",
+      "GND",
+      "I2C_SCL",
+      "I2C_SDA",
+      "LED_A",
+      "LED_DRV",
+      "LOAD_5V",
+      "NC",
+      "RESET",
+      "VBUS_5V"
+    ],
+    "existing_copper": "remove",
+    "optimization": "ultra_fast"
+  },
+  "translation": {
+    "props": {
+      "existingPrimitiveMode": "remove",
+      "optimization": 2,
+      "engineConfig": {
+        "classes": [
+          {
+            "name": "sense_critical",
+            "nets": [
+              "ADC_IN",
+              "INA_OUT",
+              "SENSE_IN_P",
+              "SENSE_IN_N"
+            ],
+            "width": 8,
+            "priority": 50
+          }
+        ],
+        "skipNets": [
+          "3V3",
+          "GND",
+          "I2C_SCL",
+          "I2C_SDA",
+          "LED_A",
+          "LED_DRV",
+          "LOAD_5V",
+          "NC",
+          "RESET",
+          "VBUS_5V"
+        ]
+      }
+    },
+    "warnings": [],
+    "skipped": [],
+    "counts": {
+      "classes": 1,
+      "skip_nets": 10,
+      "layers": 0,
+      "pair_classes": 0,
+      "extra_pairs": 0,
+      "keepouts": 0
+    }
+  },
+  "equiv": true,
+  "equivDiffs": [],
+  "propsSummary": {
+    "classes": [
+      {
+        "name": "sense_critical",
+        "nets": [
+          "ADC_IN",
+          "INA_OUT",
+          "SENSE_IN_P",
+          "SENSE_IN_N"
+        ],
+        "width": 8,
+        "priority": 50
+      }
+    ],
+    "skipCount": 10,
+    "optimization": 2,
+    "existingPrimitiveMode": "remove"
+  },
+  "negative": {
+    "total": 16,
+    "blocked": 16,
+    "allBlocked": true
+  },
+  "notes": [],
+  "generatedAt": "2026-12-17T15:31:06+0800"
+}

@@ -109,6 +109,7 @@ RUN_REAL_LLM_PCB=1 pytest pcb_cases/test_pcb_m4_constraints.py -q  # 真实 LLM 
 - 关键信号布线，不做全板；GND 平面/自动铺铜未落地（D006=1 保留）；布通率是**下界**（铺铜不参与连通）。
 - `priority`/`layer_dirs`/`gap` 效果未实测；`keepouts` Region API 未落地；`pairClasses/extraPairs` 在 INA199 上未启用。
 - P6 为 `offline-parse` 逐码+严重度门禁（error 拦、warn 只记录）；DFM 为移植阈值自算，官方 `PCB_Dfm.getDfmAvailability()` 探测返回 `NOT_PRIVATE`（仅私有化构建可用，`evidence/pcb/Q6/online_dfm_crosscheck.json`），故无在线交叉。
+- PCB 约束链多模型：deepseek-flash / kimi-k3.1-pro / glm-5.3 同一 intent 均 1 次通过、等价 props；intent 枚举度 1.0（强提示，不宣称泛化，见 `evidence/pcb/M4/multimodel/summary.json`）。
 - P7 另有真实失败自动回滚证据（收紧 R5 min_track=20mil → P6 guard_failed → ROLLBACK，`forced=false`；回滚后 `eda_readback.json` 重开读回 lines=0）。
 - P7 由 `force_rollback=True` 注入取证；恢复后 sha/semantic 双相等，但命令组路径残 2 条线。
 - M5 制造数据只做离线解析校验，未实际下单/打板；L3 只比孔数+孔径，未逐孔比坐标；L2 期望层规则按 2 层板（含空层 GBO/无底层钢网 GBP）标定，4 层/NPTH 未验证；`getNetlist()` 返回 JSON 字符串、`pad.hole` 是对象（`hole.width`）。

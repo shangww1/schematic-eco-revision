@@ -118,4 +118,5 @@ python scripts/pack_evidence.py --all              # 重新压缩（幂等）
 - `pcb_cases/`（仓库根）：上述各阶段的 pytest；`RUN_REAL_CLI_PCB=1` / `RUN_REAL_LLM_PCB=1` 才跑在线门，离线默认 skip 并标注，**不得用 offline-parse 冒充在线结果**。
 
 口径：`drc_*.json` 的 `tier=offline-parse`（`scripts/pcb_drc_full.js --mode routed` 保证 before/after 同规则集）；DFM 25 项同为移植阈值自算；Q6 已探测官方 `PCB_Dfm.getDfmAvailability()` 返回 `NOT_PRIVATE`（无在线对照）。大文件板快照用 `.gz`，每个运行目录有 `MANIFEST.sha256.json` 覆盖全部文件。
+- `pcb/M4/multimodel/`：PCB 约束链多模型（3 家）补测 + `summary.json`（含 intent 枚举度/knownLimitation）。
 - `pcb/Q6/online_dfm_crosscheck.json`：官方 `PCB_Dfm.getDfmAvailability()` 探测结果（`available=false / NOT_PRIVATE`）；`pcb/M4/failure_rollback/run-*/`：真实失败（guard_failed）自动回滚证据 + `eda_readback.json`。

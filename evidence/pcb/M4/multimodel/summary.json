@@ -1,0 +1,86 @@
+{
+  "schema": "pcb-multimodel-summary/1",
+  "generatedAt": "2026-12-17T15:31:10+0800",
+  "board": {
+    "boardId": "ina199_demo",
+    "pcb": "PCB1.epcb2"
+  },
+  "intent": "本轮只布电流检测与采样关键网络：ADC_IN、INA_OUT、SENSE_IN_P、SENSE_IN_N 四网组成一个网络类（线宽 8mil、优先级 50）；其余网络（3V3、GND、I2C_SCL、I2C_SDA、LED_A、LED_DRV、LOAD_5V、NC、RESET、VBUS_5V）本轮不参与自动布线；已有走线全部重布；使用极速模式；不要禁布区、差分对和层方向。",
+  "intentEnumeration": {
+    "mentioned": 14,
+    "total": 14,
+    "ratio": 1.0,
+    "level": "high"
+  },
+  "models": [
+    {
+      "model": "deepseek-flash",
+      "provider": "deepseek",
+      "accepted": true,
+      "reason": null,
+      "attempts": 1,
+      "latency_ms": 1649,
+      "usage": {
+        "prompt_tokens": 1607,
+        "completion_tokens": 221,
+        "total_tokens": 1828,
+        "prompt_tokens_details": {
+          "cached_tokens": 1408
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 51
+        },
+        "prompt_cache_hit_tokens": 1408,
+        "prompt_cache_miss_tokens": 199
+      },
+      "equiv": true,
+      "validationPassed": true,
+      "negativeAllBlocked": true
+    },
+    {
+      "model": "kimi-k3.1-pro",
+      "provider": "kimi",
+      "accepted": true,
+      "reason": null,
+      "attempts": 1,
+      "latency_ms": 8195,
+      "usage": {
+        "prompt_tokens": 1634,
+        "completion_tokens": 347,
+        "total_tokens": 1981,
+        "completion_tokens_details": {
+          "reasoning_tokens": 202
+        },
+        "prompt_tokens_details": {
+          "cache_write_tokens": 1536
+        }
+      },
+      "equiv": true,
+      "validationPassed": true,
+      "negativeAllBlocked": true
+    },
+    {
+      "model": "glm-5.3",
+      "provider": "zhipu",
+      "accepted": true,
+      "reason": null,
+      "attempts": 1,
+      "latency_ms": 4373,
+      "usage": {
+        "completion_tokens": 452,
+        "completion_tokens_details": {
+          "reasoning_tokens": 241
+        },
+        "prompt_tokens": 1513,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        },
+        "total_tokens": 1965
+      },
+      "equiv": true,
+      "validationPassed": true,
+      "negativeAllBlocked": true
+    }
+  ],
+  "knownLimitation": "本补测的 intent 把 14 个网名全部逐字列出（netNameMentionRatio=1.0），属「强提示」场景；只能证明约束链可换多家模型跑通，不能宣称弱意图/高层语义泛化。"
+}
