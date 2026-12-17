@@ -1,0 +1,10 @@
+No.	Quantity	Comment	Designator	Footprint	Value	Manufacturer Part	Manufacturer	Supplier Part	Supplier
+1	6	C0603	C1,C2,C3,C4,C5,C6	C0603					
+2	1	LED0603	D1	LED0603					
+3	2	HDR_2P	J1,J2	HDR_2P					
+4	1	HDR_4P	J3	HDR_4P					
+5	1	R2512	R1	R2512					
+6	7	R0603	R2,R3,R4,R5,R6,R7,R8	R0603					
+7	1	SOT-23-3_LDO	U1	SOT-23-3_LDO					
+8	1	SC70-6_INA199	U2	SC70-6_INA199					
+9	1	SOIC-8_ATtiny85	U3	SOIC-8_ATtiny85					

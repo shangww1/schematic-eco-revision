@@ -1,0 +1,1034 @@
+{
+  "version": "2.0.0",
+  "projectId": "140cd029f20a6973c31b523e1f155056dfc298c939e6386ec6f955b6017edc10",
+  "components": {
+    "gge1": {
+      "props": {
+        "Footprint": "f02adbd6dc7995d2",
+        "Designator": "U1",
+        "Name": "SOT-23-3_LDO",
+        "Description": "",
+        "Unique ID": "gge1",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "",
+        "DeviceName": "SOT-23-3_LDO",
+        "FootprintName": "SOT-23-3_LDO",
+        "Device": "651f1a9c2b443a91",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "VBUS_5V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge2": {
+      "props": {
+        "Footprint": "f11fd053052c204d",
+        "Designator": "C5",
+        "Name": "C0603",
+        "Description": "",
+        "Unique ID": "gge2",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "",
+        "DeviceName": "C0603",
+        "FootprintName": "C0603",
+        "Device": "d61abd354d3f2b83",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge3": {
+      "props": {
+        "Footprint": "f11fd053052c204d",
+        "Designator": "C6",
+        "Name": "C0603",
+        "Description": "",
+        "Unique ID": "gge3",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "",
+        "DeviceName": "C0603",
+        "FootprintName": "C0603",
+        "Device": "ff2064977167e2a2",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "VBUS_5V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge4": {
+      "props": {
+        "Footprint": "0f61a331a9df0418",
+        "Designator": "J1",
+        "Name": "HDR_2P",
+        "Description": "",
+        "Unique ID": "gge4",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "",
+        "DeviceName": "HDR_2P",
+        "FootprintName": "HDR_2P",
+        "Device": "0bde05513b220b11",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "VBUS_5V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge5": {
+      "props": {
+        "Footprint": "0e2eb203fee018ec",
+        "Designator": "U2",
+        "Name": "SC70-6_INA199",
+        "Description": "",
+        "Unique ID": "gge5",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "",
+        "DeviceName": "SC70-6_INA199",
+        "FootprintName": "SC70-6_INA199",
+        "Device": "e112c953743ea615",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "SENSE_IN_P",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "5": {
+          "name": "",
+          "number": "5",
+          "net": "SENSE_IN_N",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "6": {
+          "name": "",
+          "number": "6",
+          "net": "INA_OUT",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge6": {
+      "props": {
+        "Footprint": "f11fd053052c204d",
+        "Designator": "C1",
+        "Name": "C0603",
+        "Description": "",
+        "Unique ID": "gge6",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "",
+        "DeviceName": "C0603",
+        "FootprintName": "C0603",
+        "Device": "66381705bd028956",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge7": {
+      "props": {
+        "Footprint": "f11fd053052c204d",
+        "Designator": "C3",
+        "Name": "C0603",
+        "Description": "",
+        "Unique ID": "gge7",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "",
+        "DeviceName": "C0603",
+        "FootprintName": "C0603",
+        "Device": "08aefcf3752cba84",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "SENSE_IN_P",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "SENSE_IN_N",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge8": {
+      "props": {
+        "Footprint": "f11fd053052c204d",
+        "Designator": "C4",
+        "Name": "C0603",
+        "Description": "",
+        "Unique ID": "gge8",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "",
+        "DeviceName": "C0603",
+        "FootprintName": "C0603",
+        "Device": "98fecbf948b34cae",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "ADC_IN",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge9": {
+      "props": {
+        "Footprint": "7b8de3517b155744",
+        "Designator": "R1",
+        "Name": "R2512",
+        "Description": "",
+        "Unique ID": "gge9",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "",
+        "DeviceName": "R2512",
+        "FootprintName": "R2512",
+        "Device": "8e1cb0782d8b4f29",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "VBUS_5V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "LOAD_5V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge10": {
+      "props": {
+        "Footprint": "6fc3a9e2015d7e9d",
+        "Designator": "R2",
+        "Name": "R0603",
+        "Description": "",
+        "Unique ID": "gge10",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "",
+        "DeviceName": "R0603",
+        "FootprintName": "R0603",
+        "Device": "a50667d236ff4381",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "VBUS_5V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "SENSE_IN_P",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge11": {
+      "props": {
+        "Footprint": "6fc3a9e2015d7e9d",
+        "Designator": "R3",
+        "Name": "R0603",
+        "Description": "",
+        "Unique ID": "gge11",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "",
+        "DeviceName": "R0603",
+        "FootprintName": "R0603",
+        "Device": "cb66c33b7a2cd29d",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "LOAD_5V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "SENSE_IN_N",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge12": {
+      "props": {
+        "Footprint": "6fc3a9e2015d7e9d",
+        "Designator": "R6",
+        "Name": "R0603",
+        "Description": "",
+        "Unique ID": "gge12",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "",
+        "DeviceName": "R0603",
+        "FootprintName": "R0603",
+        "Device": "4fd55629c6a97286",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "INA_OUT",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "ADC_IN",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge13": {
+      "props": {
+        "Footprint": "b4142ad865a42d63",
+        "Designator": "U3",
+        "Name": "SOIC-8_ATtiny85",
+        "Description": "",
+        "Unique ID": "gge13",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "",
+        "DeviceName": "SOIC-8_ATtiny85",
+        "FootprintName": "SOIC-8_ATtiny85",
+        "Device": "7a928c4ed545cfc5",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "RESET",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "ADC_IN",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "NC",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "5": {
+          "name": "",
+          "number": "5",
+          "net": "I2C_SDA",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "6": {
+          "name": "",
+          "number": "6",
+          "net": "LED_DRV",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "7": {
+          "name": "",
+          "number": "7",
+          "net": "I2C_SCL",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "8": {
+          "name": "",
+          "number": "8",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge14": {
+      "props": {
+        "Footprint": "f11fd053052c204d",
+        "Designator": "C2",
+        "Name": "C0603",
+        "Description": "",
+        "Unique ID": "gge14",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "",
+        "DeviceName": "C0603",
+        "FootprintName": "C0603",
+        "Device": "f999f4270d9d7359",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge15": {
+      "props": {
+        "Footprint": "b157e921d148c061",
+        "Designator": "D1",
+        "Name": "LED0603",
+        "Description": "",
+        "Unique ID": "gge15",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "",
+        "DeviceName": "LED0603",
+        "FootprintName": "LED0603",
+        "Device": "6153bea11b1966e5",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "LED_A",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge16": {
+      "props": {
+        "Footprint": "6fc3a9e2015d7e9d",
+        "Designator": "R4",
+        "Name": "R0603",
+        "Description": "",
+        "Unique ID": "gge16",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "",
+        "DeviceName": "R0603",
+        "FootprintName": "R0603",
+        "Device": "8e2f2f844fb6e13f",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "I2C_SDA",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge17": {
+      "props": {
+        "Footprint": "6fc3a9e2015d7e9d",
+        "Designator": "R5",
+        "Name": "R0603",
+        "Description": "",
+        "Unique ID": "gge17",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "",
+        "DeviceName": "R0603",
+        "FootprintName": "R0603",
+        "Device": "5fac4595bc256c38",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "I2C_SCL",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge18": {
+      "props": {
+        "Footprint": "6fc3a9e2015d7e9d",
+        "Designator": "R7",
+        "Name": "R0603",
+        "Description": "",
+        "Unique ID": "gge18",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "",
+        "DeviceName": "R0603",
+        "FootprintName": "R0603",
+        "Device": "8ba486974b102963",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "LED_DRV",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "LED_A",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge19": {
+      "props": {
+        "Footprint": "6fc3a9e2015d7e9d",
+        "Designator": "R8",
+        "Name": "R0603",
+        "Description": "",
+        "Unique ID": "gge19",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "",
+        "DeviceName": "R0603",
+        "FootprintName": "R0603",
+        "Device": "bc687add92f04d7a",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "RESET",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge20": {
+      "props": {
+        "Footprint": "9bb2e8287c13a8e7",
+        "Designator": "J3",
+        "Name": "HDR_4P",
+        "Description": "",
+        "Unique ID": "gge20",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "",
+        "DeviceName": "HDR_4P",
+        "FootprintName": "HDR_4P",
+        "Device": "452c3a8ac352c7eb",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "I2C_SDA",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "3": {
+          "name": "",
+          "number": "3",
+          "net": "I2C_SCL",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "4": {
+          "name": "",
+          "number": "4",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    },
+    "gge21": {
+      "props": {
+        "Footprint": "0f61a331a9df0418",
+        "Designator": "J2",
+        "Name": "HDR_2P",
+        "Description": "",
+        "Unique ID": "gge21",
+        "Add into BOM": "yes",
+        "Reuse Block": "",
+        "Group ID": "",
+        "Channel ID": "",
+        "DeviceName": "HDR_2P",
+        "FootprintName": "HDR_2P",
+        "Device": "405c1c566eb768e9",
+        "PCB Layer": "TopLayer",
+        "Convert to PCB": "yes"
+      },
+      "footprintAttrKeys": [
+        "Footprint",
+        "Designator"
+      ],
+      "pinInfoMap": {
+        "1": {
+          "name": "",
+          "number": "1",
+          "net": "LOAD_5V",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        },
+        "2": {
+          "name": "",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": ""
+        }
+      },
+      "altLibs": {}
+    }
+  },
+  "designRule": {
+    "trackPhysics": {
+      "copperThickness1oz": {
+        "name": "copperThickness1oz",
+        "isDefault": true,
+        "unit": "mm",
+        "strokeValue": {
+          "1": {
+            "default": 0.254,
+            "min": 0.127,
+            "max": 2.54
+          }
+        }
+      },
+      "copperThickness2oz": {
+        "name": "copperThickness2oz",
+        "isDefault": false,
+        "unit": "mm",
+        "strokeValue": {
+          "1": {
+            "default": 0.254,
+            "min": 0.20299934,
+            "max": 2.54
+          }
+        }
+      }
+    },
+    "netRule": {
+      "GND": {
+        "net": "GND",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "3V3": {
+        "net": "3V3",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "VBUS_5V": {
+        "net": "VBUS_5V",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "SENSE_IN_P": {
+        "net": "SENSE_IN_P",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "SENSE_IN_N": {
+        "net": "SENSE_IN_N",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "INA_OUT": {
+        "net": "INA_OUT",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "ADC_IN": {
+        "net": "ADC_IN",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "LOAD_5V": {
+        "net": "LOAD_5V",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "RESET": {
+        "net": "RESET",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "NC": {
+        "net": "NC",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "I2C_SDA": {
+        "net": "I2C_SDA",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "LED_DRV": {
+        "net": "LED_DRV",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "I2C_SCL": {
+        "net": "I2C_SCL",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "LED_A": {
+        "net": "LED_A",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      }
+    }
+  },
+  "netClass": {},
+  "equalLengthNetGroup": {},
+  "differentialPair": {},
+  "differentialPairGroups": {}
+}

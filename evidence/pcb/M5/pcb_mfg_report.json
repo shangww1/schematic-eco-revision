@@ -1,0 +1,66 @@
+{
+  "schema": "pcb-mfg-report/1",
+  "generatedAt": "2026-12-17T14:10:47+0800",
+  "runId": "M5",
+  "board": {
+    "boardId": "ina199_demo",
+    "pcb": "PCB1.epcb2",
+    "sha256": "20e5e2dbbccb61cf73efba6d11de8f5ddbdeb422ef5730ca3dfc2f098bb36fe1",
+    "size": 263665
+  },
+  "tier": "offline-parse+eda-export",
+  "verdict": "PASS",
+  "summary": {
+    "passed": 4,
+    "total": 4,
+    "failed": [],
+    "reasons": []
+  },
+  "checks": {
+    "L1": true,
+    "L2": true,
+    "L3": true,
+    "L4": true
+  },
+  "negativeControl": {
+    "cases": 13,
+    "allBlocked": true,
+    "allAsExpected": true,
+    "baselineVerdict": "PASS"
+  },
+  "sources": {
+    "gerber": {
+      "path": "manufacture/gerber.zip",
+      "sha256": "eb352f326d8392d0153dcf7c1fcfaa0da49c1f77ff6b536dc172686f8890025d",
+      "bytes": 24389,
+      "zipEntries": 12,
+      "meta": {
+        "name": "M5_GERBER",
+        "size": 24389,
+        "type": "application/zip"
+      }
+    },
+    "bom": {
+      "path": "manufacture/bom.csv",
+      "sha256": "90fa7f59bef4c27b406451c7d9e072f9a0378cac606d69ecfe6e036fc31ea208"
+    },
+    "pnp": {
+      "path": "manufacture/pnp.csv",
+      "sha256": "28e66150090b77b4b4fd5a5113583133b7ff86537e11ac1fac357c66162360bc"
+    },
+    "netlistOnline": {
+      "path": "manufacture/netlist_online.json",
+      "sha256": "ae95db84a7e715ba58edc04c09ce286d46c73b03840ec90df092898c5dedcebf",
+      "version": "2.0.0"
+    },
+    "offlinePadNetlist": {
+      "path": "manufacture/offline_pad_netlist.json",
+      "sha256": "7f35117a45e61cd2982b5089d1d5204c10f5417186682c602c66e42e98c0e9a0"
+    },
+    "offlineFacts": {
+      "path": "manufacture/offline_facts.json",
+      "sha256": "d4e1496d976f6ef99da0b611d89d136a461be9ca0dea56d0876090284391374d"
+    }
+  },
+  "timingMs": 27345
+}

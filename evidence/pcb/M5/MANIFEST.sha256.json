@@ -1,0 +1,106 @@
+{
+  "schema": "pcb-manifest/1",
+  "generatedAt": "2026-12-17T14:10:48+0800",
+  "files": {
+    "logs/cli_doctor.json": {
+      "sha256": "6162e7cada35b6b2bfc2ec282d30ec3c65c16fdabde63a6266ffef2b13944a24",
+      "size": 401
+    },
+    "logs/cli_open.json": {
+      "sha256": "7e22093dcd3d87e2e7d251617e51b4bdc8bf220b65f7c7d11b24dd3bbe97ed7e",
+      "size": 543
+    },
+    "logs/cli_session_close.json": {
+      "sha256": "0be54ff38a79670683152b2d81f3ef50d3c79df09345310c1b030230ee512061",
+      "size": 430
+    },
+    "logs/cli_session_list_after.json": {
+      "sha256": "a1f917e123733b8d441eb9ff4ecb59396d3d6d8ac89c73576d625850b40c4f09",
+      "size": 10604
+    },
+    "logs/m5_bom.json": {
+      "sha256": "f5d9098b5a6e3edc935c1276a2417775a7cc928a0781fd33b3130d0b8a1ce5ef",
+      "size": 1219
+    },
+    "logs/m5_gerber.json": {
+      "sha256": "58bf52430a93c351e9b93ba4dc77f61024a5704a307bf10da61f106001adc100",
+      "size": 33245
+    },
+    "logs/m5_layers.json": {
+      "sha256": "879498611e40d04b4cd63087ebbafaf5b1978faf1cada567e668591d7c0ede10",
+      "size": 16753
+    },
+    "logs/m5_netlist.json": {
+      "sha256": "ea16c539c1706d01339b37c3ce7de39d3891a4d67220c8fe3c3acb8fb85e5434",
+      "size": 28973
+    },
+    "logs/m5_pnp.json": {
+      "sha256": "d5784f59b57c9fd393d50837799cc561fc8d39bfae09719670df6306d98319eb",
+      "size": 4619
+    },
+    "logs/m5_vias.json": {
+      "sha256": "718f9a019c57769c1543a8672e2cc85a59f77947d56302cd794e397bd02de24e",
+      "size": 832
+    },
+    "logs/probe2_bom.json": {
+      "sha256": "40d6d24f2c1146eb98eac0fc9668e4402bf6dcdb0db2ea5af3e8211911577d42",
+      "size": 1218
+    },
+    "logs/probe2_gerber.json": {
+      "sha256": "89132a1de8df60cede328d652205d8e9f535e9240cb31477ddec6cfc812a8c86",
+      "size": 33248
+    },
+    "logs/probe2_layers.json": {
+      "sha256": "0d6571da0b3388723301345e5bbfc08b6f33ca8fb66dbbbf91de2723aa345bae",
+      "size": 16752
+    },
+    "logs/probe2_vias.json": {
+      "sha256": "29e4d45808532ae7847f2515c990a5673049c41d9327a88898a5933f605ccf9b",
+      "size": 834
+    },
+    "manufacture/bom.csv": {
+      "sha256": "90fa7f59bef4c27b406451c7d9e072f9a0378cac606d69ecfe6e036fc31ea208",
+      "size": 422
+    },
+    "manufacture/gerber.zip": {
+      "sha256": "eb352f326d8392d0153dcf7c1fcfaa0da49c1f77ff6b536dc172686f8890025d",
+      "size": 24389
+    },
+    "manufacture/layers.json": {
+      "sha256": "83739f66f7ac4879fb146df801636ddd5bbc25fd946b7de5b0948cf0dddfa4bb",
+      "size": 28892
+    },
+    "manufacture/netlist_online.json": {
+      "sha256": "ae95db84a7e715ba58edc04c09ce286d46c73b03840ec90df092898c5dedcebf",
+      "size": 25385
+    },
+    "manufacture/offline_facts.json": {
+      "sha256": "d4e1496d976f6ef99da0b611d89d136a461be9ca0dea56d0876090284391374d",
+      "size": 2280
+    },
+    "manufacture/offline_pad_netlist.json": {
+      "sha256": "7f35117a45e61cd2982b5089d1d5204c10f5417186682c602c66e42e98c0e9a0",
+      "size": 5959
+    },
+    "manufacture/pnp.csv": {
+      "sha256": "28e66150090b77b4b4fd5a5113583133b7ff86537e11ac1fac357c66162360bc",
+      "size": 2763
+    },
+    "manufacture/vias_online.json": {
+      "sha256": "7863538d58b2c758627f0e858911db89c95dab6f082ed62abde465d0eb2ad7fe",
+      "size": 642
+    },
+    "manufacture_consistency.json": {
+      "sha256": "c5003c212e1f08811cc214ede34ca556a73339a3f364c2202c0b21cbdec398ad",
+      "size": 7896
+    },
+    "negative_control.json": {
+      "sha256": "d1b10bbfdd8cb9d7ea4b25993f902055495ce45cd96383ecc499233e7245e786",
+      "size": 3598
+    },
+    "pcb_mfg_report.json": {
+      "sha256": "6b877dae78bdf0ef5900bc68b3271ba6bf4d2a5f90110e13618baa41b9a40e4d",
+      "size": 1835
+    }
+  }
+}

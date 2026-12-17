@@ -1,0 +1,33 @@
+{
+  "action": "vias",
+  "generatedAt": "2026-12-17T06:10:43.422Z",
+  "open": {
+    "pcbCount": 1,
+    "tabId": "e8ccff02a60cacfe@140cd029f20a6973c31b523e1f155056dfc298c939e6386ec6f955b6017edc10",
+    "ready": true,
+    "activated": true,
+    "pcbName": "PCB1"
+  },
+  "count": 9,
+  "sample": [
+    {
+      "net": "3V3",
+      "x": 903.5465,
+      "y": 1013.7805000000001,
+      "diameter": 20
+    },
+    {
+      "net": "3V3",
+      "x": 992.129,
+      "y": 1003.938,
+      "diameter": 20
+    },
+    {
+      "net": "3V3",
+      "x": 1773.6235,
+      "y": 799.214,
+      "diameter": 20
+    }
+  ],
+  "ok": true
+}

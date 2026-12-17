@@ -1,0 +1,361 @@
+{
+  "schema": "pcb-pad-netlist/1",
+  "digest": "ef5a3dbfe8a148a804f81ef02cdc0b83c62680c69050474c21ec6ca2ad6e4735",
+  "counts": {
+    "pads": 55,
+    "nets": 14,
+    "tracks": 88,
+    "vias": 9
+  },
+  "nets": {
+    "3V3": 10,
+    "ADC_IN": 3,
+    "GND": 13,
+    "I2C_SCL": 3,
+    "I2C_SDA": 3,
+    "INA_OUT": 2,
+    "LED_A": 2,
+    "LED_DRV": 2,
+    "LOAD_5V": 3,
+    "NC": 1,
+    "RESET": 2,
+    "SENSE_IN_N": 3,
+    "SENSE_IN_P": 3,
+    "VBUS_5V": 5
+  },
+  "items": [
+    {
+      "ref": "C1",
+      "num": "1",
+      "net": "3V3",
+      "layer": 1
+    },
+    {
+      "ref": "C1",
+      "num": "2",
+      "net": "GND",
+      "layer": 1
+    },
+    {
+      "ref": "C2",
+      "num": "1",
+      "net": "3V3",
+      "layer": 1
+    },
+    {
+      "ref": "C2",
+      "num": "2",
+      "net": "GND",
+      "layer": 1
+    },
+    {
+      "ref": "C3",
+      "num": "1",
+      "net": "SENSE_IN_P",
+      "layer": 1
+    },
+    {
+      "ref": "C3",
+      "num": "2",
+      "net": "SENSE_IN_N",
+      "layer": 1
+    },
+    {
+      "ref": "C4",
+      "num": "1",
+      "net": "ADC_IN",
+      "layer": 1
+    },
+    {
+      "ref": "C4",
+      "num": "2",
+      "net": "GND",
+      "layer": 1
+    },
+    {
+      "ref": "C5",
+      "num": "1",
+      "net": "3V3",
+      "layer": 1
+    },
+    {
+      "ref": "C5",
+      "num": "2",
+      "net": "GND",
+      "layer": 1
+    },
+    {
+      "ref": "C6",
+      "num": "1",
+      "net": "VBUS_5V",
+      "layer": 1
+    },
+    {
+      "ref": "C6",
+      "num": "2",
+      "net": "GND",
+      "layer": 1
+    },
+    {
+      "ref": "D1",
+      "num": "1",
+      "net": "LED_A",
+      "layer": 1
+    },
+    {
+      "ref": "D1",
+      "num": "2",
+      "net": "GND",
+      "layer": 1
+    },
+    {
+      "ref": "J1",
+      "num": "1",
+      "net": "VBUS_5V",
+      "layer": 12
+    },
+    {
+      "ref": "J1",
+      "num": "2",
+      "net": "GND",
+      "layer": 12
+    },
+    {
+      "ref": "J2",
+      "num": "1",
+      "net": "LOAD_5V",
+      "layer": 12
+    },
+    {
+      "ref": "J2",
+      "num": "2",
+      "net": "GND",
+      "layer": 12
+    },
+    {
+      "ref": "J3",
+      "num": "1",
+      "net": "3V3",
+      "layer": 12
+    },
+    {
+      "ref": "J3",
+      "num": "2",
+      "net": "I2C_SDA",
+      "layer": 12
+    },
+    {
+      "ref": "J3",
+      "num": "3",
+      "net": "I2C_SCL",
+      "layer": 12
+    },
+    {
+      "ref": "J3",
+      "num": "4",
+      "net": "GND",
+      "layer": 12
+    },
+    {
+      "ref": "R1",
+      "num": "1",
+      "net": "VBUS_5V",
+      "layer": 1
+    },
+    {
+      "ref": "R1",
+      "num": "2",
+      "net": "LOAD_5V",
+      "layer": 1
+    },
+    {
+      "ref": "R2",
+      "num": "1",
+      "net": "VBUS_5V",
+      "layer": 1
+    },
+    {
+      "ref": "R2",
+      "num": "2",
+      "net": "SENSE_IN_P",
+      "layer": 1
+    },
+    {
+      "ref": "R3",
+      "num": "1",
+      "net": "LOAD_5V",
+      "layer": 1
+    },
+    {
+      "ref": "R3",
+      "num": "2",
+      "net": "SENSE_IN_N",
+      "layer": 1
+    },
+    {
+      "ref": "R4",
+      "num": "1",
+      "net": "3V3",
+      "layer": 1
+    },
+    {
+      "ref": "R4",
+      "num": "2",
+      "net": "I2C_SDA",
+      "layer": 1
+    },
+    {
+      "ref": "R5",
+      "num": "1",
+      "net": "3V3",
+      "layer": 1
+    },
+    {
+      "ref": "R5",
+      "num": "2",
+      "net": "I2C_SCL",
+      "layer": 1
+    },
+    {
+      "ref": "R6",
+      "num": "1",
+      "net": "INA_OUT",
+      "layer": 1
+    },
+    {
+      "ref": "R6",
+      "num": "2",
+      "net": "ADC_IN",
+      "layer": 1
+    },
+    {
+      "ref": "R7",
+      "num": "1",
+      "net": "LED_DRV",
+      "layer": 1
+    },
+    {
+      "ref": "R7",
+      "num": "2",
+      "net": "LED_A",
+      "layer": 1
+    },
+    {
+      "ref": "R8",
+      "num": "1",
+      "net": "3V3",
+      "layer": 1
+    },
+    {
+      "ref": "R8",
+      "num": "2",
+      "net": "RESET",
+      "layer": 1
+    },
+    {
+      "ref": "U1",
+      "num": "1",
+      "net": "GND",
+      "layer": 1
+    },
+    {
+      "ref": "U1",
+      "num": "2",
+      "net": "3V3",
+      "layer": 1
+    },
+    {
+      "ref": "U1",
+      "num": "3",
+      "net": "VBUS_5V",
+      "layer": 1
+    },
+    {
+      "ref": "U2",
+      "num": "1",
+      "net": "GND",
+      "layer": 1
+    },
+    {
+      "ref": "U2",
+      "num": "2",
+      "net": "GND",
+      "layer": 1
+    },
+    {
+      "ref": "U2",
+      "num": "3",
+      "net": "3V3",
+      "layer": 1
+    },
+    {
+      "ref": "U2",
+      "num": "4",
+      "net": "SENSE_IN_P",
+      "layer": 1
+    },
+    {
+      "ref": "U2",
+      "num": "5",
+      "net": "SENSE_IN_N",
+      "layer": 1
+    },
+    {
+      "ref": "U2",
+      "num": "6",
+      "net": "INA_OUT",
+      "layer": 1
+    },
+    {
+      "ref": "U3",
+      "num": "1",
+      "net": "RESET",
+      "layer": 1
+    },
+    {
+      "ref": "U3",
+      "num": "2",
+      "net": "ADC_IN",
+      "layer": 1
+    },
+    {
+      "ref": "U3",
+      "num": "3",
+      "net": "NC",
+      "layer": 1
+    },
+    {
+      "ref": "U3",
+      "num": "4",
+      "net": "GND",
+      "layer": 1
+    },
+    {
+      "ref": "U3",
+      "num": "5",
+      "net": "I2C_SDA",
+      "layer": 1
+    },
+    {
+      "ref": "U3",
+      "num": "6",
+      "net": "LED_DRV",
+      "layer": 1
+    },
+    {
+      "ref": "U3",
+      "num": "7",
+      "net": "I2C_SCL",
+      "layer": 1
+    },
+    {
+      "ref": "U3",
+      "num": "8",
+      "net": "3V3",
+      "layer": 1
+    }
+  ],
+  "semantic_sha256": "80549d2a0a32048b62891a309e81cca27aaa0d46daa40b8165fc41b1d6877a81",
+  "file_sha256": "20e5e2dbbccb61cf73efba6d11de8f5ddbdeb422ef5730ca3dfc2f098bb36fe1",
+  "tier": "offline-parse"
+}

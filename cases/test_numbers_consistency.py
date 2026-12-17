@@ -97,20 +97,19 @@ def test_pcb_stage_docs_present_and_no_stale_numbers():
     assert "55 焊盘" in mf
 
 
-def test_pcb_stage_docs_present_and_no_stale_numbers():
-    """评审 B：PCB 阶段必须在对外文档与 Skill 中有入口；禁止旧错漏数字回流。"""
-    pcb_docs = ["README.md", "ACCEPTANCE.md", "skills/SKILL.md", "evidence/README.md"]
-    for doc in pcb_docs:
-        t = _text(doc)
-        assert "pcb" in t.lower(), "%s 缺 PCB 段" % doc
+def test_m5_p8_stage_marked_done_and_evidence_consistent():
+    """M5（P8）文档口径：ACCEPTANCE P8 不再标「下一轮」；M5_FINDINGS/consistency 存在且数字一致。"""
     acc = _text("ACCEPTANCE.md")
-    assert "P1–P10" in acc and "| P8 |" in acc and "| P10 |" in acc, "ACCEPTANCE 缺 P 段表"
-    for doc in ("README.md", "ACCEPTANCE.md", "skills/SKILL.md", "evidence/README.md"):
-        t = _text(doc)
-        assert "87 焊盘" not in t, doc
-        assert "94 passed" not in t, doc
+    p8_row = next(ln for ln in acc.splitlines() if ln.startswith("| P8 |"))
+    assert "下一轮" not in p8_row and "待补" not in p8_row, p8_row
+    assert "已验证" in p8_row
 
-    # 数字口径：M4_FINDINGS 不再有误写的 87 焊盘
-    mf = _text("evidence/pcb/M4_FINDINGS.md")
-    assert "87 焊盘" not in mf
-    assert "55 焊盘" in mf
+    m5 = _text("evidence/pcb/M5_FINDINGS.md")
+    for token in ("L1", "L2", "L3", "L4", "offline-parse+eda-export", "17", "26"):
+        assert token in m5, "M5_FINDINGS 缺口径 %s" % token
+
+    mc = _text("evidence/pcb/M5/manufacture_consistency.json")
+    assert '"verdict": "PASS"' in mc
+    assert '"schema": "pcb-mfg-consistency/1"' in mc
+    assert '"drillPlatedHoles": 17' in mc
+    assert '"duplicatesRemoved": 9' in mc

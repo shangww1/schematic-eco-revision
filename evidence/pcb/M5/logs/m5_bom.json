@@ -1,0 +1,9 @@
+COMMAND: <EDA_EXE> invoke --session 6a501532-d306-41b9-a6fa-a9bb4a0c349d --code-file <REPO>/scripts/pcb_mfg_invoke.js --timeout 240000 --args {"action": "bom"}
+EXIT: 0
+---STDOUT---
+
+{"ok":true,"value":{"action":"bom","generatedAt":"2026-12-17T06:10:39.339Z","open":{"pcbCount":1,"tabId":"e8ccff02a60cacfe@140cd029f20a6973c31b523e1f155056dfc298c939e6386ec6f955b6017edc10","ready":true,"activated":true,"pcbName":"PCB1"},"meta":{"name":"M5_BOM.csv","size":826,"type":"text/csv"},"text":"No.\tQuantity\tComment\tDesignator\tFootprint\tValue\tManufacturer Part\tManufacturer\tSupplier Part\tSupplier\n1\t6\tC0603\tC1,C2,C3,C4,C5,C6\tC0603\t\t\t\t\t\n2\t1\tLED0603\tD1\tLED0603\t\t\t\t\t\n3\t2\tHDR_2P\tJ1,J2\tHDR_2P\t\t\t\t\t\n4\t1\tHDR_4P\tJ3\tHDR_4P\t\t\t\t\t\n5\t1\tR2512\tR1\tR2512\t\t\t\t\t\n6\t7\tR0603\tR2,R3,R4,R5,R6,R7,R8\tR0603\t\t\t\t\t\n7\t1\tSOT-23-3_LDO\tU1\tSOT-23-3_LDO\t\t\t\t\t\n8\t1\tSC70-6_INA199\tU2\tSC70-6_INA199\t\t\t\t\t\n9\t1\tSOIC-8_ATtiny85\tU3\tSOIC-8_ATtiny85\t\t\t\t\t\n","ok":true},"logs":[],"durationMs":695}
+
+---STDERR---
+[1217/141038.452:ERROR:electron\shell\common\node_bindings.cc:485] Most NODE_OPTIONs are not supported in packaged apps. See documentation for more details.
+

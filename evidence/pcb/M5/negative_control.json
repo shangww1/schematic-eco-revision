@@ -1,0 +1,127 @@
+{
+  "schema": "pcb-mfg-negative-control/1",
+  "generatedAt": "2026-12-17T14:10:47+0800",
+  "cases": [
+    {
+      "id": "NC_BASE_valid_fixture",
+      "criterion": "baseline",
+      "blocked": false,
+      "expectedBlock": false,
+      "blocked_criteria": [],
+      "note": "合法夹具应全过（verdict=PASS）"
+    },
+    {
+      "id": "NC_L1_pin_missing",
+      "criterion": "L1",
+      "blocked": true,
+      "reasons": [
+        "在线网表与离线焊盘网表的 (位号,引脚,网络) 集合不一致：仅在线 0 项 / 仅离线 1 项"
+      ],
+      "note": "在线网表少一个引脚"
+    },
+    {
+      "id": "NC_L1_pin_net_mismatch",
+      "criterion": "L1",
+      "blocked": true,
+      "reasons": [
+        "在线网表与离线焊盘网表的 (位号,引脚,网络) 集合不一致：仅在线 1 项 / 仅离线 1 项"
+      ],
+      "note": "在线网表某引脚网络与离线不同"
+    },
+    {
+      "id": "NC_L2_missing_layer",
+      "criterion": "L2",
+      "blocked": true,
+      "reasons": [
+        "缺少期望的 Gerber 层：[1]"
+      ],
+      "note": "缺顶层铜 Gerber"
+    },
+    {
+      "id": "NC_L2_empty_required_layer",
+      "criterion": "L2",
+      "blocked": true,
+      "reasons": [
+        "必需层为空：['g.gtl']"
+      ],
+      "note": "顶层铜 Gerber 无图元"
+    },
+    {
+      "id": "NC_L2_header_mismatch",
+      "criterion": "L2",
+      "blocked": true,
+      "reasons": [
+        "G04 Layer 头与扩展名不一致：['g.gtl']"
+      ],
+      "note": "GTL 头写成 BottomLayer"
+    },
+    {
+      "id": "NC_L2_extra_layer",
+      "criterion": "L2",
+      "blocked": true,
+      "reasons": [
+        "出现非期望的 Gerber 层：[8]"
+      ],
+      "note": "底部无表贴却出底层钢网层"
+    },
+    {
+      "id": "NC_L3_hole_count_mismatch",
+      "criterion": "L3",
+      "blocked": true,
+      "reasons": [
+        "钻孔数不一致：Excellon PTH 1 vs 期望 2（过孔 2 + THT 焊盘 0）",
+        "钻孔孔径分布不一致：期望 {'0.300': 2} vs 实测 {'0.300': 1}"
+      ],
+      "note": "Excellon 孔数少于过孔数"
+    },
+    {
+      "id": "NC_L3_diameter_mismatch",
+      "criterion": "L3",
+      "blocked": true,
+      "reasons": [
+        "钻孔孔径分布不一致：期望 {'0.300': 2} vs 实测 {'0.400': 2}"
+      ],
+      "note": "钻孔孔径与过孔孔径不符"
+    },
+    {
+      "id": "NC_L4_bom_missing_ref",
+      "criterion": "L4",
+      "blocked": true,
+      "reasons": [
+        "BOM/PnP/网表 位号集合不一致（BOM 1 / PnP 2 / 网表 2）",
+        "数量不一致：BOM Quantity 合计 1 vs PnP 行数 2 vs 位号数 1/2"
+      ],
+      "note": "BOM 缺 R2"
+    },
+    {
+      "id": "NC_L4_qty_mismatch",
+      "criterion": "L4",
+      "blocked": true,
+      "reasons": [
+        "数量不一致：BOM Quantity 合计 3 vs PnP 行数 2 vs 位号数 2/2"
+      ],
+      "note": "BOM Quantity 合计与 PnP 行数不一致"
+    },
+    {
+      "id": "NC_L4_footprint_mismatch",
+      "criterion": "L4",
+      "blocked": true,
+      "reasons": [
+        "封装名三方不一致：['R2']"
+      ],
+      "note": "PnP 封装名与 BOM 不一致"
+    },
+    {
+      "id": "NC_L4_bad_coords",
+      "criterion": "L4",
+      "blocked": true,
+      "reasons": [
+        "PnP 存在无法解析的坐标"
+      ],
+      "note": "PnP 坐标不可解析"
+    }
+  ],
+  "allBlocked": true,
+  "allAsExpected": true,
+  "baselineVerdict": "PASS"
+}

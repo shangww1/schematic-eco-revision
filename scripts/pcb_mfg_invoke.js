@@ -132,10 +132,12 @@ if (action === 'layers') {
 
 if (action === 'netlist') {
   try {
+    // 实测：pcb_Net.getNetlist() 返回的是 JSON 字符串（EasyEDA Pro netlist 2.0.0），不是对象。
+    // 结构：{version, projectId, components:{<id>:{props:{Designator,...}, pinInfoMap:{<num>:{number,net}}}}, ...}
     const nl = await eda.pcb_Net.getNetlist();
-    out.netCount = (nl && Array.isArray(nl.nets)) ? nl.nets.length : null;
-    out.meta = nl && nl.meta || null;
-    // 只回摘要，避免大 payload；L1 用 Python 离线 digest 与在线 netCount 交叉
+    const text = typeof nl === 'string' ? nl : JSON.stringify(nl);
+    out.text = text;
+    out.length = text.length;
     out.ok = true;
   } catch (e) { out.error = errOf(e); out.ok = false; }
   return out;

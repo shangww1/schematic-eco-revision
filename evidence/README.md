@@ -114,6 +114,7 @@ python scripts/pack_evidence.py --all              # 重新压缩（幂等）
 - `pcb/M2/`：约束链（LLM 约束 / 翻译 / 16 条负对照）；`M2_FINDINGS.md`
 - `pcb/M3/`：INA199 before/after 板的离线构建与在线打开验证；`M3_FINDINGS.md`
 - `pcb/M4/`：官方 `startAutoRouting` 两轮（4 网 / 7 网）、约束链、`rollback_probe.json`；`M4_FINDINGS.md`、`M4_PRECHECK.md`、`M4_ROLLBACK_PRECHECK.md`
+- `pcb/M5/`：制造数据（`manufacture/{gerber.zip,bom.csv,pnp.csv,netlist_online.json,layers.json,vias_online.json,offline_*}`）+ `manufacture_consistency.json`（L1–L4）+ `negative_control.json`（13 例）+ `pcb_mfg_report.json` + `logs/`；`M5_FINDINGS.md`
 - `pcb_cases/`（仓库根）：上述各阶段的 pytest；`RUN_REAL_CLI_PCB=1` / `RUN_REAL_LLM_PCB=1` 才跑在线门，离线默认 skip 并标注，**不得用 offline-parse 冒充在线结果**。
 
 口径：`drc_*.json` 的 `tier=offline-parse`（`scripts/pcb_drc_full.js --mode routed` 保证 before/after 同规则集）；DFM 25 项同为移植阈值自算，Q6 官方扩展在线交叉尚未做。大文件板快照用 `.gz`，每个运行目录有 `MANIFEST.sha256.json` 覆盖全部文件。

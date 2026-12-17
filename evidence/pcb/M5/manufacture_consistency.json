@@ -1,0 +1,291 @@
+{
+  "schema": "pcb-mfg-consistency/1",
+  "generatedAt": "2026-12-17T14:10:47+0800",
+  "tier": "offline-parse+eda-export",
+  "config": {
+    "material": "FR4",
+    "thickness_mm": 1.6,
+    "layerCount": 2
+  },
+  "board": {
+    "boardId": "ina199_demo",
+    "pcb": "PCB1.epcb2",
+    "sha256": "20e5e2dbbccb61cf73efba6d11de8f5ddbdeb422ef5730ca3dfc2f098bb36fe1",
+    "size": 263665
+  },
+  "checks": {
+    "L1": {
+      "passed": true,
+      "detail": {
+        "criterion": "在线 getNetlist() 的 (位号,引脚,网络) 集合 == 离线焊盘网表；网表/BOM/PnP 位号集合一致",
+        "onlinePins": 55,
+        "offlinePins": 55,
+        "pinsEqual": true,
+        "onlyOnline": [],
+        "onlyOffline": [],
+        "countsConsistent": true,
+        "refsEqual": true,
+        "refCounts": {
+          "online": 21,
+          "bom": 21,
+          "pnp": 21
+        },
+        "netCount": 14,
+        "offlineDigest": "ef5a3dbfe8a148a804f81ef02cdc0b83c62680c69050474c21ec6ca2ad6e4735",
+        "reasons": [],
+        "tier": "offline-parse+eda-export"
+      }
+    },
+    "L2": {
+      "passed": true,
+      "detail": {
+        "criterion": "Gerber 文件层集合 ↔ 启用层一一对应；G04 Layer 头与扩展名一致；必需层非空（本机导出无 %TF.FileFunction，用 G04 Layer 头+扩展名校验）",
+        "enabledLayerIds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          47,
+          53,
+          54,
+          55,
+          56,
+          57
+        ],
+        "expectedLayers": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          11
+        ],
+        "presentLayers": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          11,
+          56
+        ],
+        "missing": [],
+        "extra": [],
+        "empty": [],
+        "headerMismatch": [],
+        "outlineOk": true,
+        "boardFacts": {
+          "hasTopPads": true,
+          "hasBottomPads": true,
+          "hasTopSmd": true,
+          "hasBottomSmd": false,
+          "hasTopComponents": true,
+          "hasBottomComponents": false
+        },
+        "files": [
+          {
+            "name": "Gerber_TopLayer.GTL",
+            "layerId": 1,
+            "bytes": 5163,
+            "draws": 83,
+            "flashes": 64,
+            "hasContent": true
+          },
+          {
+            "name": "Gerber_BottomLayer.GBL",
+            "layerId": 2,
+            "bytes": 1407,
+            "draws": 5,
+            "flashes": 17,
+            "hasContent": true
+          },
+          {
+            "name": "Gerber_TopSilkscreenLayer.GTO",
+            "layerId": 3,
+            "bytes": 19086,
+            "draws": 594,
+            "flashes": 0,
+            "hasContent": true
+          },
+          {
+            "name": "Gerber_BottomSilkscreenLayer.GBO",
+            "layerId": 4,
+            "bytes": 631,
+            "draws": 0,
+            "flashes": 0,
+            "hasContent": false
+          },
+          {
+            "name": "Gerber_TopSolderMaskLayer.GTS",
+            "layerId": 5,
+            "bytes": 2689,
+            "draws": 0,
+            "flashes": 55,
+            "hasContent": true
+          },
+          {
+            "name": "Gerber_BottomSolderMaskLayer.GBS",
+            "layerId": 6,
+            "bytes": 851,
+            "draws": 0,
+            "flashes": 8,
+            "hasContent": true
+          },
+          {
+            "name": "Gerber_TopPasteMaskLayer.GTP",
+            "layerId": 7,
+            "bytes": 6162,
+            "draws": 168,
+            "flashes": 33,
+            "hasContent": true
+          },
+          {
+            "name": "Gerber_BoardOutlineLayer.GKO",
+            "layerId": 11,
+            "bytes": 742,
+            "draws": 4,
+            "flashes": 0,
+            "hasContent": true
+          },
+          {
+            "name": "Gerber_DrillDrawingLayer.GDD",
+            "layerId": 56,
+            "bytes": 52654,
+            "draws": 1764,
+            "flashes": 17,
+            "hasContent": true
+          }
+        ],
+        "reasons": [],
+        "tier": "offline-parse+eda-export"
+      }
+    },
+    "L3": {
+      "passed": true,
+      "detail": {
+        "criterion": "Excellon PTH 孔数（跨 .drl 按 (x,y,孔径) 去重后）== EDA 过孔数 + 离线 THT 焊盘孔数，且逐孔径(mm)比对一致；PnP THT 引脚数仅旁证（决策 B）",
+        "edaVias": 9,
+        "rawPlatedHoles": 26,
+        "duplicatesRemoved": 9,
+        "offlineViasCount": 9,
+        "onlineViasCount": 9,
+        "onlineViasEqual": true,
+        "offlineThtPads": 8,
+        "expectedHoles": 17,
+        "drillPlatedHoles": 17,
+        "drillNonPlatedHoles": 0,
+        "countEqual": true,
+        "expectedByDiameterMm": {
+          "0.300": 9,
+          "1.016": 8
+        },
+        "actualByDiameterMm": {
+          "0.300": 9,
+          "1.016": 8
+        },
+        "diameterEqual": true,
+        "pnpAux": {
+          "thtPins": 8,
+          "consistent": true,
+          "tier": "auxiliary_skip"
+        },
+        "drillFiles": [
+          {
+            "name": "Drill_PTH_Through.DRL",
+            "plated": true,
+            "layer": "PTH_Through",
+            "holes": 17,
+            "bytes": 506
+          },
+          {
+            "name": "Drill_PTH_Through_Via.DRL",
+            "plated": true,
+            "layer": "PTH_Through_Via",
+            "holes": 9,
+            "bytes": 372
+          }
+        ],
+        "reasons": [],
+        "tier": "offline-parse+eda-export"
+      }
+    },
+    "L4": {
+      "passed": true,
+      "detail": {
+        "criterion": "BOM/PnP/网表位号集合相等；BOM Quantity 合计 == PnP 行数；坐标可解析；同一位号封装名三方一致",
+        "bomRows": 9,
+        "bomQtySum": 21,
+        "pnpRows": 21,
+        "pnpSmdYes": 18,
+        "pnpSmdNo": 3,
+        "pnpLayers": {
+          "T": 21
+        },
+        "refsEqual": true,
+        "qtyEqual": true,
+        "duplicateFree": true,
+        "coordsParse": true,
+        "rowQtyOk": true,
+        "footprintConsistent": true,
+        "footprintMismatch": [],
+        "reasons": [],
+        "tier": "offline-parse+eda-export"
+      }
+    }
+  },
+  "verdict": "PASS",
+  "summary": {
+    "passed": 4,
+    "total": 4,
+    "failed": [],
+    "reasons": []
+  },
+  "sources": {
+    "gerber": {
+      "path": "manufacture/gerber.zip",
+      "sha256": "eb352f326d8392d0153dcf7c1fcfaa0da49c1f77ff6b536dc172686f8890025d",
+      "bytes": 24389,
+      "zipEntries": 12,
+      "meta": {
+        "name": "M5_GERBER",
+        "size": 24389,
+        "type": "application/zip"
+      }
+    },
+    "bom": {
+      "path": "manufacture/bom.csv",
+      "sha256": "90fa7f59bef4c27b406451c7d9e072f9a0378cac606d69ecfe6e036fc31ea208"
+    },
+    "pnp": {
+      "path": "manufacture/pnp.csv",
+      "sha256": "28e66150090b77b4b4fd5a5113583133b7ff86537e11ac1fac357c66162360bc"
+    },
+    "netlistOnline": {
+      "path": "manufacture/netlist_online.json",
+      "sha256": "ae95db84a7e715ba58edc04c09ce286d46c73b03840ec90df092898c5dedcebf",
+      "version": "2.0.0"
+    },
+    "offlinePadNetlist": {
+      "path": "manufacture/offline_pad_netlist.json",
+      "sha256": "7f35117a45e61cd2982b5089d1d5204c10f5417186682c602c66e42e98c0e9a0"
+    },
+    "offlineFacts": {
+      "path": "manufacture/offline_facts.json",
+      "sha256": "d4e1496d976f6ef99da0b611d89d136a461be9ca0dea56d0876090284391374d"
+    }
+  }
+}

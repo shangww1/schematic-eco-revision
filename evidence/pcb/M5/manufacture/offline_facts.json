@@ -1,0 +1,135 @@
+{
+  "schema": "pcb-mfg-offline/1",
+  "pcb": "PCB1.epcb2",
+  "pcbSha256": "20e5e2dbbccb61cf73efba6d11de8f5ddbdeb422ef5730ca3dfc2f098bb36fe1",
+  "generatedAt": "2026-12-17T06:10:47.798Z",
+  "counts": {
+    "pads": 55,
+    "tracks": 88,
+    "vias": 9
+  },
+  "vias": [
+    {
+      "net": "3V3",
+      "x": 903.55,
+      "y": 1013.78,
+      "width": 20,
+      "hole": 11.811
+    },
+    {
+      "net": "3V3",
+      "x": 992.13,
+      "y": 1003.94,
+      "width": 20,
+      "hole": 11.811
+    },
+    {
+      "net": "3V3",
+      "x": 1773.62,
+      "y": 799.21,
+      "width": 20,
+      "hole": 11.811
+    },
+    {
+      "net": "3V3",
+      "x": 1846.46,
+      "y": 799.21,
+      "width": 20,
+      "hole": 11.811
+    },
+    {
+      "net": "3V3",
+      "x": 1986.22,
+      "y": 521.66,
+      "width": 20,
+      "hole": 11.811
+    },
+    {
+      "net": "3V3",
+      "x": 1986.22,
+      "y": 661.42,
+      "width": 20,
+      "hole": 11.811
+    },
+    {
+      "net": "3V3",
+      "x": 1687.01,
+      "y": 911.42,
+      "width": 20,
+      "hole": 11.811
+    },
+    {
+      "net": "SENSE_IN_P",
+      "x": 917.33,
+      "y": 968.51,
+      "width": 20,
+      "hole": 11.811
+    },
+    {
+      "net": "SENSE_IN_P",
+      "x": 757.88,
+      "y": 1127.95,
+      "width": 20,
+      "hole": 11.811
+    }
+  ],
+  "thtPads": [
+    {
+      "ref": "J1",
+      "num": "1",
+      "net": "VBUS_5V",
+      "hole": 40
+    },
+    {
+      "ref": "J1",
+      "num": "2",
+      "net": "GND",
+      "hole": 40
+    },
+    {
+      "ref": "J3",
+      "num": "1",
+      "net": "3V3",
+      "hole": 40
+    },
+    {
+      "ref": "J3",
+      "num": "2",
+      "net": "I2C_SDA",
+      "hole": 40
+    },
+    {
+      "ref": "J3",
+      "num": "3",
+      "net": "I2C_SCL",
+      "hole": 40
+    },
+    {
+      "ref": "J3",
+      "num": "4",
+      "net": "GND",
+      "hole": 40
+    },
+    {
+      "ref": "J2",
+      "num": "1",
+      "net": "LOAD_5V",
+      "hole": 40
+    },
+    {
+      "ref": "J2",
+      "num": "2",
+      "net": "GND",
+      "hole": 40
+    }
+  ],
+  "padsByLayer": {
+    "1": 47,
+    "12": 8
+  },
+  "smdByLayer": {
+    "1": 47,
+    "2": 0
+  },
+  "tier": "offline-parse"
+}

@@ -96,9 +96,11 @@ pytest cases/test_no_secrets.py -q
 6. `COMMIT` + `SAVE` + `VERIFY_DISK` → 磁盘指纹稳定且语义指纹 tracks 增加（在线 readback 只作交叉记录，非硬门）
 7. `REVIEW` → `pcb_reviewer.run_review`（R1–R5）+ `run_drc_full --mode routed`（P6 同口径）+ 25 项 DFM（P10）
 8. `ROLLBACK` → 失败或 `force_rollback=True` 时：**字节级恢复**（关闭会话后用 before 副本覆盖，sha256 + 语义指纹双相等）；命令组 `rollbackCommandGroup` 仅作辅助（实测残 2 条线）
+9. `MFG_EXPORT` → `scripts/pcb_mfg_invoke.js`（gerber/bom/pnp/layers/vias/netlist）+ `scripts/pcb_mfg_offline.js`（过孔/THT/层事实）
+10. `MFG_VERIFY` → `pcb_mfg_validate.evaluate_all`（L1 网表在线==离线 + 位号三方一致；L2 Gerber 层↔启用层，G04 Layer 头+扩展名双查；L3 跨 .drl 去重后 PTH 孔数==过孔+THT、逐孔径；L4 BOM/PnP 位号/数量/封装/坐标）；负对照 13/13
 
 ```bash
-pytest pcb_cases/ -q                                    # 离线 117 passed / 13 skipped
+pytest pcb_cases/ -q                                    # 离线 128 passed / 14 skipped
 RUN_REAL_CLI_PCB=1 pytest pcb_cases/ -q                 # 真实 EDA 门
 RUN_REAL_LLM_PCB=1 pytest pcb_cases/test_pcb_m4_constraints.py -q  # 真实 LLM 约束链
 ```
@@ -108,6 +110,7 @@ RUN_REAL_LLM_PCB=1 pytest pcb_cases/test_pcb_m4_constraints.py -q  # 真实 LLM 
 - `priority`/`layer_dirs`/`gap` 效果未实测；`keepouts` Region API 未落地；`pairClasses/extraPairs` 在 INA199 上未启用。
 - P6 为 `offline-parse` 逐码+严重度门禁（error 拦、warn 只记录）；DFM 为移植阈值自算，未做官方扩展在线交叉（Q6）。
 - P7 由 `force_rollback=True` 注入取证；恢复后 sha/semantic 双相等，但命令组路径残 2 条线。
+- M5 制造数据只做离线解析校验，未实际下单/打板；L3 只比孔数+孔径，未逐孔比坐标；L2 期望层规则按 2 层板（含空层 GBO/无底层钢网 GBP）标定，4 层/NPTH 未验证；`getNetlist()` 返回 JSON 字符串、`pad.hole` 是对象（`hole.width`）。
 
 ### 官方面向 Agent 的接入方式（本项目选型）
 CLI 直连（`lceda-pro open/invoke/session close`，已用）为核心；MCP server / Run API Gateway / `easyeda-api` Skill 只写文档、不进核心（多一层依赖、破坏证据链，详见总计划 §2.5）。
