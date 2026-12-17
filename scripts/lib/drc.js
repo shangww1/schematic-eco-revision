@@ -208,22 +208,28 @@ function pcbGeometry(file) {
     const fpAttr = recs.find((a) => a.type === 'ATTR' && a.body && a.body.key === 'Footprint' && a.body.parentId === r.id);
     const fpDoc = fpAttr ? fpDocs.get(fpAttr.body.value) : null;
     if (!fpDoc) continue;
+    // 元件在底层时，其表贴焊盘随元件翻到 Bottom；12=通孔全层。与 dfm_check.js 镜像口径一致。
+    const compOnBottom = Number(b.layerId) === 2;
     for (const pr of fpDoc.records) {
       if (pr.type !== 'PAD') continue;
       const pb = pr.body;
       const d = pb.defaultPad || {};
       const off = G.rotate(pb.centerX, pb.centerY, b.angle || 0);
       const net = netByPad.get(`${r.id}|${pb.num}|${pr.id}`) || netByPad.get(`${r.id}|${pb.num}|${pb.elemId}`) || '';
+      // drc 用轴对齐矩形(AABB)算间距：90°/270° 时焊盘宽高必须交换。
+      // dfm_check.js 保留 rotRad 走多边形口径，两者不冲突。
+      const rotDeg = (Number(b.angle) || 0) + (Number(pb.padAngle) || 0);
+      const swapWH = Math.abs(rotDeg % 180) === 90;
       pads.push({
         ref,
         num: String(pb.num),
         net,
         x: G.round(b.x + off.x),
         y: G.round(b.y + off.y),
-        w: d.width || 20,
-        h: d.height || 20,
+        w: swapWH ? (d.height || 20) : (d.width || 20),
+        h: swapWH ? (d.width || 20) : (d.height || 20),
         hole: typeof pb.hole === 'number' && pb.hole > 0 ? pb.hole : null,
-        layer: pb.layerId || 1
+        layer: Number(pb.layerId) === 12 ? 12 : (compOnBottom ? 2 : 1)
       });
     }
   }
@@ -344,6 +350,22 @@ function segSegDist(a, b) {
  * （INA199 布线后 9 条 D001 全是 bbox 误报，精确间距 6.33–30.97 mil ≥ 3.94）。
  */
 function copperGap(a, b) {
+  // via 是圆形铜（center + radius）。用外接矩形会在 45° 方向高估 √2 倍半径，
+  // 造成 track↔via 假阳性（M4 实测 2.7 mil 实为 ≥3.94）→ 必须按圆算。
+  if (a.kind === 'via' && b.kind === 'via') {
+    const d = Math.hypot(a.cx - b.cx, a.cy - b.cy);
+    return Math.max(0, d - a.r - b.r);
+  }
+  if (a.kind === 'via' || b.kind === 'via') {
+    const v = a.kind === 'via' ? a : b;
+    const o = a.kind === 'via' ? b : a;
+    if (o.kind === 'pad') {
+      return Math.max(0, ptRectDist({ x: v.cx, y: v.cy }, o.rect) - v.r);
+    }
+    if (o.kind === 'track') {
+      return Math.max(0, G.pointSegDist({ x: v.cx, y: v.cy }, o.seg) - v.r - o.half);
+    }
+  }
   if (a.kind === 'pad' && b.kind === 'pad') return rectGap(a.rect, b.rect);
   if (a.kind === 'track' && b.kind === 'track') {
     return Math.max(0, segSegDist(a.seg, b.seg) - a.half - b.half);
@@ -441,6 +463,15 @@ function runDrc(file, opts) {
   for (const p of geo.pads) {
     copper.push({ net: p.net, rect: padRect(p), kind: 'pad', ref: p.ref, num: p.num, layer: p.layer });
   }
+  // M4 评审修订：过孔也是铜，必须参与 D001 间距 / D003 板边间距。
+  // layer=12(MULTI) 使其对所有层生效（onSameLayer 已支持 12）。
+  for (const v of geo.vias) {
+    const r = (v.width || 20) / 2;
+    copper.push({
+      net: v.net, kind: 'via', layer: 12, r, cx: v.x, cy: v.y,
+      rect: G.rect(v.x - r, v.y - r, v.x + r, v.y + r)
+    });
+  }
   const onSameLayer = (a, b) => a.layer === b.layer || a.layer === 12 || b.layer === 12;
   for (let i = 0; i < copper.length; i += 1) {
     for (let j = i + 1; j < copper.length; j += 1) {
@@ -452,8 +483,8 @@ function runDrc(file, opts) {
       if (a.kind === 'pad' && b.kind === 'pad' && a.ref && a.ref === b.ref) continue;
       const gap = copperGap(a, b);
       if (gap < rules.clearance - 0.001) {
-        const la = a.kind === 'pad' ? `pad ${a.ref}.${a.num}` : 'track';
-        const lb = b.kind === 'pad' ? `pad ${b.ref}.${b.num}` : 'track';
+        const la = a.kind === 'pad' ? `pad ${a.ref}.${a.num}` : (a.kind === 'via' ? 'via' : 'track');
+        const lb = b.kind === 'pad' ? `pad ${b.ref}.${b.num}` : (b.kind === 'via' ? 'via' : 'track');
         const mid = { x: (a.rect.x1 + a.rect.x2) / 2, y: (a.rect.y1 + a.rect.y2) / 2 };
         add('D001', `${la} (${a.net}) is ${gap.toFixed(1)} mil from ${lb} (${b.net}) at [${mid.x.toFixed(0)},${mid.y.toFixed(0)}] — min ${rules.clearance}`, {
           a: a.net, b: b.net, at: [Math.round(mid.x), Math.round(mid.y)],
@@ -514,9 +545,10 @@ function runDrc(file, opts) {
     // a poured net is connected by the plane, not by tracks
     if (pouredNets.has(net)) continue;
     const pads = geo.pads.filter((p) => p.net === net);
-    const attached = pads.filter((p) => geo.tracks.some((t) => t.net === net
-      && (G.rectContains(padRect(p), { x: t.x1, y: t.y1 }) || G.rectContains(padRect(p), { x: t.x2, y: t.y2 })))
-      || geo.vias.some((v) => v.net === net && G.rectContains(padRect(p), { x: v.x, y: v.y })));
+    // M4 评审修订：真正用上面构造的并查集判连通，不再用局部 attached.filter 重复实现。
+    // 「短路」的走线端点 / 过孔把焊盘中心接到 net 根，即可认定该焊盘已接铜。
+    const netRoot = find(`net:${net}`);
+    const attached = pads.filter((p) => find(keyPoint(p.x, p.y)) === netRoot);
     if (attached.length < count) {
       add('D004', `net "${net}" is not fully routed (${attached.length}/${count} pads have copper)`, {
         net,

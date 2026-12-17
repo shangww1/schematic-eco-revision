@@ -6,6 +6,11 @@
     "D006": 1,
     "D012": 1
   },
+  "levels": {
+    "D004": "error",
+    "D006": "warn",
+    "D012": "warn"
+  },
   "mode": "routed",
   "skipped": [],
   "errors": 9,

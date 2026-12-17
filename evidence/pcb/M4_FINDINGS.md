@@ -91,6 +91,8 @@
 | 第一轮 | 相等（`netlistEqual=true`） | 14 → **12**（`D004 13→11`；`D006 1→1`） | D004 = 未完全布通网数；D001/D002/D009/D010/D012 均 0 |
 | 第二轮 | 相等（`netlistEqual=true`） | 14 → **11**（`D004 13→9`；`D012 0→1`；`D006 1→1`） | 新增 **D012 warn 1 条**：`I2C_SDA bends 22° at (1848.43, 624.02) on layer 1 — min 45°`（折角告警，非 error，不阻断） |
 
+> P6 判据 2026-12-17 升级（评审采纳）：`evaluate_p6` 由「总数不增」改为**逐码 + 严重度**门禁——只拦 `level=error` 的新增（如 D004 降幅掩盖 D001 新增仍拦），warn 默认只记录（D012 折角不拦）。用 M4 `.epcb2.gz` 快照离线重跑后两轮均 `blockingDelta={}`，PASS 结论不变；`NC_P6_masked_increase` 硬负对照证明新门禁有效（见 `M1_FINDINGS.md` §6.2）。
+
 ### 6.3 P10：DFM 25 项
 
 两轮 before / after 均 `total 25 / success 25 / warning 0 / error 0 / skip 0`（0 违规，不增）；`config={material:"FR4", thickness_mm:1.6, smtStandard:"economy"}` 由代码写入证据，`tier=offline-parse`。
@@ -110,6 +112,8 @@
 | 第二轮 | 0 → 88（vias 9） | true | true | `onlineLines=95` vs `offlineTracks=88`（job log 记「导线 97」） |
 
 > 三个计数（job log / 在线回读 / 离线解析）不一致，**原因未查明**，如实记录、不作解释；`persisted` 硬门是「磁盘稳定 + 语义指纹 tracks 增加」，未把在线计数当硬门。
+>
+> 2026-12-17 复核（评审追问）：离线解析只统计 `LINE` 记录为 track，在线回读 `pcb_PrimitiveLine.getAll()` 还含 `ARC`/`POLY` 等图元 → 口径差异是**可能原因之一，但未逐段比对证实**；按诚实口径仍标「原因未查明」。`INA_OUT` 两轮 `routed=0/1` 属局部摆放/几何卡点（同板 SENSE 两网 100%），无证据归因于 ARC 或焊盘旋转。
 
 ---
 
@@ -119,7 +123,7 @@ M4 首次真实布线后离线 DRC 报「24 条新违规」，逐条复核发现
 
 | 项 | 旧实现问题 | 修订 | 对 PCB2 母本的影响 |
 |---|---|---|---|
-| **D001 铜间距** | 用线段**外接矩形 bbox** 算 rect 间距，45° 斜线 bbox 远大于真实铜皮 → 误报 | 精确几何：track–track 用线段距离 − 两线宽/2；track–pad 用线段到矩形距离 − 线宽/2；pad–pad 不变 | R5 口径 D001 2748 → **792**；DEFAULTS 口径 4823 → **2787** |
+| **D001 铜间距** | 用线段**外接矩形 bbox** 算 rect 间距，45° 斜线 bbox 远大于真实铜皮 → 误报 | 精确几何：track–track 用线段距离 − 两线宽/2；track–pad 用线段到矩形距离 − 线宽/2；pad–pad 不变 | R5 口径 D001 2748 → **243**；DEFAULTS 口径 4823 → **2605**（2026-12-17 再修） |
 | **D009 钻径** | `minDrill: 12` mil ≠ 0.30 mm（11.811 mil）→ 0.3 mm 标准过孔被误报（实际遇到 2 个） | `minDrill` 改 **11.81** | PCB2 无 D009（无影响） |
 | **D012 折角** | 0.35 mil 焊盘旁微段与 45° 段相接算出 44.84° < 45° → 误报 | 折角检查忽略 < 1 mil 微段 | PCB2 无 D012（无影响） |
 
@@ -137,7 +141,7 @@ M4 首次真实布线后离线 DRC 报「24 条新违规」，逐条复核发现
 5. **未实测项**：`priority` / `layer_dirs` 效果；`gap`（M4 前置探针未见差异）；`pairClasses` / `extraPairs` 在 INA199 上未验证（两轮都未启用）；`keepouts` 未落地（`prologue_ops` 标 `deferred_unverified`，Region API 未实测）。
 6. **审核遗留 Q6 未做**：25 项 DFM 无官方开源扩展的在线交叉对照（`tier=offline-parse` 自证）→ 仍待补。
 7. **未做**：全板布线（GND 等 7 网仍 skip）；母本 PCB2 自动布线（只作审查器基准）；Gerber/制造证据（M5）；演示视频（M7）。
-8. 实测仅一块板（INA199 after，87 焊盘级别小板）：结论外推到其他板/更大板**未验证**。
+8. 实测仅一块板（INA199 after，55 焊盘级别小板）：结论外推到其他板/更大板**未验证**。
 
 ---
 

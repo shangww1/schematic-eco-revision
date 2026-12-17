@@ -616,8 +616,12 @@ def test_negative_control_all_blocked():
     assert nc["schema"] == "pcb-negative-control/1"
     assert len(nc["cases"]) >= 6
     for c in nc["cases"]:
-        assert c["blocked"] is True, c
-    assert nc["allBlocked"] is True
+        assert c["asExpected"] is True, c
+    assert nc["allBlocked"] is True and nc["allAsExpected"] is True
+    ids = {c["id"] for c in nc["cases"]}
+    assert "NC_P6_masked_increase" in ids, "D004 降幅掩盖 error 新增必须被拦"
+    warn = next(c for c in nc["cases"] if c["id"] == "NC_P6_warn_not_blocking")
+    assert warn["blocked"] is False, "仅 warn 新增默认不拦"
     assert {c["criterion"] for c in nc["cases"]} == {"P5", "P6", "P7", "P10"}
 
 
@@ -812,3 +816,141 @@ def test_evidence_schema_fields(tmp_path, monkeypatch):
     # board_id 透传到 load_board_summary → translation.json 记 boardId（S4 证据一致性）
     tr = json.loads((ev / "translation.json").read_text(encoding="utf-8"))
     assert tr["boardId"] == "ina199_demo"
+
+
+# ===========================================================================
+# 评审 A1/A3：P6 逐码门禁 + 临时目录清理（2026-12-17）
+# ===========================================================================
+
+def test_evaluate_p6_per_code_severity():
+    """P6 逐码：error 新增即便总数净降也必须拦；仅 warn 新增不拦。"""
+    dig = "D" * 64
+    base = {"digest": dig}
+
+    # D004 降 4 掩盖 D001 error 新增 1 → 拦
+    r = po.evaluate_p6(
+        {"total": 14, "counts": {"D004": 13}, "levels": {"D004": "error"}},
+        {"total": 10, "counts": {"D004": 9, "D001": 1},
+         "levels": {"D004": "error", "D001": "error"}},
+        base, base)
+    assert r["P6"]["passed"] is False
+    assert r["P6"]["detail"]["blockingDelta"] == {"D001": 1}
+    assert any("D001" in s for s in r["P6"]["detail"]["reasons"])
+
+    # D012 warn 新增 → 不拦，只进 warnDelta
+    r2 = po.evaluate_p6(
+        {"total": 1, "counts": {"D006": 1}, "levels": {"D006": "warn"}},
+        {"total": 2, "counts": {"D006": 1, "D012": 1},
+         "levels": {"D006": "warn", "D012": "warn"}},
+        base, base)
+    assert r2["P6"]["passed"] is True
+    assert r2["P6"]["detail"]["warnDelta"] == {"D012": 1}
+    assert r2["P6"]["detail"]["blockingDelta"] == {}
+
+    # 不传 levels 的合成记录按 error 处理（向后兼容）
+    r3 = po.evaluate_p6({"total": 0, "counts": {}}, {"total": 1, "counts": {"D001": 1}}, base, base)
+    assert r3["P6"]["passed"] is False
+
+
+def test_mkdtemp_cleanup(tmp_path, monkeypatch):
+    """评审 A3：每次运行的 before 副本临时目录必须删除（dry_run 与 force_rollback 两路径）。"""
+    src = ROOT / ".work" / "m3" / "ina199_after"
+    if not (src / "ina199_demo.eprj3").is_file():
+        pytest.skip("INA199 after 工程不存在")
+    made: list[Path] = []
+    real_mkdtemp = __import__("tempfile").mkdtemp
+
+    def track(*a, **kw):
+        p = Path(real_mkdtemp(*a, **kw))
+        made.append(p)
+        return str(p)
+
+    import tempfile as _tf
+    monkeypatch.setattr(_tf, "mkdtemp", track)
+
+    # dry_run 路径
+    board = tmp_path / "board1"
+    shutil.copytree(src, board)
+    po.run_pcb_route(None, board, evidence_dir=tmp_path / "ev1", dry_run=True)
+    assert made and not made[-1].exists(), "dry_run 临时目录未删"
+
+    # force_rollback 路径（FakeBridge 已在文件上方定义）
+    board2 = tmp_path / "board2"
+    shutil.copytree(src, board2)
+    bridge = FakeBridge(pcb_path=board2 / "pcb" / "PCB1.epcb2")
+    monkeypatch.setattr(po, "semantic_fingerprint",
+                        lambda p: {"semantic_sha256": "X" * 64, "file_sha256": "Y" * 64,
+                                   "counts": {"tracks": 0, "pads": 55}, "size": 1})
+    po.run_pcb_route(bridge, board2, None, evidence_dir=tmp_path / "ev2",
+                     board_id="ina199_demo", force_rollback=True,
+                     timeout_ms=2000, poll_interval_ms=5)
+    assert len(made) >= 2 and not made[-1].exists(), "force_rollback 临时目录未删"
+
+
+# ===========================================================================
+# 评审 A1/A3：P6 逐码门禁 + 临时目录清理（2026-12-17）
+# ===========================================================================
+
+def test_evaluate_p6_per_code_severity():
+    """P6 逐码：error 新增即便总数净降也必须拦；仅 warn 新增不拦。"""
+    dig = "D" * 64
+    base = {"digest": dig}
+
+    # D004 降 4 掩盖 D001 error 新增 1 → 拦
+    r = po.evaluate_p6(
+        {"total": 14, "counts": {"D004": 13}, "levels": {"D004": "error"}},
+        {"total": 10, "counts": {"D004": 9, "D001": 1},
+         "levels": {"D004": "error", "D001": "error"}},
+        base, base)
+    assert r["P6"]["passed"] is False
+    assert r["P6"]["detail"]["blockingDelta"] == {"D001": 1}
+    assert any("D001" in s for s in r["P6"]["detail"]["reasons"])
+
+    # D012 warn 新增 → 不拦，只进 warnDelta
+    r2 = po.evaluate_p6(
+        {"total": 1, "counts": {"D006": 1}, "levels": {"D006": "warn"}},
+        {"total": 2, "counts": {"D006": 1, "D012": 1},
+         "levels": {"D006": "warn", "D012": "warn"}},
+        base, base)
+    assert r2["P6"]["passed"] is True
+    assert r2["P6"]["detail"]["warnDelta"] == {"D012": 1}
+    assert r2["P6"]["detail"]["blockingDelta"] == {}
+
+    # 不传 levels 的合成记录按 error 处理（向后兼容）
+    r3 = po.evaluate_p6({"total": 0, "counts": {}}, {"total": 1, "counts": {"D001": 1}}, base, base)
+    assert r3["P6"]["passed"] is False
+
+
+def test_mkdtemp_cleanup(tmp_path, monkeypatch):
+    """评审 A3：每次运行的 before 副本临时目录必须删除（dry_run 与 force_rollback 两路径）。"""
+    src = ROOT / ".work" / "m3" / "ina199_after"
+    if not (src / "ina199_demo.eprj3").is_file():
+        pytest.skip("INA199 after 工程不存在")
+    made: list[Path] = []
+    real_mkdtemp = __import__("tempfile").mkdtemp
+
+    def track(*a, **kw):
+        p = Path(real_mkdtemp(*a, **kw))
+        made.append(p)
+        return str(p)
+
+    import tempfile as _tf
+    monkeypatch.setattr(_tf, "mkdtemp", track)
+
+    # dry_run 路径
+    board = tmp_path / "board1"
+    shutil.copytree(src, board)
+    po.run_pcb_route(None, board, evidence_dir=tmp_path / "ev1", dry_run=True)
+    assert made and not made[-1].exists(), "dry_run 临时目录未删"
+
+    # force_rollback 路径（FakeBridge 已在文件上方定义）
+    board2 = tmp_path / "board2"
+    shutil.copytree(src, board2)
+    bridge = FakeBridge(pcb_path=board2 / "pcb" / "PCB1.epcb2")
+    monkeypatch.setattr(po, "semantic_fingerprint",
+                        lambda p: {"semantic_sha256": "X" * 64, "file_sha256": "Y" * 64,
+                                   "counts": {"tracks": 0, "pads": 55}, "size": 1})
+    po.run_pcb_route(bridge, board2, None, evidence_dir=tmp_path / "ev2",
+                     board_id="ina199_demo", force_rollback=True,
+                     timeout_ms=2000, poll_interval_ms=5)
+    assert len(made) >= 2 and not made[-1].exists(), "force_rollback 临时目录未删"

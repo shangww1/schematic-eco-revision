@@ -1,7 +1,7 @@
 {
   "schema": "pcb-review/1",
-  "pcb": "PCB1.epcb2",
-  "generatedAt": "2026-12-16T15:45:35.842Z",
+  "pcb": "after.epcb2",
+  "generatedAt": "2026-12-17T05:03:00.488Z",
   "rules": {
     "R1": {
       "id": "R1",

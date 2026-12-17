@@ -1,0 +1,30 @@
+{
+  "schema": "pcb-manifest/1",
+  "generatedAt": "2026-12-17T13:15:05+0800",
+  "files": {
+    "cross_check_online.json": {
+      "sha256": "d7d0f2338099acc302228435c071f5cc4db79d99d88cd8275deaae085660cdfb",
+      "size": 310
+    },
+    "dfm_before.json": {
+      "sha256": "66d4d2922f55568f76144f5bdc053a8adb9cea318f68a15d87b52639d8ee111d",
+      "size": 10090
+    },
+    "geometry_before.json": {
+      "sha256": "aae004c553837a5996a5f25f08584c63701a59553b8706b3373b9e8f3c35462c",
+      "size": 484
+    },
+    "negative_control.json": {
+      "sha256": "e63d9aceda962281ddfcb15e5c1fc031a80be06ed7bf6dfc163aff2922d4dbea",
+      "size": 2692
+    },
+    "review_before.json": {
+      "sha256": "3b9541ce615d995e0286418ea6e98081b088f806a93065b8c32c233bd5b6ec9b",
+      "size": 10565
+    },
+    "threshold_calibration.json": {
+      "sha256": "e69f8ef1e8f7b7368f7bffd02270fbc2bb3dc6d53cadd723910047805ac19829",
+      "size": 3094
+    }
+  }
+}

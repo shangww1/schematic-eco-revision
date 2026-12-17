@@ -15,8 +15,8 @@
   "before_sha256": "30936ec55803d108a5bc9dfe09247fa7a19d67852f7125ce5a40abdd3d518b81",
   "restored_sha256": "30936ec55803d108a5bc9dfe09247fa7a19d67852f7125ce5a40abdd3d518b81",
   "semantic_before": "6fa14299a0fec6e11b77819e4a95a90ff76e106b5f34c0783cb140be16019184",
-  "semantic_after": "6fa14299a0fec6e11b77819e4a95a90ff76e106b5f34c0783cb140be16019184",
+  "semantic_after": "8e3a2fe84fce87d5ef2eaf8ce59e69b87b96e1c0f067b371d92304c14198da6c",
   "sha_equal": true,
-  "semantic_equal": true,
-  "rollback_ok": true
+  "semantic_equal": false,
+  "rollback_ok": false
 }

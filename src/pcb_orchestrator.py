@@ -46,6 +46,10 @@ EVIDENCE_DIR = ROOT / "evidence" / "pcb" / "M4"
 
 # M4 首跑参数（M4 计划 §4）：4 个关键网 + skipNets 其余 10 网（INA199 after 板）
 KEY_NETS_DEFAULT = ["ADC_IN", "INA_OUT", "SENSE_IN_N", "SENSE_IN_P"]
+
+# P6 逐码门禁口径：默认只拦 error 级新增；warn 码默认只记录不拦（D012 折角即 warn）。
+# 若后续要把某 warn 纳入门禁，在此集合里按码加入即可（不传 level 的合成记录按 error 处理）。
+BLOCK_WARN_CODES: frozenset[str] = frozenset()
 TERMINAL_STATES = ("completed", "failed", "cancelled", "canceled", "error")
 
 # 见证状态名（与 M4 计划 §2 的 STATES 对齐；LOAD/PROPS/BEFORE/EVAL 为编排附加步骤）
@@ -174,15 +178,22 @@ def drc_summary_from_full(full_doc: dict[str, Any] | None) -> dict[str, Any]:
     dr = (full_doc or {}).get("drc") or {}
     findings = dr.get("findings") or []
     counts: dict[str, int] = {}
+    levels: dict[str, str] = {}
     for f in findings:
         if not isinstance(f, dict):
             continue
         c = str(f.get("code"))
         counts[c] = counts.get(c, 0) + 1
+        # 逐码严重度：P6 门禁区分 error / warn（同一 code 只保留更高严重度）
+        lvl = str(f.get("level") or "").lower()
+        if lvl:
+            if lvl == "error" or c not in levels:
+                levels[c] = lvl
     return {
         "schema": "pcb-drc-summary/1",
         "total": len(findings),
         "counts": counts,
+        "levels": levels,
         "mode": dr.get("mode"),
         "skipped": dr.get("skipped") or [],
         "errors": dr.get("errors"),
@@ -313,18 +324,35 @@ def evaluate_p6(drc_before: dict[str, Any] | None, drc_after: dict[str, Any] | N
         if d:
             delta[code] = d
 
+    levels_b = (drc_before or {}).get("levels") or {}
+    levels_a = (drc_after or {}).get("levels") or {}
+    blocking: dict[str, int] = {}
+    warn_only: dict[str, int] = {}
+    for code, d in delta.items():
+        if d <= 0:
+            continue
+        lvl = str(levels_a.get(code) or levels_b.get(code) or "error").lower()
+        if lvl == "error" or code in BLOCK_WARN_CODES:
+            blocking[code] = d
+        else:
+            warn_only[code] = d
+
     reasons: list[str] = []
     if not (isinstance(nb, str) and isinstance(na, str) and nb and nb == na):
         reasons.append("焊盘级网表 digest 不一致（before != after）")
-    if ta > tb:
-        reasons.append("DRC 违规数增加：%d → %d" % (tb, ta))
+    # 总数只记录、不单独作为门禁：warn 类增长不拦，error 类增长由 blocking 逐码拦截
+    for code, d in sorted(blocking.items()):
+        reasons.append("DRC 阻断类 %s 增加 %d 条（不允许用 D004 等降幅抵消）" % (code, d))
 
     return {"P6": {"passed": not reasons, "detail": {
-        "criterion": "焊盘级网表 digest 相等（成员级 diff=0）且 离线 DRC 违规总数不增（before/after 同一 routed 规则集口径）",
+        "criterion": "焊盘级网表 digest 相等（成员级 diff=0）且 离线 DRC 各 error 码不得新增（warn 默认只记录；before/after 同一 routed 规则集口径）",
         "netlistDigestBefore": nb, "netlistDigestAfter": na,
         "netlistEqual": bool(isinstance(nb, str) and nb == na),
         "drcTotalBefore": tb, "drcTotalAfter": ta,
         "drcDelta": delta,
+        "blockingDelta": blocking,
+        "warnDelta": warn_only,
+        "drcLevelsAfter": levels_a,
         "drcBeforeCodes": cb, "drcAfterCodes": ca,
         "reasons": reasons,
         "tier": "offline-parse",
@@ -400,11 +428,15 @@ def negative_control() -> dict[str, Any]:
     """护栏负对照：故意错配必须被拦下（否则判据恒真不可信）。纯合成，不读文件。"""
     cases: list[dict[str, Any]] = []
 
-    def add(cid: str, criterion: str, res: dict[str, Any], note: str) -> None:
+    def add(cid: str, criterion: str, res: dict[str, Any], note: str,
+            *, expected_block: bool = True) -> None:
         node = res[criterion]
+        blocked = node.get("passed") is False
         cases.append({
             "id": cid, "criterion": criterion,
-            "blocked": node.get("passed") is False,
+            "blocked": blocked,
+            "expectedBlock": expected_block,
+            "asExpected": blocked == expected_block,
             "reasons": (node.get("detail") or {}).get("reasons"),
             "note": note,
         })
@@ -427,9 +459,22 @@ def negative_control() -> dict[str, Any]:
                     {"digest": dig_a}, {"digest": dig_b}),
         "某焊盘网名被改 → 网表 digest 不一致")
     add("NC_P6_drc_increase", "P6",
-        evaluate_p6({"total": 1, "counts": {"D001": 1}}, {"total": 4, "counts": {"D001": 4}},
+        evaluate_p6({"total": 1, "counts": {"D001": 1}, "levels": {"D001": "error"}},
+                    {"total": 4, "counts": {"D001": 4}, "levels": {"D001": "error"}},
                     {"digest": dig_a}, {"digest": dig_a}),
         "DRC 违规数从 1 增到 4")
+    add("NC_P6_masked_increase", "P6",
+        evaluate_p6({"total": 14, "counts": {"D004": 13}, "levels": {"D004": "error"}},
+                    {"total": 10, "counts": {"D004": 9, "D001": 1},
+                     "levels": {"D004": "error", "D001": "error"}},
+                    {"digest": dig_a}, {"digest": dig_a}),
+        "D004 降 4 掩盖新增 D001 error（总数净降仍必须拦）")
+    add("NC_P6_warn_not_blocking", "P6",
+        evaluate_p6({"total": 1, "counts": {"D006": 1}, "levels": {"D006": "warn"}},
+                    {"total": 2, "counts": {"D006": 1, "D012": 1},
+                     "levels": {"D006": "warn", "D012": "warn"}},
+                    {"digest": dig_a}, {"digest": dig_a}),
+        "仅 warn 类新增（D012 折角）→ 默认只记录不拦", expected_block=False)
 
     fp_b = {"semantic_sha256": "x" * 64, "file_sha256": "y" * 64}
     fp_a = {"semantic_sha256": "z" * 64, "file_sha256": "w" * 64}
@@ -451,7 +496,8 @@ def negative_control() -> dict[str, Any]:
     return {
         "schema": "pcb-negative-control/1",
         "cases": cases,
-        "allBlocked": bool(cases) and all(c["blocked"] for c in cases),
+        "allBlocked": bool(cases) and all(c["blocked"] for c in cases if c.get("expectedBlock", True)),
+        "allAsExpected": bool(cases) and all(c["asExpected"] for c in cases),
     }
 
 
@@ -746,6 +792,11 @@ def run_pcb_route(bridge: Any, board_dir: str | Path, constraints: dict[str, Any
 
     before_fp = semantic_fingerprint(pcb_path)
     tmp_dir = Path(tempfile.mkdtemp(prefix="pcb-m4-"))
+
+    def _drop_tmp() -> None:
+        """每次运行用完即删 before 副本临时目录（评审 A3：此前从不清理）。"""
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+
     before_copy = tmp_dir / "before.epcb2"
     shutil.copyfile(pcb_path, before_copy)
     _write_snapshot_gz(pcb_path, ev / "before.epcb2.gz")
@@ -776,6 +827,8 @@ def run_pcb_route(bridge: Any, board_dir: str | Path, constraints: dict[str, Any
          skipNets=len((props.get("engineConfig") or {}).get("skipNets") or []))
 
     if dry_run:
+        _drop_tmp()
+        mark("CLEANUP", True)
         report = _finalize(ev, "DRY_RUN", states,
                            {"P5": None, "P6": None, "P7": None, "P10": None},
                            t_start=t_start, targets=targets,
@@ -815,6 +868,8 @@ def run_pcb_route(bridge: Any, board_dir: str | Path, constraints: dict[str, Any
         og = open_and_group(bridge, session, name="M4_ROUTE", log_prefix="m4")
         if not og.get("activated"):
             mark("OPEN", False, reason="not_activated")
+            _drop_tmp()
+            mark("CLEANUP", True)
             return _finalize(ev, "ABORTED", states, evals, t_start=t_start, targets=targets,
                              extra={"reason": "not_activated", "props": props})
         group_id = og.get("groupId")
@@ -916,7 +971,9 @@ def run_pcb_route(bridge: Any, board_dir: str | Path, constraints: dict[str, Any
             if not (evals["P5"]["passed"] and evals["P6"]["passed"] and evals["P10"]["passed"]):
                 failed_reason = "guard_failed"
 
-        # 失败 / 强制回滚：先试命令组回滚（辅助），再关会话
+        # 失败 / 强制回滚：命令组回滚仅在会话仍打开且未提交时可用（辅助记录）。
+        # SAVE/VERIFY_DISK 已在此前关闭会话，故本路径 cg_aux 恒 None；
+        # 主路径字节级恢复本就要求会话已关，属预期，不影响 P7。
         if failed_reason is not None or force_rollback:
             if session is not None and group_id and not committed:
                 cg_aux = rollback_command_group(bridge, session, group_id, log_prefix="m4")
@@ -934,6 +991,8 @@ def run_pcb_route(bridge: Any, board_dir: str | Path, constraints: dict[str, Any
         })
         evals.update(_p7_not_exercised())
         mark("EVIDENCE", True)
+        _drop_tmp()
+        mark("CLEANUP", True)
         return _finalize(ev, "COMMIT", states, evals, t_start=t_start, targets=targets,
                          extra={"props": props, "diskPersistence": disk})
 
@@ -968,6 +1027,8 @@ def run_pcb_route(bridge: Any, board_dir: str | Path, constraints: dict[str, Any
     _write_json(ev / "rollback.json", rec)
     mark("ROLLBACK", bool(rec["rollback_ok"]), trigger=trigger, forced=rec["forced"])
     mark("EVIDENCE", True)
+    _drop_tmp()
+    mark("CLEANUP", True)
     return _finalize(ev, "ROLLBACK", states, evals, t_start=t_start, targets=targets,
                      extra={"props": props, "reason": failed_reason,
                             "forcedRollback": rec["forced"], "diskPersistence": disk})

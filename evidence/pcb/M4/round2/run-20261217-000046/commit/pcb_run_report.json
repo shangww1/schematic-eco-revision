@@ -85,7 +85,7 @@
   "P6": {
     "passed": true,
     "detail": {
-      "criterion": "焊盘级网表 digest 相等（成员级 diff=0）且 离线 DRC 违规总数不增（before/after 同一 routed 规则集口径）",
+      "criterion": "焊盘级网表 digest 相等（成员级 diff=0）且 离线 DRC 各 error 码不得新增（warn 默认只记录；before/after 同一 routed 规则集口径）",
       "netlistDigestBefore": "ef5a3dbfe8a148a804f81ef02cdc0b83c62680c69050474c21ec6ca2ad6e4735",
       "netlistDigestAfter": "ef5a3dbfe8a148a804f81ef02cdc0b83c62680c69050474c21ec6ca2ad6e4735",
       "netlistEqual": true,
@@ -94,6 +94,15 @@
       "drcDelta": {
         "D004": -4,
         "D012": 1
+      },
+      "blockingDelta": {},
+      "warnDelta": {
+        "D012": 1
+      },
+      "drcLevelsAfter": {
+        "D004": "error",
+        "D006": "warn",
+        "D012": "warn"
       },
       "drcBeforeCodes": {
         "D004": 13,

@@ -1,8 +1,8 @@
 {
   "schema": "pcb-route-rate/1",
-  "pcb": "PCB1.epcb2",
+  "pcb": "before.epcb2",
   "pcbSha256": "30936ec55803d108a5bc9dfe09247fa7a19d67852f7125ce5a40abdd3d518b81",
-  "generatedAt": "2026-12-16T16:00:50.373Z",
+  "generatedAt": "2026-12-17T05:03:05.792Z",
   "toleranceMil": 0.51,
   "targetNets": [
     "3V3",
