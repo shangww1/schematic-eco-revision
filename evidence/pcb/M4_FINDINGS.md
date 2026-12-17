@@ -14,10 +14,10 @@
 |---|---|---|---|
 | **P5** 官方 `autoRouting` 在 INA199 板上跑通、布通率可量化 | **PASS** | `run-20261216-234456/commit/route_rate_after.json`、`round2/run-20261217-000046/commit/route_rate_after.json` | 第一轮（4 网）**71.43 %**（5/7）；第二轮（7 网）**70.0 %**（14/20）；作业均 `completed / progress 100 / partial false` |
 | **P6** 布线后 DRC 违规数不增、网表一致 | **PASS** | `drc_before/after.json`、`netlist_before/after.json`（两轮 `commit/` 目录） | 焊盘级网表 digest 两轮均相等（成员级 diff=0）；DRC 同口径 before 14 → after **12**（R1）/ **11**（R2）；无新增 error 类违规（R2 新增 D012 warn 1 条，见 §6.3） |
-| **P7** 失败后 `.epcb2` 回到 before 指纹（回滚有效） | **PASS** | `run-20261216-234456/rollback/rollback.json`、`round2/.../rollback/rollback.json` | 强制回滚运行（`force_rollback=True`）：字节级恢复后 `sha_equal=true`、`semantic_equal=true`、`rollback_ok=true`；恢复后 tracks=0 |
+| **P7** 失败后 `.epcb2` 回到 before 指纹（回滚有效） | **PASS** | `M4/failure_rollback/run-20261217-151157/{failure_rollback_report.json,eda_readback.json}`（真实失败）、`run-20261216-234456/rollback/rollback.json`、`round2/.../rollback/rollback.json`（强制回滚） | ① 真实失败：收紧 R5 `min_track_mil=20` → D002=28 → P6 `guard_failed` → 自动 ROLLBACK（`forced=false`），`sha_equal/semantic_equal=true`，回滚后另开会话读回 `eda_readback.json` ok、lines=0；② `force_rollback=True` 注入运行同样 `rollback_ok=true`；恢复后 tracks=0 |
 | **P10**（DFM 硬门）25 项结构化 DFM before/after，违规不增 | **PASS** | `dfm_before.json` / `dfm_after.json`（两轮） | 两轮均 `total 25 / success 25 / warning 0 / error 0 / skip 0`；`config = FR4 / 1.6 mm / economy` 由代码写入证据；tier=`offline-parse` |
 
-**结论**：M4 的 4 个 P 判据在 INA199 板上全部达标（真实 EDA + 真实 LLM）。**但 P7 是用「强制回滚」注入取证的，不是真实失败触发**；**命令组 rollback/undo 不完整**（S1 实测），回滚主路径为字节级恢复（见 §2、§8）。
+**结论**：M4 的 4 个 P 判据在 INA199 板上全部达标（真实 EDA + 真实 LLM）。**P7 两路取证**：① 真实失败——收紧 R5 `min_track=20mil` 触发 P6 `guard_failed` → 自动 ROLLBACK（`forced=false`，`sha_equal/semantic_equal=true`，回滚后读回 lines=0）；② `force_rollback=True` 注入运行。**命令组 rollback/undo 不完整**（S1 实测残 2 条线），回滚主路径为字节级恢复（见 §2、§8）。
 
 ---
 
@@ -25,7 +25,7 @@
 
 | 文件 | 说明 |
 |---|---|
-| `src/pcb_orchestrator.py`（新） | 编排（LOAD→PROPS→BEFORE→OPEN→GROUP→START→POLL→COMMIT→SAVE→VERIFY_DISK→REVIEW→EVAL→ROLLBACK/COMMIT→EVIDENCE）+ 4 个 `evaluate_p5/p6/p7/p10` + `negative_control()`（8 条，`allBlocked=true`）+ `verify_disk` / `restore_from_copy` + `run_drc_full`（同口径 DRC） |
+| `src/pcb_orchestrator.py`（新） | 编排（LOAD→PROPS→BEFORE→OPEN→GROUP→START→POLL→COMMIT→SAVE→VERIFY_DISK→REVIEW→EVAL→ROLLBACK/COMMIT→EVIDENCE）+ 4 个 `evaluate_p5/p6/p7/p10` + `negative_control()`（10 条：9 条必拦 + 1 条 warn 应放行，`allBlocked=true` / `allAsExpected=true`）+ `verify_disk` / `restore_from_copy` + `run_drc_full`（同口径 DRC） + `eda_readback_verify`（D1 回滚读回旁证） |
 | `scripts/pcb_autoroute_invoke.js`（新） | 渲染侧执行体（无 require），action：`begin/start/status/cancel/commit/rollback/undo/save/readback/wrap` |
 | `scripts/pcb_route_rate.js` + `scripts/lib/pcb_route_rate.js`（新） | 布通率：并查集按 pad/track/via 铜皮接触判连通；`required=Σ(pads−1)`、`routed=Σ(pads−components)` |
 | `scripts/pcb_pad_netlist.js` + `scripts/lib/pcb_pad_netlist.js`（新） | 焊盘级网表 `(ref,num,net,layer)` + digest；**语义指纹**（几何规范化排序后 sha256） |
@@ -36,6 +36,7 @@
 | `pcb_cases/test_pcb_m4_real.py`（新，3 用例，gate `RUN_REAL_CLI_PCB=1`） | S1 回滚语义探针、S4 首跑（4 网）、S4 第二轮（7 网），均 commit + 强制回滚双运行 |
 | 证据 | `evidence/pcb/M4/constraints/`（首轮约束链 6 文件）、`evidence/pcb/M4/run-20261216-234456/`（首跑 `commit/`+`rollback/`+`s4_report.json`）、`evidence/pcb/M4/round2/`（`constraints/` 6 文件 + `run-20261217-000046/` + `round2_report.json`）、`evidence/pcb/M4/rollback_probe.json`、`evidence/pcb/M4_ROLLBACK_PRECHECK.md` |
 | 修改 | `evidence/pcb/M3/board_summary_{before,after}.json` 用现版脚本重生成（补 `net_classes`/`diff_pairs`/`counts.declared_nets`）；`scripts/lib/drc.js` 修订后 M1 证据重生成（`M1_FINDINGS.md` §6.1 已记，`test_pcb_m1_review.py` 数字已同步） |
+| 评审 Phase A–E 增补（2026-12-17） | `scripts/lib/drc.js`（P6 逐码门禁相关：`pad.hole` 对象解析、焊盘镜像/旋转、过孔圆几何、D004 并查集）；`src/pcb_orchestrator.py`（`evaluate_p6` 逐码 + `levels`、`eda_readback_verify`、`_drop_tmp`）；`scripts/pcb_mfg_invoke.js` / `pcb_mfg_offline.js` / `pcb_online_dfm_probe.js`；`src/pcb_mfg.py` / `pcb_mfg_validate.py`；`pcb_cases/test_pcb_m4_real_failure_rollback.py` / `test_pcb_m4_q6_online_dfm.py` / `test_pcb_m5_mfg.py` / `test_pcb_m2_multi_model.py`；证据 `M4/failure_rollback/`、`M4/multimodel/`、`Q6/`、`M5/` |
 
 ---
 
@@ -58,7 +59,7 @@
 
 - 状态机：`LOAD→PROPS→BEFORE→OPEN→GROUP→START→POLL→(CANCEL)→COMMIT→SAVE→VERIFY_DISK→REVIEW→EVAL→(ROLLBACK|COMMIT|ABORTED)→EVIDENCE`；每步写 `states`，`pcb_run_report.json` 含 `P5/P6/P7/P10/verdict/states` + `MANIFEST.sha256.json`。
 - 错误分支（逐条落证据）：`activated=false` → `ABORTED`（不启动）；`start threw` / 轮询超时（`cancel` + `geometryDiscarded`）/ `state≠completed` / **`partial=true`（不 commit）** / commit 失败 / save 失败 / 未落盘 → `ROLLBACK`；判据失败 → `ROLLBACK`。
-- 四个判据返回值风格 `{P5:{passed,detail}}`；**负对照 8 条全拦**（P5：rate=0 / partial=true / state=failed；P6：网表改 / DRC 增；P7：未回滚指纹 / 未执行；P10：DFM 违规增）。
+- 四个判据返回值风格 `{P5:{passed,detail}}`；**负对照 10 条**：9 条必拦 + 1 条 warn 应放行（`NC_P6_warn_not_blocking`，`expectedBlock=false`）；必拦项覆盖 P5（rate=0 / partial=true / state=failed）、P6（网表改 / DRC 增 / **D004 降幅掩盖 D001 error 新增** `NC_P6_masked_increase`）、P7（未回滚指纹 / 未执行）、P10（DFM 违规增）；`allBlocked=true / allAsExpected=true`。
 - 同口径 DRC：before 板 0 走线时 `drc.runDrc` 默认 auto→placed-only（跳过 D004/D006），与 after 不可比 → 编排器统一用 `pcb_drc_full.js --mode routed`（before 用 `placed_only=False`）。
 - 离线单测 29 条（S2 9 + S3 20），全部合成/临时副本，不碰 EDA。
 
@@ -97,12 +98,29 @@
 
 两轮 before / after 均 `total 25 / success 25 / warning 0 / error 0 / skip 0`（0 违规，不增）；`config={material:"FR4", thickness_mm:1.6, smtStandard:"economy"}` 由代码写入证据，`tier=offline-parse`。
 
-### 6.4 P7：强制回滚运行（`force_rollback=True`）
+### 6.4 P7：回滚运行（真实失败 + 强制回滚）
+
+**6.4.1 强制回滚运行（`force_rollback=True`）**
 
 | 轮次 | verdict | rollback.json | 恢复后 |
 |---|---|---|---|
 | 第一轮 | `ROLLBACK`（forced=true，trigger=`forced`） | `method="byte-level restore"`、`performed=true`、`rollback_ok=true`、`sha_equal=true`、`semantic_equal=true` | 工作副本 sha == before（`30936ec5…`），tracks 归 0 |
 | 第二轮 | 同上 | 同上 | 同上 |
+
+**6.4.2 真实失败自动回滚（D2，收紧规则 → 护栏拦下）**
+
+`M4/failure_rollback/run-20261217-151157/`（`failure_rollback_report.json` / `rollback.json` / `eda_readback.json`）：
+
+| 项 | 值 |
+|---|---|
+| 触发方式 | 复制 INA199 规则，把 R5 `min_track_mil` 从 3.94 调到 **20 mil**（约束线宽 8 mil）→ 布线后 `drc_after.counts = {D002: 28, D004: 11, D006: 1}` |
+| 护栏判定 | P5 PASS、**P6 FAIL**（`D002` 新增）→ `reason = guard_failed` → 自动 ROLLBACK（`trigger=guard_failed`、`forced=false`） |
+| 恢复 | `method="byte-level restore"`、`performed=true`、`rollback_ok=true`、`sha_equal=true`、`semantic_equal=true`；工作副本 sha 回到 before（`30936ec5…`） |
+| 读回旁证 | `eda_readback.json`：`attempted=true, ok=true, counts={lines:0, vias:0, pads:55, nets:14}`（另开会话重开读回） |
+| 会话/源板 | 无泄漏会话；源板 sha 未变 |
+| 性质 | **收紧规则注入的真实护栏失败**，非自然 DRC 违规（见 §8 第 2、9 条） |
+
+> 离线单测另有 FakeBridge 覆盖 `partial` / 超时 / `start_failed` / `guard_failed` 等分支（`pcb_cases/test_pcb_m4_offline.py`）。
 
 ### 6.5 落盘核验（`disk_persistence.json`）
 
@@ -135,20 +153,24 @@ M4 首次真实布线后离线 DRC 报「24 条新违规」，逐条复核发现
 ## 8. 已知边界 / 未验证（不虚标）
 
 1. **命令组 rollback/undo 不完整**（S1）：会残留 2 条线且不在 undo 历史里；P7 主路径是字节级恢复（已通过），命令组只作辅助记录。
-2. **P7 为强制回滚注入取证**（`force_rollback=True`）：不是真实违规触发的自动回滚；「真实失败 → 自动 ROLLBACK」路径只在 FakeBridge 离线单测覆盖（`partial`/超时/判据失败等分支）。
+2. **P7 已补真实失败自动回滚**（2026-12-17，评审 D2）：`pcb_cases/test_pcb_m4_real_failure_rollback.py` 用**收紧的 R5 规则**（`min_track_mil=20`）触发 `guard_failed` → 自动 ROLLBACK（`forced=false`、`sha_equal/semantic_equal=true`、回滚后另开会话读回 `eda_readback.json` lines=0）；**该失败属「收紧规则注入的真实护栏失败」，不是自然产生的 DRC 违规**。`force_rollback=True` 注入运行仍保留作对照；自然违规触发未做。
 3. **在线回读 / 离线解析 / 作业日志计数不一致**（30/28/33；95/88/97）原因未查明。
 4. **布通率是下界**：铺铜不参与连通判定；INA199 无铺铜故精确，有铺铜的板（如母本 PCB2）偏低。
 5. **未实测项**：`priority` / `layer_dirs` 效果；`gap`（M4 前置探针未见差异）；`pairClasses` / `extraPairs` 在 INA199 上未验证（两轮都未启用）；`keepouts` 未落地（`prologue_ops` 标 `deferred_unverified`，Region API 未实测）。
 6. **Q6 已探测（2026-12-17）**：新增 `scripts/pcb_online_dfm_probe.js` 直连官方 pro-api `PCB_Dfm.getDfmAvailability()` → 返回 `{available:false, reason:"NOT_PRIVATE", buildType:"unknown"}`（pro-api 文档：DFM 仅私有化构建可用）；证据 `evidence/pcb/Q6/online_dfm_crosscheck.json`（`verdict=skipped_not_private_build`），离线 25 项维持 `tier=offline-parse` 并如实标注。
-7. **未做**：全板布线（GND 等 7 网仍 skip）；母本 PCB2 自动布线（只作审查器基准）；Gerber/制造证据（M5）；演示视频（M7）。
+7. **未做**：全板布线（GND 等 7 网仍 skip）；母本 PCB2 自动布线（只作审查器基准）；自动铺铜（D006=1 保留）；演示视频（M7）。**M5 制造证据已完成**（2026-12-17，L1–L4 4/4 PASS）→ 见 `evidence/pcb/M5_FINDINGS.md`。
 8. 实测仅一块板（INA199 after，55 焊盘级别小板）：结论外推到其他板/更大板**未验证**。
+9. **口径声明（防误读）**：
+   - P7 的「真实失败」= 收紧规则（R5 `min_track_mil=20`）触发 `guard_failed` 的护栏失败，属**规则注入**，不是自然 DRC 违规；
+   - PCB 约束链多模型补测的 intent 网名枚举度 **1.0**（14/14 全列出），只能证明多模型可跑通，**不宣称弱意图泛化**（见 `M4/multimodel/summary.json` 的 `knownLimitation`）；
+   - Q6 只有「官方 `PCB_Dfm.getDfmAvailability()` 返回 `NOT_PRIVATE`」的探测结论，**无在线对照结果**；离线 25 项 DFM 仍为 `offline-parse` 自算。
 
 ---
 
 ## 9. 回归 / 合规（2026-12-17 实测）
 
-- `pytest pcb_cases/ -q`：**112 passed / 13 skipped**（S0/M1/M2/M3 旧用例 + M4 新增 42 条：offline 29 + constraints 10（8 离线 + 2 LLM gate）+ real 3（EDA gate））。
-- `pytest cases/ -q`：**102 passed / 25 skipped**（未变）。
+- `pytest pcb_cases/ -q`：**132 passed / 17 skipped**（含 M5 制造 11 离线 + 2 在线 gate、真实失败回滚、Q6 DFM 探测、多模型 2 离线 + 1 在线；2026-12-17 评审 Phase A–E 后实测）。
+- `pytest cases/ -q`：**104 passed / 25 skipped**（含 PCB 文档/数字守卫 2 条）。
 - `python -B scripts/check_no_secrets.py --scope {worktree,tracked,evidence,history}`：四 scope **0 命中**。
 - 母本 `.work/probe-persist` sha256 前缀 `15e6c230` 未变；源板 `.work/m3/ina199_after` sha `30936ec5…` 未变（每轮只用副本）。
 - EDA 会话：`s4_report.json` `sessions.aliveAfter=0`。
@@ -169,4 +191,16 @@ python scripts/load_models_env.py --provider deepseek-flash -- \
 
 # 真实 EDA（S1 探针 + S4 两轮）
 RUN_REAL_CLI_PCB=1 pytest pcb_cases/test_pcb_m4_real.py -q
+
+# 真实失败自动回滚（D2，收紧 R5 min_track=20mil → guard_failed）
+RUN_REAL_CLI_PCB=1 pytest pcb_cases/test_pcb_m4_real_failure_rollback.py -q
+
+# Q6 在线 DFM 可用性探测（官方 PCB_Dfm → NOT_PRIVATE）
+RUN_REAL_CLI_PCB=1 pytest pcb_cases/test_pcb_m4_q6_online_dfm.py -q
+
+# M5 制造数据导出 + L1–L4（P8）
+RUN_REAL_CLI_PCB=1 pytest pcb_cases/test_pcb_m5_mfg.py::test_real_m5_manufacture_export -q
+
+# Phase E 多模型（需 models.json 配置；deepseek-flash / kimi-k3.1-pro / glm-5.3）
+RUN_REAL_LLM_PCB=1 pytest pcb_cases/test_pcb_m2_multi_model.py -q
 ```

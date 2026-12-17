@@ -83,3 +83,9 @@ evidence/generation/run/run-gen-dbg-22152/
 evidence/generation/run/run-gen-dbg-28168/
 evidence/generation/run/run-gen-dbg-4752/
 evidence/generation/run/run-gen-dbg-7376/
+
+# 演示视频（大文件，不进仓库）
+*.mp4
+*.mov
+*.mkv
+evidence/video/
