@@ -51,6 +51,20 @@ python scripts/load_models_env.py --provider kimi-k3.1-pro -- pytest cases/ -q
 5. **全程留证**：快照 → 意图 → 规划 → 护栏 → 执行 → 读回 → diff → 通过/回滚，每步有证据文件。
 6. **决策边界清晰**：AI 只把用户已想好的设计意图编译成受约束的变更并落地；拓扑结构与芯片/器件选型由人决定，AI 不替人做选型决策。
 
+## PCB 阶段：受约束自动布线与审查护栏
+
+> 双阶段叙事的第二段。PCB 验收走**独立 P1–P10 段**（与原理图 G1–G18 不混算），逐项状态见 `ACCEPTANCE.md` 的 P 段与 `evidence/pcb/M4_FINDINGS.md`。
+
+**已验证范围**：在自绘 INA199 演示板（21 件 / 55 焊盘 / 14 网，placement-only）上，用真实 `lceda-pro` CLI 跑通「LLM 生成约束（禁坐标、过 schema/护栏）→ 翻译 `engineConfig` → 官方 `startAutoRouting`（关键信号）→ 离线 DRC/DFM 护栏 → 字节级回滚」。两轮实测：4 网布通率 71.43%（5/7），第二轮 7 网 70.0%（14/20）；网表 digest 相等，DRC 同口径不增，DFM 25 项 0 违规，回滚后 sha 回到 before。证据在 `evidence/pcb/M4/`（`run-*/`、`round2/`、`constraints/`）。
+
+**明确在研 / 未验证**：自动铺铜（GND 平面）未落地（D006=1 保留）、全板布线未做、`keepouts` 的 Region API 未实测、`priority`/`layer_dirs`/`gap` 效果未单独度量、DFM 为 `offline-parse` 移植阈值自算（未做官方扩展在线交叉）、P8 制造证据待补、P7 为 `force_rollback=True` 注入取证。布通率是**下界**（铺铜不参与连通判定）；命令组 `rollbackCommandGroup` 实测残 2 条线，故回滚主路径为字节级恢复。
+
+```bash
+pytest pcb_cases/ -q                       # 离线：S0 探针 + M1 审查 + M2 约束 + M3 板 + M4 编排（117 passed / 13 skipped）
+RUN_REAL_CLI_PCB=1 pytest pcb_cases/ -q    # 真实 EDA 门（需 LCEDA_PRO_EXE）
+RUN_REAL_LLM_PCB=1 pytest pcb_cases/test_pcb_m4_constraints.py -q   # 真实 LLM 约束链（deepseek-flash）
+```
+
 ## 测试与证据分层
 
 | 层级 | 命令 | 说明 |
@@ -97,7 +111,8 @@ skills/SKILL.md          Agent Skill 定义
 src/                     核心实现（netlist_diff / orthogonal_check / intent_compiler / llm_client / cli_bridge / schema_check / agent）
 scripts/                 invoke 脚本（导出网表 / 位号负对照 / 布局改动 / 保存核验 / DRC）
                          工具脚本（load_models_env 注入配置 / check_no_secrets 脱敏检查 / pack|unpack_evidence 证据打包）
-cases/                   pytest 案例（含真实 CLI / 真实 LLM 门 / 密钥硬门）
+cases/                   pytest 案例（原理图阶段：真实 CLI / LLM / 密钥硬门）
+pcb_cases/               PCB 阶段 pytest 案例（S0 探针 / M1 审查 / M2 约束 / M3 板 / M4 编排）
 fixtures/                脱敏基线（仅单元测试）
 evidence/                运行证据（真实 CLI/LLM 与离线测试分层标注）
 ACCEPTANCE.md            逐项验收表

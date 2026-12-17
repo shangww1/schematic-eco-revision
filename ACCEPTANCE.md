@@ -56,6 +56,23 @@
 > 三组口径互不换算，也不得相加成「16 个模型」。`kimi-k3.1-pro` 在 §1.4 与 §1.5 各出现一次，
 > 属**不同接入路径**，不合并为一条。
 
+## PCB 独立验收段 P1–P10
+
+> PCB 走独立 P 段，不与 G1–G18 混算。状态分档同前文：已验证 / 单元测试 / 下一轮 / 未实测。
+
+| 编号 | 判据 | 证据 | 状态 |
+|---|---|---|---|
+| P1 | 审查器在 `PCB2.epcb2` 上产出可复现几何与规则结果（含 sha256） | `evidence/pcb/M1/review_before.json`、`geometry_before.json` | 已验证 |
+| P2 | 负对照：故意错配必须被规则检出 | `evidence/pcb/M1/negative_control.json`（`allBlocked=true`） | 已验证 |
+| P3 | LLM 约束 100% 过 schema + 护栏，出现坐标/路径即拒 | `evidence/pcb/M2/constraints.json`、`bad_constraints.json`（16/16） | 已验证 |
+| P4 | 约束 → `engineConfig` 翻译正确 | `evidence/pcb/M2/translation.json`、`M4/constraints/translation.json` | 已验证 |
+| P5 | 官方 `autoRouting` 跑通，布通率可量化 | `evidence/pcb/M4/run-*/commit/route_rate_after.json`（71.43% / 70.0%） | 已验证（4/7 网，非全板） |
+| P6 | 布线后 DRC 违规数不增、网表一致（逐码 + 严重度门禁） | `drc_before/after.json`、`netlist_*.json`、`pcb_run_report.json` | 已验证（14→12 / 14→11） |
+| P7 | 失败后 `.epcb2` 回到 before 指纹 | `rollback.json`、`disk_persistence.json`（`sha_equal=true`） | 已验证（强制回滚注入；命令组路径残 2 条线） |
+| P8 | 制造数据最小集 + 四级一致性 L1–L4 | `evidence/pcb/M5/manufacture_consistency.json` | **下一轮**（M5 待补） |
+| P9 | `pytest cases/ -q` 零回归 | CI 输出（102 passed / 25 skipped） | 已验证 |
+| P10 | DFM 硬门：25 项 before/after 结构化结果且违规不增 | `dfm_before.json` / `dfm_after.json`（25/25 success，0 违规） | 已验证（offline-parse，Q6 在线交叉未做） |
+
 ## 验收方法
 
 1. 离线案例由独立 pytest 文件驱动，命令见 README；真实 CLI/LLM 案例需 `RUN_REAL_CLI=1` / `RUN_REAL_LLM=1`，否则 skip 并标注 BLOCKED，**不得用离线结果冒充**。

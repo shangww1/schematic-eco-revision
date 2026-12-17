@@ -1,4 +1,4 @@
-# 原理图工程改版 Skill
+# 原理图 + PCB 双阶段改版 Skill
 
 ## 触发
 
@@ -79,3 +79,35 @@ pytest cases/test_no_secrets.py -q
 - 刻意选用非最先进型号：验证目标是"通用模型能否被护栏接住"，不依赖先进能力。
 - 示例工程自带 DRC/结构基线问题，门禁口径为"不得新增错误"。
 - 需嘉立创 EDA 专业版 v4.1.70+ 做真实联调；本机实测 4.1.128.eafc08c8。
+
+
+---
+
+## PCB 阶段工作流（P1–P10）
+
+> 与原理图共用同一套护栏哲学：**模型只出约束、不出坐标**；Agent 编译成受约束的工程变更并落地、逐项留证。
+> 详细判据见 `ACCEPTANCE.md` 的 P 段与 `evidence/pcb/M4_FINDINGS.md`。
+
+1. `BOARD_SUMMARY` → `pcb_board_summary.js --pcb <.epcb2> --rules <rules>`（离线；网表/层/位号/焊盘点数 + `net_classes`/`diff_pairs`）
+2. `COMPILE_CONSTRAINTS` → `pcb_constraints.generate_constraints()`：LLM 只产出 schema 合规的约束（出现坐标/路径字段即拒）+ 板况护栏 + 负对照 16/16
+3. `TRANSLATE` → `pcb_translate.translate()`：约束 → `engineConfig`（`classes`/`skipNets` 等）；`keepouts` 只进 `prologue_ops` 标 `deferred_unverified`
+4. `OPEN` + `beginCommandGroup` → `scripts/pcb_autoroute_invoke.js`（渲染侧 action：begin/start/status/cancel/commit/rollback/undo/save/readback）
+5. `POLL` → `getAutoJobStatus` 轮询到终态；`partial=true` **不 commit** 直接进 ROLLBACK
+6. `COMMIT` + `SAVE` + `VERIFY_DISK` → 磁盘指纹稳定且语义指纹 tracks 增加（在线 readback 只作交叉记录，非硬门）
+7. `REVIEW` → `pcb_reviewer.run_review`（R1–R5）+ `run_drc_full --mode routed`（P6 同口径）+ 25 项 DFM（P10）
+8. `ROLLBACK` → 失败或 `force_rollback=True` 时：**字节级恢复**（关闭会话后用 before 副本覆盖，sha256 + 语义指纹双相等）；命令组 `rollbackCommandGroup` 仅作辅助（实测残 2 条线）
+
+```bash
+pytest pcb_cases/ -q                                    # 离线 117 passed / 13 skipped
+RUN_REAL_CLI_PCB=1 pytest pcb_cases/ -q                 # 真实 EDA 门
+RUN_REAL_LLM_PCB=1 pytest pcb_cases/test_pcb_m4_constraints.py -q  # 真实 LLM 约束链
+```
+
+### PCB 已知限制（不虚标）
+- 关键信号布线，不做全板；GND 平面/自动铺铜未落地（D006=1 保留）；布通率是**下界**（铺铜不参与连通）。
+- `priority`/`layer_dirs`/`gap` 效果未实测；`keepouts` Region API 未落地；`pairClasses/extraPairs` 在 INA199 上未启用。
+- P6 为 `offline-parse` 逐码+严重度门禁（error 拦、warn 只记录）；DFM 为移植阈值自算，未做官方扩展在线交叉（Q6）。
+- P7 由 `force_rollback=True` 注入取证；恢复后 sha/semantic 双相等，但命令组路径残 2 条线。
+
+### 官方面向 Agent 的接入方式（本项目选型）
+CLI 直连（`lceda-pro open/invoke/session close`，已用）为核心；MCP server / Run API Gateway / `easyeda-api` Skill 只写文档、不进核心（多一层依赖、破坏证据链，详见总计划 §2.5）。

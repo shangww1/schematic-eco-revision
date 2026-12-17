@@ -76,3 +76,41 @@ def test_hazard_probe_173_paired_with_684():
     for line in t.splitlines():
         if "173" in line and "网" in line and "端" in line:
             assert "684" in line, line
+
+
+def test_pcb_stage_docs_present_and_no_stale_numbers():
+    """评审 B：PCB 阶段必须在对外文档与 Skill 中有入口；禁止旧错漏数字回流。"""
+    pcb_docs = ["README.md", "ACCEPTANCE.md", "skills/SKILL.md", "evidence/README.md"]
+    for doc in pcb_docs:
+        t = _text(doc)
+        assert "pcb" in t.lower(), "%s 缺 PCB 段" % doc
+    acc = _text("ACCEPTANCE.md")
+    assert "P1–P10" in acc and "| P8 |" in acc and "| P10 |" in acc, "ACCEPTANCE 缺 P 段表"
+    for doc in ("README.md", "ACCEPTANCE.md", "skills/SKILL.md", "evidence/README.md"):
+        t = _text(doc)
+        assert "87 焊盘" not in t, doc
+        assert "94 passed" not in t, doc
+
+    # 数字口径：M4_FINDINGS 不再有误写的 87 焊盘
+    mf = _text("evidence/pcb/M4_FINDINGS.md")
+    assert "87 焊盘" not in mf
+    assert "55 焊盘" in mf
+
+
+def test_pcb_stage_docs_present_and_no_stale_numbers():
+    """评审 B：PCB 阶段必须在对外文档与 Skill 中有入口；禁止旧错漏数字回流。"""
+    pcb_docs = ["README.md", "ACCEPTANCE.md", "skills/SKILL.md", "evidence/README.md"]
+    for doc in pcb_docs:
+        t = _text(doc)
+        assert "pcb" in t.lower(), "%s 缺 PCB 段" % doc
+    acc = _text("ACCEPTANCE.md")
+    assert "P1–P10" in acc and "| P8 |" in acc and "| P10 |" in acc, "ACCEPTANCE 缺 P 段表"
+    for doc in ("README.md", "ACCEPTANCE.md", "skills/SKILL.md", "evidence/README.md"):
+        t = _text(doc)
+        assert "87 焊盘" not in t, doc
+        assert "94 passed" not in t, doc
+
+    # 数字口径：M4_FINDINGS 不再有误写的 87 焊盘
+    mf = _text("evidence/pcb/M4_FINDINGS.md")
+    assert "87 焊盘" not in mf
+    assert "55 焊盘" in mf
